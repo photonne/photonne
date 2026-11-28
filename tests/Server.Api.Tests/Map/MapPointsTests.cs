@@ -6,14 +6,16 @@ namespace Photonne.Server.Api.Tests.Map;
 
 /// <summary>
 /// GET /api/assets/map/points: one point per visible geotagged photo of the
-/// caller, with its coordinates, capture date and whether it has a thumbnail.
+/// caller, with its coordinates, capture date, whether it has a thumbnail,
+/// whether it is a video and its aspect ratio.
 /// Trashed, missing, (0,0) and other users' photos are left out.
 /// </summary>
 public sealed class MapPointsTests : IntegrationTestBase
 {
     public MapPointsTests(PhotonneApiFactory factory) : base(factory) { }
 
-    private sealed record PointBody(Guid Id, double Latitude, double Longitude, bool HasThumbnail, DateTime Date);
+    private sealed record PointBody(
+        Guid Id, double Latitude, double Longitude, bool HasThumbnail, DateTime Date, bool IsVideo, double? AspectRatio);
 
     private Task<Guid> CreateFolderAsync(string path) =>
         WithDbContextAsync(async db =>
@@ -33,7 +35,9 @@ public sealed class MapPointsTests : IntegrationTestBase
         DateTime capturedAt,
         bool withThumbnail = false,
         bool isDeleted = false,
-        bool isFileMissing = false) =>
+        bool isFileMissing = false,
+        AssetType type = AssetType.Image,
+        (int Width, int Height)? thumbnailSize = null) =>
         WithDbContextAsync(async db =>
         {
             var fileName = Guid.NewGuid().ToString("N")[..8] + ".jpg";
@@ -43,7 +47,7 @@ public sealed class MapPointsTests : IntegrationTestBase
                 FullPath = $"{folderPath}/{fileName}",
                 FileSize = 1,
                 Checksum = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"),
-                Type = AssetType.Image,
+                Type = type,
                 Extension = "jpg",
                 FileCreatedAt = capturedAt,
                 FileModifiedAt = capturedAt,
@@ -61,7 +65,9 @@ public sealed class MapPointsTests : IntegrationTestBase
                 {
                     AssetId = asset.Id,
                     Size = ThumbnailSize.Small,
-                    FilePath = $"/thumbs/{fileName}"
+                    FilePath = $"/thumbs/{fileName}",
+                    Width = thumbnailSize?.Width ?? 0,
+                    Height = thumbnailSize?.Height ?? 0
                 });
             await db.SaveChangesAsync();
             return asset.Id;
@@ -98,5 +104,30 @@ public sealed class MapPointsTests : IntegrationTestBase
         Assert.Equal(date, romePoint.Date.ToUniversalTime());
 
         Assert.False(Assert.Single(points, p => p.Id == lisbon).HasThumbnail);
+    }
+
+    [Fact]
+    public async Task Points_SayWhetherTheyAreVideosAndTheirShape()
+    {
+        var (alice, client) = await CreateAuthenticatedUserAsync();
+        var path = $"/assets/users/{alice.Username}/Viajes";
+        var folder = await CreateFolderAsync(path);
+        var date = new DateTime(2026, 7, 14, 10, 0, 0, DateTimeKind.Utc);
+
+        var landscape = await CreateAssetAsync(alice, folder, path, 41.9, 12.5, date,
+            withThumbnail: true, thumbnailSize: (400, 300));
+        var portraitVideo = await CreateAssetAsync(alice, folder, path, 38.7, -9.1, date,
+            withThumbnail: true, thumbnailSize: (180, 320), type: AssetType.Video);
+        var noThumbnail = await CreateAssetAsync(alice, folder, path, 40.4, -3.7, date);
+
+        var points = (await client.GetFromJsonAsync<List<PointBody>>("/api/assets/map/points"))!
+            .ToDictionary(p => p.Id);
+
+        Assert.False(points[landscape].IsVideo);
+        Assert.Equal(400.0 / 300, points[landscape].AspectRatio!.Value, 6);
+        Assert.True(points[portraitVideo].IsVideo);
+        Assert.Equal(180.0 / 320, points[portraitVideo].AspectRatio!.Value, 6);
+        Assert.False(points[noThumbnail].IsVideo);
+        Assert.Null(points[noThumbnail].AspectRatio);
     }
 }
