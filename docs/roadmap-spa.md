@@ -33,7 +33,7 @@ El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente 
 - **Lotes**: no hay borrado o salida en lote de álbumes, ni borrado o movimiento en lote de carpetas (el cliente los hace uno a uno).
 - **Compartir**
   - Crear álbum y enlace son tres peticiones, sin atomicidad.
-  - `GET /api/share/sent` omite los enlaces caducados o agotados, así que no se pueden limpiar.
+  - ~~`GET /api/share/sent` omite los enlaces caducados o agotados, así que no se pueden limpiar.~~ *Resuelto: `?includeInactive=true` los incluye, cada enlace trae `isExpired` y `viewLimitReached`, y `DELETE /api/share/sent/inactive` los borra de una vez.*
   - El parámetro `format` de descarga es un string libre.
 - **Línea de tiempo**
   - Los buckets son mensuales, sin recuentos por día.
