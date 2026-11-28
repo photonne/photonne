@@ -14827,7 +14827,9 @@
           "latitude",
           "longitude",
           "hasThumbnail",
-          "date"
+          "date",
+          "isVideo",
+          "aspectRatio"
         ],
         "type": "object",
         "properties": {
@@ -14849,6 +14851,16 @@
           "date": {
             "type": "string",
             "format": "date-time"
+          },
+          "isVideo": {
+            "type": "boolean"
+          },
+          "aspectRatio": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Photonne.Server.Api.Features.Timeline;
 using Photonne.Server.Api.Shared.Data;
 using Photonne.Server.Api.Shared.Interfaces;
+using Photonne.Server.Api.Shared.Models;
 using Photonne.Server.Api.Shared.Services;
 
 namespace Photonne.Server.Api.Features.Map;
@@ -60,7 +61,12 @@ public class MapPointsEndpoint : IEndpoint
                     Latitude = a.Exif!.Latitude!.Value,
                     Longitude = a.Exif.Longitude!.Value,
                     HasThumbnail = a.Thumbnails.Any(),
-                    Date = a.CapturedAt
+                    Date = a.CapturedAt,
+                    IsVideo = a.Type == AssetType.Video,
+                    AspectRatio = a.Thumbnails
+                        .Where(t => t.Size == ThumbnailSize.Small && t.Height > 0)
+                        .Select(t => (double?)t.Width / t.Height)
+                        .FirstOrDefault()
                 })
                 .ToListAsync(cancellationToken);
 
