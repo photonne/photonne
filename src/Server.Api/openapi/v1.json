@@ -14248,7 +14248,9 @@
           "isManuallyAssigned",
           "isRejected",
           "suggestedPersonId",
-          "suggestedDistance"
+          "suggestedDistance",
+          "personName",
+          "suggestedPersonName"
         ],
         "type": "object",
         "properties": {
@@ -14306,6 +14308,18 @@
               "number"
             ],
             "format": "float"
+          },
+          "personName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "suggestedPersonName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
