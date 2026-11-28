@@ -5328,6 +5328,32 @@
         ]
       }
     },
+    "/api/assets/enrichment/retry-failed": {
+      "post": {
+        "tags": [
+          "Assets"
+        ],
+        "description": "Resets every enrichment task of the caller\u0027s backup photos that ran out of attempts back to Pending and re-enqueues them.",
+        "operationId": "RetryMyFailedEnrichmentTasks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryMyFailedEnrichmentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/assets/{assetId}/content": {
       "get": {
         "tags": [
@@ -17026,6 +17052,23 @@
           },
           "status": {
             "type": "string"
+          }
+        }
+      },
+      "RetryMyFailedEnrichmentResponse": {
+        "required": [
+          "retried",
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "retried": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assets": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

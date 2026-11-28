@@ -473,4 +473,105 @@ public sealed class EnrichmentEndpointsTests : IntegrationTestBase
         Assert.Equal(0, item.Failed);
         Assert.Empty(item.FailedTaskTypes);
     }
+
+    // ─── POST /api/assets/enrichment/retry-failed ────────────────────────────
+
+    private sealed record RetryMyFailedResponse(int Retried, int Assets);
+
+    [Fact]
+    public async Task RetryMyFailed_ResetsExactlyTheFailuresThePendingListCounts()
+    {
+        var (user, client) = await CreateAuthenticatedUserAsync();
+        var (other, _) = await CreateAuthenticatedUserAsync();
+        var now = DateTime.UtcNow;
+        var none = Array.Empty<(AssetEnrichmentType, EnrichmentStatus, string?)>();
+
+        var twoFailed = await SeedAssetWithTasksAsync(user.Id, "two.jpg", new[]
+        {
+            (AssetEnrichmentType.Thumbnails, EnrichmentStatus.Failed, (string?)"boom"),
+            (AssetEnrichmentType.FaceRecognition, EnrichmentStatus.Failed, (string?)"boom"),
+            (AssetEnrichmentType.Exif, EnrichmentStatus.Completed, (string?)null),
+        }, fullPath: BackupPath(user));
+        var oneFailed = await SeedAssetWithTasksAsync(user.Id, "one.jpg", new[]
+        {
+            (AssetEnrichmentType.Thumbnails, EnrichmentStatus.Failed, (string?)"boom"),
+        }, fullPath: BackupPath(user));
+        var suppressed = await SeedAssetWithTasksAsync(user.Id, "suppressed.jpg", new[]
+        {
+            (AssetEnrichmentType.Thumbnails, EnrichmentStatus.Suppressed, (string?)"corrupt"),
+        }, fullPath: BackupPath(user));
+        var outsideBackup = await SeedAssetWithTasksAsync(user.Id, "outside.jpg", new[]
+        {
+            (AssetEnrichmentType.Thumbnails, EnrichmentStatus.Failed, (string?)"boom"),
+        }, fullPath: $"/assets/users/{user.Username}/Viajes/{Guid.NewGuid()}.jpg");
+        var othersFailed = await SeedAssetWithTasksAsync(other.Id, "other.jpg", new[]
+        {
+            (AssetEnrichmentType.Thumbnails, EnrichmentStatus.Failed, (string?)"boom"),
+        }, fullPath: BackupPath(other));
+        var retrying = await SeedAssetWithTasksAsync(user.Id, "retrying.jpg", none, fullPath: BackupPath(user));
+        var recovered = await SeedAssetWithTasksAsync(user.Id, "recovered.jpg", none, fullPath: BackupPath(user));
+        await WithDbContextAsync(async db =>
+        {
+            db.AssetEnrichmentTasks.AddRange(
+                new AssetEnrichmentTask
+                {
+                    AssetId = retrying.Id, TaskType = AssetEnrichmentType.Thumbnails,
+                    Status = EnrichmentStatus.Failed, AttemptCount = 1, NextRetryAt = now.AddMinutes(10),
+                },
+                new AssetEnrichmentTask
+                {
+                    AssetId = recovered.Id, TaskType = AssetEnrichmentType.Thumbnails,
+                    Status = EnrichmentStatus.Failed, AttemptCount = 3, CreatedAt = now.AddDays(-2),
+                },
+                new AssetEnrichmentTask
+                {
+                    AssetId = recovered.Id, TaskType = AssetEnrichmentType.Thumbnails,
+                    Status = EnrichmentStatus.Completed, CreatedAt = now.AddDays(-1),
+                });
+            await db.SaveChangesAsync();
+        });
+
+        var before = await client.GetFromJsonAsync<PendingResponse>("/api/assets/enrichment/pending?pageSize=50");
+        Assert.Equal(2, before!.FailedAssets);
+
+        var response = await client.PostAsync("/api/assets/enrichment/retry-failed", content: null);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<RetryMyFailedResponse>();
+        Assert.Equal(new RetryMyFailedResponse(Retried: 3, Assets: 2), body);
+
+        var statuses = await WithDbContextAsync(db => db.AssetEnrichmentTasks.AsNoTracking()
+            .Select(t => new { t.AssetId, t.Status, t.NextRetryAt })
+            .ToListAsync());
+        EnrichmentStatus[] Of(Asset asset) =>
+            statuses.Where(t => t.AssetId == asset.Id).Select(t => t.Status).Order().ToArray();
+
+        // The worker may already be on them: anything but Failed is fine.
+        Assert.DoesNotContain(EnrichmentStatus.Failed, Of(twoFailed));
+        Assert.DoesNotContain(EnrichmentStatus.Failed, Of(oneFailed));
+        Assert.Equal(new[] { EnrichmentStatus.Suppressed }, Of(suppressed));
+        Assert.Equal(new[] { EnrichmentStatus.Failed }, Of(outsideBackup));
+        Assert.Equal(new[] { EnrichmentStatus.Failed }, Of(othersFailed));
+        Assert.Equal(new[] { EnrichmentStatus.Failed }, Of(retrying));
+        Assert.NotNull(statuses.Single(t => t.AssetId == retrying.Id).NextRetryAt);
+        Assert.Equal(new[] { EnrichmentStatus.Completed, EnrichmentStatus.Failed }, Of(recovered));
+    }
+
+    [Fact]
+    public async Task RetryMyFailed_WithNothingFailed_RetriesNothing()
+    {
+        var (_, client) = await CreateAuthenticatedUserAsync();
+
+        var response = await client.PostAsync("/api/assets/enrichment/retry-failed", content: null);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(new RetryMyFailedResponse(0, 0), await response.Content.ReadFromJsonAsync<RetryMyFailedResponse>());
+    }
+
+    [Fact]
+    public async Task RetryMyFailed_RequiresAuthentication()
+    {
+        var response = await CreateClient().PostAsync("/api/assets/enrichment/retry-failed", content: null);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
