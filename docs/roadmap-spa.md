@@ -37,7 +37,7 @@ El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente 
   - El parámetro `format` de descarga es un string libre.
 - **Línea de tiempo**
   - Los buckets son mensuales, sin recuentos por día.
-  - `timeline/years` muestrea un máximo de 100 fotos repartidas por el año.
+  - ~~`timeline/years` muestrea un máximo de 100 fotos repartidas por el año.~~ *Resuelto: el máximo pasa a 240, lo que llenan tres filas de las miniaturas más pequeñas en 4K, y la muestra trae exactamente las fotos pedidas.*
 - **Papelera**
   - La lista no trae `deletedAt`.
   - `download-zip` ignora los elementos en la papelera.
