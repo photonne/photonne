@@ -29,7 +29,7 @@ El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente 
   - ~~`PersonAssetDto` no trae versión de miniatura.~~ *Resuelto: trae `thumbnailsGeneratedAt` (también en `same-day`), y las tiras del visor lo ponen en la URL de la miniatura.*
   - Guardar un fotograma de Live Photo solo devuelve el id.
   - Los endpoints de caras no tienen `operationId`.
-- **Análisis**: `enrichment/retry-all` solo reintenta los fallidos de una foto; no hay "reintentar todos mis fallidos".
+- ~~**Análisis**: `enrichment/retry-all` solo reintenta los fallidos de una foto; no hay "reintentar todos mis fallidos".~~ *Resuelto: `POST /api/assets/enrichment/retry-failed` reintenta de una vez todo lo que la página de análisis cuenta como fallido.*
 - **Lotes**: no hay borrado o salida en lote de álbumes, ni borrado o movimiento en lote de carpetas (el cliente los hace uno a uno).
 - **Compartir**
   - Crear álbum y enlace son tres peticiones, sin atomicidad.

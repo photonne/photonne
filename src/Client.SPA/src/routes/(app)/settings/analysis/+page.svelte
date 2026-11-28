@@ -3,15 +3,15 @@
 	import {
 		retryAllEnrichmentTasks,
 		retryEnrichmentTask,
+		retryMyFailedEnrichmentTasks,
 		type PendingAssetDto
 	} from '#lib/api/index.js';
 	import { listPendingEnrichmentInfiniteOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
-	import { pendingItems, pendingSummary, retryable } from '#lib/account/settings/analysis.js';
+	import { pendingItems, pendingSummary } from '#lib/account/settings/analysis.js';
 	import { enrichmentLabel } from '#lib/adminops/labels.js';
-	import { runBulk } from '#lib/albums/bulk.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import { toasts } from '#lib/components/toasts.svelte.js';
-	import { dateTime, formatCount } from '#lib/format.js';
+	import { dateTime } from '#lib/format.js';
 	import { thumbnailUrl } from '#lib/media.js';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
@@ -28,10 +28,6 @@
 
 	const items = $derived(pendingItems(pending.data?.pages ?? []));
 	const summary = $derived(pendingSummary(pending.data?.pages[0]));
-	const failing = $derived(retryable(items));
-	// There is no "retry all of mine" endpoint: the button covers the photos
-	// loaded so far, and says so when the list has more failing ones.
-	const partialRetry = $derived(failing.length > 0 && failing.length < summary.failed);
 
 	/** Retries running, by photo id: the whole photo ('all') or one task type. */
 	let busy = $state<Record<string, string[]>>({});
@@ -77,19 +73,14 @@
 		refresh();
 	}
 
-	// The server retries one photo at a time; this walks the failing photos
-	// listed so far.
+	// Every failed task of mine in one request, loaded in the list or not.
 	async function retryEverything() {
-		const targets = failing;
 		retryingEverything = true;
-		const outcome = await runBulk(
-			targets.map((item) => item.assetId),
-			async (id) => !(await retryAllEnrichmentTasks({ path: { id } })).error
-		);
+		const { data, error } = await retryMyFailedEnrichmentTasks();
 		retryingEverything = false;
-		if (outcome.failed.length) toasts.error(m.settings_analysis_retry_failed());
-		if (outcome.succeeded.length)
-			toasts.show(m.settings_analysis_retried_assets({ count: outcome.succeeded.length }));
+		if (error || !data) toasts.error(m.settings_analysis_retry_failed());
+		else if (data.assets > 0)
+			toasts.show(m.settings_analysis_retried_assets({ count: data.assets }));
 		refresh();
 	}
 </script>
@@ -133,21 +124,14 @@
 					<button
 						type="button"
 						class="btn primary"
-						disabled={failing.length === 0 || retryingEverything}
-						title={partialRetry
-							? m.settings_analysis_retry_loaded_hint()
-							: m.settings_analysis_retry_everything_hint()}
+						disabled={summary.failed === 0 || retryingEverything}
+						title={m.settings_analysis_retry_everything_hint()}
 						onclick={retryEverything}
 					>
 						<Icon name="refresh" size={18} />
 						{retryingEverything
 							? m.settings_analysis_retrying()
-							: partialRetry
-								? m.settings_analysis_retry_loaded({
-										n: formatCount(failing.length),
-										total: formatCount(summary.failed)
-									})
-								: m.settings_analysis_retry_everything()}
+							: m.settings_analysis_retry_everything()}
 					</button>
 					<button type="button" class="btn" disabled={pending.isFetching} onclick={refresh}>
 						{m.settings_analysis_refresh()}
