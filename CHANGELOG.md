@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.16.1](https://github.com/photonne/photonne/compare/server-v2.16.0...server-v2.16.1) (2026-11-28)
+
+
+### Correcciones
+
+* **server:** las fotos de Android ya no son ráfagas ni los vídeos 1080p capturas ([13b2933](https://github.com/photonne/photonne/commit/13b29331dc9c09ba2da3819f3450e9be248bb85a))
+
 ## [2.16.0](https://github.com/photonne/photonne/compare/server-v2.15.0...server-v2.16.0) (2026-11-15)
 
 
