@@ -4,11 +4,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Photonne.Server.Api.Shared.Data;
 using Photonne.Server.Api.Shared.Interfaces;
+using Photonne.Server.Api.Shared.Models;
 using Photonne.Server.Api.Shared.Services;
 
 namespace Photonne.Server.Api.Features.Share;
 
-/// <summary>Returns all public share links sent by the current user.</summary>
+/// <summary>Returns the public share links sent by the current user: the
+/// active ones by default, and with <c>includeInactive=true</c> also the
+/// expired ones and those that ran out of views, so a client can list them for
+/// cleaning up (<see cref="DeleteInactiveSentSharesEndpoint"/>).</summary>
 public class GetSentSharesEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -16,7 +20,7 @@ public class GetSentSharesEndpoint : IEndpoint
         app.MapGet("/api/share/sent", Handle)
             .WithName("GetSentShareLinks")
             .WithTags("Share")
-            .WithDescription("Lists all active public share links created by the current user")
+            .WithDescription("Lists the active public share links created by the current user; with includeInactive=true, also the expired ones and those that reached their view limit")
             .RequireAuthorization();
     }
 
@@ -25,7 +29,8 @@ public class GetSentSharesEndpoint : IEndpoint
         [FromServices] SettingsService settingsService,
         ClaimsPrincipal user,
         HttpContext httpContext,
-        CancellationToken ct)
+        CancellationToken ct,
+        [FromQuery] bool includeInactive = false)
     {
         var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
         if (!Guid.TryParse(userIdClaim?.Value, out var userId))
@@ -41,10 +46,9 @@ public class GetSentSharesEndpoint : IEndpoint
 
         // Filter in C# to avoid Npgsql DateTime kind issues
         var now = DateTime.UtcNow;
-        var links = allLinks
-            .Where(l => (l.ExpiresAt == null || l.ExpiresAt > now) &&
-                        (l.MaxViews == null || l.ViewCount < l.MaxViews))
-            .ToList();
+        var links = includeInactive
+            ? allLinks
+            : allLinks.Where(l => !IsExpired(l, now) && !ViewLimitReached(l)).ToList();
 
         var publicBase = await CreateShareEndpoint.ResolvePublicBaseUrlAsync(settingsService, httpContext);
 
@@ -76,12 +80,20 @@ public class GetSentSharesEndpoint : IEndpoint
                 AlbumId = l.AlbumId,
                 AlbumName = l.Album?.Name,
                 AlbumCoverUrl = albumCoverUrl,
-                ShareUrl = $"{publicBase}/share/{l.Token}"
+                ShareUrl = $"{publicBase}/share/{l.Token}",
+                IsExpired = IsExpired(l, now),
+                ViewLimitReached = ViewLimitReached(l)
             };
         }).ToList();
 
         return TypedResults.Ok(result);
     }
+
+    internal static bool IsExpired(SharedLink link, DateTime now) =>
+        link.ExpiresAt != null && link.ExpiresAt <= now;
+
+    internal static bool ViewLimitReached(SharedLink link) =>
+        link.MaxViews != null && link.ViewCount >= link.MaxViews;
 }
 
 public class SentShareLinkDto
@@ -107,4 +119,8 @@ public class SentShareLinkDto
     /// the current request's base URL) that end users can open to view the shared content.
     /// </summary>
     public string ShareUrl { get; set; } = string.Empty;
+    /// <summary>The link's <see cref="ExpiresAt"/> has passed: it no longer opens.</summary>
+    public bool IsExpired { get; set; }
+    /// <summary>The link reached <see cref="MaxViews"/>: it no longer opens.</summary>
+    public bool ViewLimitReached { get; set; }
 }

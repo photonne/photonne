@@ -1552,13 +1552,49 @@
         ]
       }
     },
+    "/api/share/sent/inactive": {
+      "delete": {
+        "tags": [
+          "Share"
+        ],
+        "description": "Deletes the current user\u0027s expired share links and those that reached their view limit",
+        "operationId": "DeleteInactiveSentShareLinks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteInactiveSharesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/share/sent": {
       "get": {
         "tags": [
           "Share"
         ],
-        "description": "Lists all active public share links created by the current user",
+        "description": "Lists the active public share links created by the current user; with includeInactive=true, also the expired ones and those that reached their view limit",
         "operationId": "GetSentShareLinks",
+        "parameters": [
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -13607,6 +13643,18 @@
           }
         }
       },
+      "DeleteInactiveSharesResponse": {
+        "required": [
+          "deleted"
+        ],
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "DemoInfoResponse": {
         "required": [
           "enabled",
@@ -17180,7 +17228,9 @@
           "albumId",
           "albumName",
           "albumCoverUrl",
-          "shareUrl"
+          "shareUrl",
+          "isExpired",
+          "viewLimitReached"
         ],
         "type": "object",
         "properties": {
@@ -17268,6 +17318,12 @@
           },
           "shareUrl": {
             "type": "string"
+          },
+          "isExpired": {
+            "type": "boolean"
+          },
+          "viewLimitReached": {
+            "type": "boolean"
           }
         }
       },
