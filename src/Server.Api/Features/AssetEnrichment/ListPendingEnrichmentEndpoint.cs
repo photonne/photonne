@@ -58,6 +58,24 @@ public class ListPendingEnrichmentEndpoint : IEndpoint
         int InFlightAssets,
         int FailedAssets);
 
+    /// <summary>Latest row per (asset, type) of the caller's live backup
+    /// assets — same "a newer attempt supersedes" rule as the failures
+    /// registry. Shared with <see cref="RetryMyFailedEnrichmentEndpoint"/> so
+    /// its retry covers exactly what this list counts as failed.</summary>
+    internal static IQueryable<AssetEnrichmentTask> CurrentTasks(
+        ApplicationDbContext dbContext, Guid userId, string backupPrefix) =>
+        dbContext.AssetEnrichmentTasks
+            .Where(t => t.Asset.OwnerId == userId && t.Asset.DeletedAt == null
+                     && t.Asset.FullPath.StartsWith(backupPrefix))
+            .Where(t => !dbContext.AssetEnrichmentTasks.Any(n =>
+                n.AssetId == t.AssetId &&
+                n.TaskType == t.TaskType &&
+                n.CreatedAt > t.CreatedAt));
+
+    /// <summary>Out of attempts: only a manual retry revives them.</summary>
+    internal static IQueryable<AssetEnrichmentTask> Definitive(IQueryable<AssetEnrichmentTask> current) =>
+        current.Where(t => t.Status == EnrichmentStatus.Failed && t.NextRetryAt == null);
+
     private async Task<Results<Ok<PendingEnrichmentResponse>, UnauthorizedHttpResult>> Handle(
         [FromQuery] int pageSize,
         [FromQuery] DateTime? cursor,
@@ -74,22 +92,13 @@ public class ListPendingEnrichmentEndpoint : IEndpoint
         var capped = Math.Clamp(pageSize <= 0 ? 50 : pageSize, 1, 200);
         var prefix = OrganizeQuery.MobileBackupPrefix(username);
 
-        // Latest row per (asset, type) of the caller's live backup assets —
-        // same "a newer attempt supersedes" rule as the failures registry.
-        var current = dbContext.AssetEnrichmentTasks
-            .Where(t => t.Asset.OwnerId == userId && t.Asset.DeletedAt == null
-                     && t.Asset.FullPath.StartsWith(prefix))
-            .Where(t => !dbContext.AssetEnrichmentTasks.Any(n =>
-                n.AssetId == t.AssetId &&
-                n.TaskType == t.TaskType &&
-                n.CreatedAt > t.CreatedAt));
+        var current = CurrentTasks(dbContext, userId, prefix);
 
         var inFlight = current.Where(t =>
             t.Status == EnrichmentStatus.Pending ||
             t.Status == EnrichmentStatus.Processing ||
             (t.Status == EnrichmentStatus.Failed && t.NextRetryAt != null));
-        var definitive = current.Where(t =>
-            t.Status == EnrichmentStatus.Failed && t.NextRetryAt == null);
+        var definitive = Definitive(current);
         var open = current.Where(t =>
             t.Status == EnrichmentStatus.Pending ||
             t.Status == EnrichmentStatus.Processing ||
