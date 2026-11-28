@@ -242,7 +242,7 @@
 	],
 	"settings_analysis_refresh": "Actualizar",
 	"settings_analysis_retry_everything": "Reintentar todo lo fallido",
-	"settings_analysis_retry_everything_hint": "Vuelve a poner en cola las tareas fallidas de las fotos de esta lista.",
+	"settings_analysis_retry_everything_hint": "Vuelve a poner en cola todas las tareas fallidas de tus fotos, también las que aún no se ven en la lista.",
 	"settings_analysis_empty": "Todo está analizado. No hay nada pendiente ni con errores.",
 	"settings_analysis_list": "Fotos pendientes o con errores",
 	"settings_analysis_counts": "Pendientes: {pending} · En curso: {processing} · Fallidas: {failed}",
@@ -281,7 +281,5 @@
 	],
 	"settings_analysis_retry_failed": "No se ha podido reintentar. Vuelve a probar más tarde.",
 	"settings_analysis_more": "Cargar más",
-	"settings_analysis_retry_loaded": "Reintentar {n} de {total}",
-	"settings_analysis_retry_loaded_hint": "Vuelve a poner en cola las tareas fallidas de las fotos cargadas en la lista. Carga más para reintentar el resto.",
 	"settings_storage_over_quota": "{percent} de tu cuota: la has superado. Libera espacio o pide más a un administrador."
 }

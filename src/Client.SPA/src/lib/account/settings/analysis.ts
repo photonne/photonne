@@ -15,11 +15,6 @@ export function pendingItems(pages: readonly PendingEnrichmentResponse[]): Pendi
 	return items;
 }
 
-/** The photos a "retry everything" would touch: those with a failed task. */
-export function retryable(items: readonly PendingAssetDto[]): PendingAssetDto[] {
-	return items.filter((item) => item.failed > 0 || item.failedTaskTypes.length > 0);
-}
-
 /** The page's headline counts, from the first page (they cover the whole list). */
 export function pendingSummary(first: PendingEnrichmentResponse | undefined) {
 	if (!first) return { total: 0, inFlight: 0, failed: 0 };

@@ -242,7 +242,7 @@
 	],
 	"settings_analysis_refresh": "Refresh",
 	"settings_analysis_retry_everything": "Retry everything that failed",
-	"settings_analysis_retry_everything_hint": "Queues the failed tasks of the photos in this list again.",
+	"settings_analysis_retry_everything_hint": "Queues every failed task of your photos again, including the ones not shown in the list yet.",
 	"settings_analysis_empty": "Everything is analyzed. Nothing pending and no errors.",
 	"settings_analysis_list": "Photos pending or with errors",
 	"settings_analysis_counts": "Pending: {pending} · Running: {processing} · Failed: {failed}",
@@ -281,7 +281,5 @@
 	],
 	"settings_analysis_retry_failed": "Couldn't retry. Try again later.",
 	"settings_analysis_more": "Load more",
-	"settings_analysis_retry_loaded": "Retry {n} of {total}",
-	"settings_analysis_retry_loaded_hint": "Queues the failed tasks of the photos loaded in the list again. Load more to retry the rest.",
 	"settings_storage_over_quota": "{percent} of your quota: you’ve gone over it. Free some space or ask an administrator for more."
 }

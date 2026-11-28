@@ -53,9 +53,24 @@ export function analysisState(state: Record<string, unknown>): AnalysisState {
 
 const handle: FakeHandler = async ({ method, path, request, authorized, json, state }) => {
 	const retry = /^\/api\/assets\/([^/]+)\/enrichment\/(retry|retry-all)$/.exec(path);
-	if (path !== '/api/assets/enrichment/pending' && !retry) return false;
+	const retryMine = path === '/api/assets/enrichment/retry-failed';
+	if (path !== '/api/assets/enrichment/pending' && !retry && !retryMine) return false;
 	if (!authorized) return json(401).then(() => true);
 	const s = analysisState(state);
+
+	if (retryMine) {
+		if (method !== 'POST') return false;
+		s.calls.push('retry-failed');
+		const failing = s.items.filter((item) => item.failed > 0);
+		const retried = failing.reduce((sum, item) => sum + item.failed, 0);
+		for (const item of failing) {
+			item.pending += item.failed;
+			item.failed = 0;
+			item.failedTaskTypes = [];
+		}
+		await json(200, { retried, assets: failing.length });
+		return true;
+	}
 
 	if (method === 'GET' && !retry) {
 		await json(200, {

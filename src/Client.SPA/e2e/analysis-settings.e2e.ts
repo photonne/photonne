@@ -32,15 +32,12 @@ test('lists my photos with pending or failed analysis and retries them', async (
 	await expect(second.getByRole('button', { name: 'Reintentar Objetos' })).toBeVisible();
 	expect(analysisState(state).calls).toEqual(['retry 2026-09-1 FaceRecognition']);
 
-	// Everything that failed, photo by photo.
+	// Everything that failed, in one request.
 	await page.getByRole('button', { name: 'Reintentar todo lo fallido' }).click();
 	await expect(page.getByText('Reintentando 2 fotos')).toBeVisible();
 	await expect(page.getByText('0 con errores')).toBeVisible();
 	await expect(list.getByRole('button', { name: /^Reintentar/ })).toHaveCount(0);
-	expect(analysisState(state).calls.slice(1)).toEqual([
-		'retry-all 2026-09-1',
-		'retry-all 2026-08-3'
-	]);
+	expect(analysisState(state).calls.slice(1)).toEqual(['retry-failed']);
 });
 
 test('says so when nothing is pending', async ({ page }) => {

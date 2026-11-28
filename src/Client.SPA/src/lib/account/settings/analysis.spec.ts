@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PendingAssetDto, PendingEnrichmentResponse } from '#lib/api/index.js';
-import { pendingItems, pendingSummary, retryable } from './analysis.js';
+import { pendingItems, pendingSummary } from './analysis.js';
 
 const item = (assetId: string, overrides: Partial<PendingAssetDto> = {}): PendingAssetDto => ({
 	assetId,
@@ -29,17 +29,6 @@ describe('pendingItems', () => {
 	it('lists each photo once across pages, in order', () => {
 		const items = pendingItems([page([item('a'), item('b')]), page([item('b'), item('c')])]);
 		expect(items.map((i) => i.assetId)).toEqual(['a', 'b', 'c']);
-	});
-});
-
-describe('retryable', () => {
-	it('keeps the photos with a failed task', () => {
-		const items = [
-			item('a'),
-			item('b', { failed: 2, failedTaskTypes: ['Exif', 'Thumbnails'] }),
-			item('c', { failedTaskTypes: ['FaceRecognition'] })
-		];
-		expect(retryable(items).map((i) => i.assetId)).toEqual(['b', 'c']);
 	});
 });
 
