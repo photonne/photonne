@@ -23,7 +23,12 @@ public record FaceDto(
     bool IsManuallyAssigned,
     bool IsRejected,
     Guid? SuggestedPersonId,
-    float? SuggestedDistance);
+    float? SuggestedDistance,
+    // The user's own names for PersonId and SuggestedPersonId, so a client can
+    // label the faces without one request per person. Null when there is no
+    // person or it has no name yet.
+    string? PersonName = null,
+    string? SuggestedPersonName = null);
 
 internal static class FaceEndpointHelpers
 {
@@ -125,7 +130,9 @@ public class ListFacesForAssetEndpoint : IEndpoint
                 uf != null && uf.IsManuallyAssigned,
                 uf != null && uf.IsRejected,
                 uf == null ? null : uf.SuggestedPersonId,
-                uf == null ? null : uf.SuggestedDistance))
+                uf == null ? null : uf.SuggestedDistance,
+                uf == null || uf.Person == null ? null : uf.Person.Name,
+                uf == null || uf.SuggestedPerson == null ? null : uf.SuggestedPerson.Name))
             .ToListAsync(ct);
 
         return TypedResults.Ok(faces);
