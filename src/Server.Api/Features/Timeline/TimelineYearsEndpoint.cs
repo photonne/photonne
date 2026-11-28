@@ -16,14 +16,16 @@ namespace Photonne.Server.Api.Features.Timeline;
 ///
 /// Sampling is two-phase: a lightweight (Id, CapturedAt) pass over the whole
 /// visible library — the same cost class as the grid endpoint's full-library
-/// projection — picks every ⌈count/sample⌉-th row per year in memory, then a
+/// projection — picks evenly spread rows per year in memory, then a
 /// single ID-bounded query hydrates the picked rows through the shared
 /// timeline projection.
 /// </summary>
 public class TimelineYearsEndpoint : IEndpoint
 {
     private const int DefaultSample = 24;
-    private const int MaxSample = 100;
+    // Enough for three rows of the smallest tiles on a 4K-wide grid (the SPA
+    // asks for what fills its rows): 100 left them half empty from 1920 px.
+    internal const int MaxSample = 240;
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
@@ -71,11 +73,12 @@ public class TimelineYearsEndpoint : IEndpoint
             .Select(g =>
             {
                 var rows = g.ToList();
-                var step = (int)Math.Ceiling(rows.Count / (double)sampleSize);
-                var ids = rows
-                    .Where((_, i) => i % step == 0)
-                    .Take(sampleSize)
-                    .Select(r => r.Id)
+                // Evenly spread indices ⌊k·n/sample⌋: exactly min(n, sample)
+                // picks. Taking every ⌈n/sample⌉-th row gave far fewer when n
+                // was just over the sample (300 rows, 240 asked → 150).
+                var picks = Math.Min(rows.Count, sampleSize);
+                var ids = Enumerable.Range(0, picks)
+                    .Select(k => rows[(int)((long)k * rows.Count / picks)].Id)
                     .ToList();
                 return (Year: g.Key, Count: rows.Count, Ids: ids);
             })
