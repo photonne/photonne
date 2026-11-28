@@ -26,7 +26,7 @@ El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente 
   - No hay endpoint de "fotos con las mismas personas".
   - El detalle no indica el origen de la fecha (`capturedAtSource`) ni si se puede escribir la fecha en el archivo.
   - Las fechas de captura llegan sin zona.
-  - `PersonAssetDto` no trae versión de miniatura.
+  - ~~`PersonAssetDto` no trae versión de miniatura.~~ *Resuelto: trae `thumbnailsGeneratedAt` (también en `same-day`), y las tiras del visor lo ponen en la URL de la miniatura.*
   - Guardar un fotograma de Live Photo solo devuelve el id.
   - Los endpoints de caras no tienen `operationId`.
 - **Análisis**: `enrichment/retry-all` solo reintenta los fallidos de una foto; no hay "reintentar todos mis fallidos".

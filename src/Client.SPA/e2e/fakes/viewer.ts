@@ -88,7 +88,8 @@ function asPersonAsset(id: string): PersonAssetDto | null {
 		type: item.type,
 		fileCreatedAt: item.fileCreatedAt,
 		hasThumbnails: true,
-		dominantColor: null
+		dominantColor: null,
+		thumbnailsGeneratedAt: item.thumbnailsGeneratedAt ?? null
 	};
 }
 
