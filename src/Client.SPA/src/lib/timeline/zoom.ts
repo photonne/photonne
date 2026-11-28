@@ -112,7 +112,7 @@ export function migrateZoomLevel(
 }
 
 /** The server never samples more than this per year (TimelineYearsEndpoint.MaxSample). */
-export const MAX_YEAR_SAMPLE = 100;
+export const MAX_YEAR_SAMPLE = 240;
 /** How many rows of samples each year shows. */
 export const YEAR_ROWS = 3;
 
