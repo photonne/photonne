@@ -12790,6 +12790,7 @@
           "fileCreatedAt",
           "fileModifiedAt",
           "capturedAt",
+          "capturedAtSource",
           "extension",
           "scannedAt",
           "type",
@@ -12812,7 +12813,8 @@
           "isReadOnly",
           "isOwner",
           "canEdit",
-          "canSaveMotionFrame"
+          "canSaveMotionFrame",
+          "canWriteDateToFile"
         ],
         "type": "object",
         "properties": {
@@ -12841,6 +12843,9 @@
           "capturedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "capturedAtSource": {
+            "type": "string"
           },
           "extension": {
             "type": "string"
@@ -12942,6 +12947,9 @@
             "type": "boolean"
           },
           "canSaveMotionFrame": {
+            "type": "boolean"
+          },
+          "canWriteDateToFile": {
             "type": "boolean"
           }
         }

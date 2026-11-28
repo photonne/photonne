@@ -119,10 +119,14 @@ public class AssetDetailEndpoint : IEndpoint
             Caption = asset.Caption,
             AiDescription = asset.AiDescription,
             IsReadOnly = asset.ExternalLibraryId.HasValue,
+            CapturedAtSource = asset.CapturedAtSource.ToString(),
             IsOwner = asset.OwnerId == userId,
             CanEdit = AssetMetadataPermissions.CanEdit(asset.FullPath, asset.DeletedAt != null, user.GetUsername()),
             CanSaveMotionFrame = await MotionFramesEndpoint.CanSaveFrameAsync(dbContext, asset, user, cancellationToken)
         };
+        // Same rule as PATCH /api/assets/{id}/date: external libraries are
+        // read-only, so there the date only changes in the database.
+        response.CanWriteDateToFile = response.CanEdit && !asset.ExternalLibraryId.HasValue;
 
         return TypedResults.Ok(response);
     }

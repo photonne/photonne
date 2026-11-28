@@ -11,6 +11,10 @@ public class AssetDetailResponse
     // Capture date used by the timeline (EXIF DateTimeOriginal, else filesystem).
     // Editable per-asset via PATCH /api/assets/{id}/date.
     public DateTime CapturedAt { get; set; }
+    /// <summary>Where <see cref="CapturedAt"/> came from: "FileSystem",
+    /// "Inferred" (file name or folder), "Exif" or "Manual" — the same value as
+    /// the capture-date suggestion's <c>currentSource</c>.</summary>
+    public string CapturedAtSource { get; set; } = string.Empty;
     public string Extension { get; set; } = string.Empty;
     public DateTime ScannedAt { get; set; }
     public string Type { get; set; } = string.Empty;
@@ -43,6 +47,11 @@ public class AssetDetailResponse
     /// <summary>The asset is a motion photo and the caller may save one of its
     /// frames as a new photo in the same folder (see MotionFramesEndpoint).</summary>
     public bool CanSaveMotionFrame { get; set; }
+    /// <summary>Editing the capture date with <c>writeToFile</c> would reach the
+    /// file itself: the caller may edit it and it is not in a read-only external
+    /// library. The EXIF is written where the format allows it; the file's
+    /// modified time is set either way.</summary>
+    public bool CanWriteDateToFile { get; set; }
 }
 
 public class ExifDataResponse
