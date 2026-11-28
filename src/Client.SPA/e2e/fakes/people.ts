@@ -154,7 +154,9 @@ export const mapPoints: MapPointResponse[] = (() => {
 				latitude: place.lat + (i % 5) * 0.001,
 				longitude: place.lng + Math.floor(i / 5) * 0.001,
 				hasThumbnail: true,
-				date: item.fileCreatedAt
+				date: item.fileCreatedAt,
+				isVideo: item.type === 'Video',
+				aspectRatio: item.aspectRatio ?? null
 			});
 		}
 	}

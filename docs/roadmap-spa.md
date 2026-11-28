@@ -42,4 +42,4 @@ El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente 
   - La lista no trae `deletedAt`.
   - `download-zip` ignora los elementos en la papelera.
 - **Personas**: el endpoint de fotos de una persona no devuelve `TimelineResponse`.
-- **Mapa**: `MapPointResponse` no trae tipo ni proporción.
+- ~~**Mapa**: `MapPointResponse` no trae tipo ni proporción.~~ *Resuelto: trae `isVideo` y `aspectRatio`, y la rejilla de un grupo del mapa los usa.*

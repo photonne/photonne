@@ -33,7 +33,9 @@ const point = (
 	latitude,
 	longitude,
 	date,
-	hasThumbnail
+	hasThumbnail,
+	isVideo: false,
+	aspectRatio: null
 });
 
 // Two photos a street apart in Barcelona, one in Madrid.
@@ -153,8 +155,8 @@ describe('pointsBounds', () => {
 describe('clusterItems', () => {
 	it('orders the photos newest first, dating unknown ones by the cluster', () => {
 		const points = new Map([
-			['a', { date: '2020-01-01T00:00:00Z' }],
-			['b', { date: '2024-05-01T00:00:00Z' }]
+			['a', { date: '2020-01-01T00:00:00Z', isVideo: false, aspectRatio: 1.5 }],
+			['b', { date: '2024-05-01T00:00:00Z', isVideo: true, aspectRatio: null }]
 		]);
 		const items = clusterItems(
 			{ assetIds: ['a', 'b', 'c'], latestDate: '2022-01-01T00:00:00Z' },
@@ -162,7 +164,21 @@ describe('clusterItems', () => {
 		);
 		expect(items.map((item) => item.id)).toEqual(['b', 'c', 'a']);
 		expect(items[1].capturedAt).toBe('2022-01-01T00:00:00Z');
-		expect(items[0].aspect).toBeNull();
+	});
+
+	it('gives each photo the shape and kind of its point', () => {
+		const points = new Map([
+			['a', { date: '2020-01-01T00:00:00Z', isVideo: false, aspectRatio: 1.5 }],
+			['b', { date: '2024-05-01T00:00:00Z', isVideo: true, aspectRatio: null }]
+		]);
+		const [b, c, a] = clusterItems(
+			{ assetIds: ['a', 'b', 'c'], latestDate: '2022-01-01T00:00:00Z' },
+			points
+		);
+		expect([a.aspect, a.isVideo]).toEqual([1.5, false]);
+		expect([b.aspect, b.isVideo]).toEqual([null, true]);
+		// A photo without its point stays square-ish and as a photo.
+		expect([c.aspect, c.isVideo]).toEqual([null, false]);
 	});
 });
 
