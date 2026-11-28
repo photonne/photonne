@@ -217,23 +217,23 @@ export function pointsBounds(
 }
 
 /**
- * The photos of a cluster for the side grid, newest first. The map knows
- * where and when each photo is, not its shape or kind: cells are laid out
- * square-ish and the viewer fetches the real asset.
+ * The photos of a cluster for the side grid, newest first. Each point says
+ * where and when its photo is, its shape and whether it is a video; the rest
+ * (name, favourite, Live Photo) the viewer fetches with the real asset.
  */
 export function clusterItems(
 	cluster: Pick<MapCluster, 'assetIds' | 'latestDate'>,
-	points: ReadonlyMap<string, Pick<MapPointResponse, 'date'>>
+	points: ReadonlyMap<string, Pick<MapPointResponse, 'date' | 'isVideo' | 'aspectRatio'>>
 ): GridAsset[] {
 	return cluster.assetIds
-		.map((id) => ({ id, date: points.get(id)?.date ?? cluster.latestDate }))
+		.map((id) => ({ id, point: points.get(id), date: points.get(id)?.date ?? cluster.latestDate }))
 		.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-		.map(({ id, date }) => ({
+		.map(({ id, point, date }) => ({
 			id,
-			aspect: null,
+			aspect: point?.aspectRatio ?? null,
 			fileName: '',
 			capturedAt: date,
-			isVideo: false,
+			isVideo: point?.isVideo ?? false,
 			isLivePhoto: false,
 			isFavorite: false,
 			dominantColor: null,
