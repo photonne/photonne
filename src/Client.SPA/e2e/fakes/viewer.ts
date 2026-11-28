@@ -125,7 +125,9 @@ function liveDetail(): AssetDetailResponse {
 		isReadOnly: false,
 		isOwner: true,
 		canEdit: true,
-		canSaveMotionFrame: true
+		canSaveMotionFrame: true,
+		capturedAtSource: 'Exif',
+		canWriteDateToFile: true
 	};
 }
 

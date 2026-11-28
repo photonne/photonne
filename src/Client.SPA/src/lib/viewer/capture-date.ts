@@ -1,4 +1,4 @@
-import type { AssetDetailResponse, CaptureDateSuggestionResponse } from '#lib/api/index.js';
+import type { CaptureDateSuggestionResponse } from '#lib/api/index.js';
 
 /** Where a candidate capture date comes from. */
 export type DateSource = 'exif' | 'file' | 'fileName' | 'folder';
@@ -62,12 +62,4 @@ export function dateCandidates(
 		});
 	}
 	return candidates;
-}
-
-/**
- * Writing the date into the file only works on the user's own files outside
- * external libraries (those are read-only); the server would just skip it.
- */
-export function canWriteToFile(asset: Pick<AssetDetailResponse, 'canEdit' | 'isReadOnly'>) {
-	return asset.canEdit && !asset.isReadOnly;
 }
