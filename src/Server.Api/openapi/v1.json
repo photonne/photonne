@@ -15915,7 +15915,8 @@
           "type",
           "fileCreatedAt",
           "hasThumbnails",
-          "dominantColor"
+          "dominantColor",
+          "thumbnailsGeneratedAt"
         ],
         "type": "object",
         "properties": {
@@ -15941,6 +15942,13 @@
               "null",
               "string"
             ]
+          },
+          "thumbnailsGeneratedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },

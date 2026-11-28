@@ -77,6 +77,10 @@ public class SameDayAssetsEndpoint : IEndpoint
                 a.Thumbnails
                     .Where(t => t.Size == ThumbnailSize.Small)
                     .Select(t => t.DominantColor)
+                    .FirstOrDefault(),
+                a.Thumbnails
+                    .Where(t => t.Size == ThumbnailSize.Small)
+                    .Select(t => (DateTime?)t.CreatedAt)
                     .FirstOrDefault()))
             .ToListAsync(cancellationToken);
 

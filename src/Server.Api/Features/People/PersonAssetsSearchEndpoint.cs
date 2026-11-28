@@ -14,7 +14,11 @@ public record PersonAssetDto(
     string Type,
     DateTime FileCreatedAt,
     bool HasThumbnails,
-    string? DominantColor);
+    string? DominantColor,
+    // When the Small thumbnail was generated, like the timeline's field of the
+    // same name: clients put it in the thumbnail URL so a regenerated
+    // thumbnail (after a rotation, say) isn't served from their cache.
+    DateTime? ThumbnailsGeneratedAt = null);
 
 /// <summary>Lists assets that contain at least one face linked to the given person.
 /// Returns enough fields to populate a TimelineItem so the SPA can reuse AssetCard.</summary>
@@ -76,6 +80,10 @@ public class PersonAssetsSearchEndpoint : IEndpoint
                 a.Thumbnails
                     .Where(t => t.Size == ThumbnailSize.Small)
                     .Select(t => t.DominantColor)
+                    .FirstOrDefault(),
+                a.Thumbnails
+                    .Where(t => t.Size == ThumbnailSize.Small)
+                    .Select(t => (DateTime?)t.CreatedAt)
                     .FirstOrDefault()))
             .ToListAsync(ct);
 
