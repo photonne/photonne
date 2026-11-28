@@ -147,4 +147,43 @@ public sealed class TimelineYearsTests : IntegrationTestBase
 
         Assert.Empty(years!);
     }
+
+    [Theory]
+    [InlineData(150, 150)]
+    [InlineData(240, 240)]
+    [InlineData(1000, 240)] // capped
+    public async Task Sample_GoesUpTo240PerYear(int asked, int expected)
+    {
+        var (alice, client) = await CreateAuthenticatedUserAsync();
+        var folderId = await CreateFolderAsync($"/assets/users/{alice.Username}");
+        await WithDbContextAsync(async db =>
+        {
+            var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            for (var i = 0; i < 300; i++)
+            {
+                var at = start.AddHours(i * 24);
+                db.Assets.Add(new Asset
+                {
+                    FileName = $"d{i}.jpg",
+                    FullPath = $"/assets/users/{alice.Username}/d{i}.jpg",
+                    FileSize = 3,
+                    Checksum = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"),
+                    Type = AssetType.Image,
+                    Extension = ".jpg",
+                    FileCreatedAt = at,
+                    FileModifiedAt = at,
+                    CapturedAt = at,
+                    OwnerId = alice.Id,
+                    FolderId = folderId
+                });
+            }
+            await db.SaveChangesAsync();
+        });
+
+        var years = await client.GetFromJsonAsync<List<YearEntry>>($"/api/assets/timeline/years?sample={asked}");
+
+        var year = Assert.Single(years!);
+        Assert.Equal(300, year.Count);
+        Assert.Equal(expected, year.Items.Count);
+    }
 }
