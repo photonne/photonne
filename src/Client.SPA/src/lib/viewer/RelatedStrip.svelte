@@ -29,7 +29,12 @@
 				onclick={() => onopen(item.id)}
 			>
 				{#if item.hasThumbnails}
-					<img src={thumbnailUrl(item.id, 'Small')} alt="" loading="lazy" draggable="false" />
+					<img
+						src={thumbnailUrl(item.id, 'Small', item.thumbnailsGeneratedAt)}
+						alt=""
+						loading="lazy"
+						draggable="false"
+					/>
 				{/if}
 				{#if item.type === 'Video'}
 					<span class="video" aria-hidden="true"><Icon name="play" size={16} /></span>
