@@ -1,14 +1,10 @@
 <script lang="ts">
-	import { createQuery } from '@tanstack/svelte-query';
-	import { getApiPeopleByIdOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { displayName } from '#lib/people/people.js';
 
-	// A photo shows a handful of faces: one cached query per person beats
-	// loading the whole people list to name them.
-	let { id }: { id: string } = $props();
-
-	const person = createQuery(() => getApiPeopleByIdOptions({ path: { id } }));
+	// The faces of a photo come with their people's names (`personName`,
+	// `suggestedPersonName`), so naming them takes no request of its own.
+	let { name }: { name: string | null } = $props();
 </script>
 
-{#if person.data}{displayName(person.data, m.people_unnamed())}{:else}…{/if}
+{displayName({ name }, m.people_unnamed())}

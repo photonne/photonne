@@ -172,7 +172,10 @@ const handle: FakeHandler = async ({ method, path, request, authorized, json, ro
 
 	switch (`${method} ${rest}`) {
 		case 'GET /faces': {
-			const faces = peopleState(state).faces.filter((f) => f.assetId === id);
+			const people = peopleState(state);
+			const faces = people.faces.filter((f) => f.assetId === id);
+			const nameOf = (personId: string | null) =>
+				people.people.find((p) => p.id === personId)?.name ?? null;
 			return done(
 				faces.map((f, index): FaceDto => ({
 					id: f.id,
@@ -186,7 +189,9 @@ const handle: FakeHandler = async ({ method, path, request, authorized, json, ro
 					isManuallyAssigned: false,
 					isRejected: f.rejected,
 					suggestedPersonId: f.suggestedPersonId,
-					suggestedDistance: f.suggestedPersonId ? 0.4 : null
+					suggestedDistance: f.suggestedPersonId ? 0.4 : null,
+					personName: nameOf(f.personId),
+					suggestedPersonName: nameOf(f.suggestedPersonId)
 				}))
 			);
 		}

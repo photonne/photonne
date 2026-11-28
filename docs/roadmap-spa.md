@@ -22,7 +22,7 @@ Cada fase termina en un commit (o varios) que deja la rama compilando, con lint,
 El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente o mejoraría el resultado.
 
 - **Visor**
-  - `FaceDto` no trae el nombre de la persona (una petición por persona).
+  - ~~`FaceDto` no trae el nombre de la persona (una petición por persona).~~ *Resuelto: trae `personName` y `suggestedPersonName`, y el visor ya no pide cada persona.*
   - No hay endpoint de "fotos con las mismas personas".
   - El detalle no indica el origen de la fecha (`capturedAtSource`) ni si se puede escribir la fecha en el archivo.
   - Las fechas de captura llegan sin zona.

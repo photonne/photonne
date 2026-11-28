@@ -151,13 +151,13 @@
 					<div class="who">
 						{#if face.personId}
 							<a class="name" href={appHref(`/people/${face.personId}`)}
-								><PersonName id={face.personId} /></a
+								><PersonName name={face.personName} /></a
 							>
 						{:else}
 							<span class="name unknown">{m.viewer_face_unassigned()}</span>
 							{#if face.suggestedPersonId}
 								<span class="hint"
-									>{m.viewer_face_suggested()} <PersonName id={face.suggestedPersonId} /></span
+									>{m.viewer_face_suggested()} <PersonName name={face.suggestedPersonName} /></span
 								>
 							{/if}
 						{/if}

@@ -10,7 +10,6 @@
 	} from '#lib/api/index.js';
 	import {
 		getApiAssetsByIdFacesOptions,
-		getApiPeopleByIdOptions,
 		getApiSearchPeopleByPersonIdAssetsOptions,
 		getAssetObjectsOptions,
 		getAssetScenesOptions,
@@ -35,7 +34,7 @@
 		sceneLabels,
 		timelineMonthHref
 	} from './extras.js';
-	import { samePeoplePersonId } from './faces.js';
+	import { samePeopleFace } from './faces.js';
 	import { mapHref, osmHref, photoPosition } from './location.js';
 	import MiniMap from './MiniMap.svelte';
 	import PanelSection from './PanelSection.svelte';
@@ -93,12 +92,8 @@
 		...getApiAssetsByIdFacesOptions({ path: { id: asset.id } }),
 		...quiet
 	}));
-	const personId = $derived(samePeoplePersonId(faces.data ?? []));
-	const person = createQuery(() => ({
-		...getApiPeopleByIdOptions({ path: { id: personId ?? '' } }),
-		enabled: personId !== null,
-		...quiet
-	}));
+	const samePeople = $derived(samePeopleFace(faces.data ?? []));
+	const personId = $derived(samePeople?.personId ?? null);
 	const samePerson = createQuery(() => ({
 		...getApiSearchPeopleByPersonIdAssetsOptions({
 			path: { personId: personId ?? '' },
@@ -116,8 +111,8 @@
 		personId ? relatedItems(samePerson.data?.items ?? [], asset.id) : []
 	);
 	const samePersonLabel = $derived(
-		person.data && hasName(person.data)
-			? m.viewer_related_person({ name: person.data.name!.trim() })
+		samePeople && hasName({ name: samePeople.personName })
+			? m.viewer_related_person({ name: samePeople.personName!.trim() })
 			: m.viewer_related_person_unnamed()
 	);
 
