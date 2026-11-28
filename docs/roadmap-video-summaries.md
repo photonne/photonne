@@ -48,4 +48,4 @@ Analizar cada vídeo antes de cortar, con ffmpeg a baja resolución (unos 160 px
 
 ## Pendientes detectados
 
-- **Etiqueta de captura de pantalla.** `MediaRecognitionService.IsScreenshot` marca como captura cualquier archivo de 1920×1080, así que probablemente también marque los resúmenes horizontales. Ya pasaba antes con cualquier vídeo de esa resolución.
+- ~~**Etiqueta de captura de pantalla.**~~ *Resuelto: un vídeo, o una foto con marca o modelo de cámara en el EXIF, ya no es nunca una captura (`MediaRecognitionService.cs`), y la migración `RequeueMediaRecognitionTags` recalcula las etiquetas ya guardadas.* Antes: `MediaRecognitionService.IsScreenshot` marca como captura cualquier archivo de 1920×1080, así que probablemente también marque los resúmenes horizontales. Ya pasaba antes con cualquier vídeo de esa resolución.
