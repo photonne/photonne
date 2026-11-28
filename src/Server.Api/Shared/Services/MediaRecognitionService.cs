@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Text.RegularExpressions;
 using Photonne.Server.Api.Shared.Models;
 
 namespace Photonne.Server.Api.Shared.Services;
@@ -15,7 +16,7 @@ public class MediaRecognitionService
     private static readonly string[] StillSiblingExtensions =
         { ".heic", ".heif", ".jpg", ".jpeg", ".png", ".dng", ".tiff", ".tif" };
 
-    public async Task<List<AssetTagType>> DetectMediaTypeAsync(
+    public Task<List<AssetTagType>> DetectMediaTypeAsync(
         string filePath,
         AssetExif? exif,
         CancellationToken cancellationToken = default)
@@ -52,15 +53,25 @@ public class MediaRecognitionService
             tags.Add(AssetTagType.LivePhoto);
         }
 
-        // Detect Burst (multiple files with same base name pattern)
-        if (await IsBurstPhotoAsync(filePath, cancellationToken))
+        // Detect Burst from the file name (and, for numbered shots, the
+        // siblings next to it). Like Live Photo pairing, it doesn't need EXIF.
+        if (IsBurstPhoto(filePath))
         {
             tags.Add(AssetTagType.Burst);
         }
 
+        // A screenshot can be told by its name even when EXIF failed; the
+        // resolution check further down needs EXIF.
+        var isVideo = MediaFileTypes.IsVideo(ext);
+        var namedLikeScreenshot = !isVideo && ScreenshotNamePattern.IsMatch(Path.GetFileName(filePath));
+        if (namedLikeScreenshot)
+        {
+            tags.Add(AssetTagType.Screenshot);
+        }
+
         // Everything below needs EXIF dimensions/metadata.
         if (exif == null)
-            return tags;
+            return Task.FromResult(tags);
 
         // Detect Panorama (very wide or very tall aspect ratio)
         if (exif.Width.HasValue && exif.Height.HasValue)
@@ -72,8 +83,9 @@ public class MediaRecognitionService
             }
         }
 
-        // Detect Screenshot (common screen resolutions)
-        if (IsScreenshot(exif))
+        // Detect Screenshot (common screen resolutions, never a video or a
+        // camera shot)
+        if (!namedLikeScreenshot && !isVideo && HasScreenshotResolution(exif))
         {
             tags.Add(AssetTagType.Screenshot);
         }
@@ -84,7 +96,7 @@ public class MediaRecognitionService
             tags.Add(AssetTagType.HDR);
         }
 
-        return tags;
+        return Task.FromResult(tags);
     }
 
     /// <summary>
@@ -119,36 +131,90 @@ public class MediaRecognitionService
         return false;
     }
     
-    private bool IsScreenshot(AssetExif exif)
+    // Common screen resolutions, both orientations.
+    private static readonly HashSet<(int Width, int Height)> ScreenshotResolutions =
+    [
+        (1920, 1080), (2560, 1440), (3840, 2160), // 16:9
+        (1080, 1920), (1440, 2560), (2160, 3840), // 9:16 (vertical)
+        (2048, 1536), (1024, 768) // 4:3
+    ];
+
+    // File names screenshot tools give: Android "Screenshot_20230815-183012.png",
+    // macOS "Screen Shot 2023-08-15 at 18.30.12.png", Windows in Spanish
+    // "Captura de pantalla 2023-08-15 183012.png", and the German, Italian and
+    // French equivalents.
+    private static readonly Regex ScreenshotNamePattern = new(
+        @"screen[ _-]?shot|captura[ _-]de[ _-]pantalla|bildschirmfoto|schermata|capture[ _-]d.[eé]cran",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    // A burst marker in the name: Huawei "IMG_20230815_183012_BURST001.jpg",
+    // Pixel "00000IMG_00000_BURST20230815183012345_COVER.jpg".
+    private static readonly Regex BurstMarkerPattern = new(
+        @"BURST\d+",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    // A numbered shot of a sequence: Samsung "20230815_183012_001.jpg". Exactly
+    // three digits, so the time in "IMG_20230815_183012.jpg" (Android's usual
+    // name) and "PXL_20230815_183012345.jpg" (Pixel) is not taken for one.
+    private static readonly Regex BurstSequencePattern = new(
+        @"^(?<base>.+)_\d{3}$",
+        RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    /// <summary>
+    /// True for a screen-sized image with no camera behind it. A photo or a
+    /// video that happens to be 1920×1080 (every phone records at that size,
+    /// and so do the video summaries) is not a screenshot: screenshots carry
+    /// no camera make or model.
+    /// </summary>
+    private static bool HasScreenshotResolution(AssetExif exif)
     {
-        // Common screenshot resolutions
-        var commonScreenshotResolutions = new[]
+        if (!string.IsNullOrWhiteSpace(exif.CameraMake) || !string.IsNullOrWhiteSpace(exif.CameraModel))
+            return false;
+
+        return exif.Width.HasValue && exif.Height.HasValue
+            && ScreenshotResolutions.Contains((exif.Width.Value, exif.Height.Value));
+    }
+
+    /// <summary>
+    /// True when the name says it was shot in a burst: a burst marker, or a
+    /// three-digit sequence number with at least one other shot of the same
+    /// sequence in the folder. A lone "_001" is just a numbered file.
+    /// </summary>
+    private static bool IsBurstPhoto(string filePath)
+    {
+        var name = Path.GetFileNameWithoutExtension(filePath);
+        if (BurstMarkerPattern.IsMatch(name))
+            return true;
+
+        var match = BurstSequencePattern.Match(name);
+        if (!match.Success)
+            return false;
+
+        var directory = Path.GetDirectoryName(filePath);
+        if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
+            return false;
+
+        var baseName = match.Groups["base"].Value;
+        foreach (var sibling in Directory.EnumerateFiles(directory))
         {
-            (1920, 1080), (2560, 1440), (3840, 2160), // 16:9
-            (1080, 1920), (1440, 2560), (2160, 3840), // 9:16 (vertical)
-            (2048, 1536), (1024, 768) // 4:3
-        };
-        
-        if (exif.Width.HasValue && exif.Height.HasValue)
-        {
-            return commonScreenshotResolutions.Contains(
-                (exif.Width.Value, exif.Height.Value));
+            if (string.Equals(sibling, filePath, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            // The same shot in another format (the RAW next to its JPEG) is
+            // not a second shot of the sequence.
+            var siblingName = Path.GetFileNameWithoutExtension(sibling);
+            if (string.Equals(siblingName, name, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var siblingMatch = BurstSequencePattern.Match(siblingName);
+            if (siblingMatch.Success
+                && string.Equals(siblingMatch.Groups["base"].Value, baseName, StringComparison.OrdinalIgnoreCase))
+                return true;
         }
-        
+
         return false;
     }
-    
-    private async Task<bool> IsBurstPhotoAsync(string filePath, CancellationToken cancellationToken)
-    {
-        // Burst photos: files with format "IMG_1234_001.jpg", "IMG_1234_002.jpg", etc.
-        var fileName = Path.GetFileNameWithoutExtension(filePath);
-        var pattern = @"^(.+)_\d{3,}$";
-        
-        return await Task.Run(() => 
-            System.Text.RegularExpressions.Regex.IsMatch(fileName, pattern), 
-            cancellationToken);
-    }
-    
+
     private bool IsHDR(AssetExif exif)
     {
         // Look for HDR in keywords or description
