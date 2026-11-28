@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnrichmentTaskDto, FaceDto } from '#lib/api/index.js';
 import { aiAnalysisRows, busyTypes, isBusy, relativeTime, someFinished } from './ai-analysis';
-import { asUtc, canWriteToFile, captureDateText, dateCandidates } from './capture-date';
+import { asUtc, captureDateText, dateCandidates } from './capture-date';
 import { objectLabels, recognizedText, relatedItems, sceneLabels } from './extras';
 import { faceBox, samePeopleFace, visibleFaces } from './faces';
 import { clampFrame, nearestStripFrame, startFrame, stripFrames } from './frames';
@@ -203,12 +203,6 @@ describe('capture date', () => {
 			dateCandidates({ ...suggestion, exifDate: null, inferredOrigin: 'FolderPath' })[0].source
 		).toBe('folder');
 		expect(dateCandidates(null)).toEqual([]);
-	});
-
-	it('offers writing to the file only on editable, non read-only assets', () => {
-		expect(canWriteToFile({ canEdit: true, isReadOnly: false })).toBe(true);
-		expect(canWriteToFile({ canEdit: true, isReadOnly: true })).toBe(false);
-		expect(canWriteToFile({ canEdit: false, isReadOnly: false })).toBe(false);
 	});
 });
 

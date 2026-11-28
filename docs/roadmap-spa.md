@@ -24,7 +24,7 @@ El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente 
 - **Visor**
   - ~~`FaceDto` no trae el nombre de la persona (una petición por persona).~~ *Resuelto: trae `personName` y `suggestedPersonName`, y el visor ya no pide cada persona.*
   - No hay endpoint de "fotos con las mismas personas".
-  - El detalle no indica el origen de la fecha (`capturedAtSource`) ni si se puede escribir la fecha en el archivo.
+  - ~~El detalle no indica el origen de la fecha (`capturedAtSource`) ni si se puede escribir la fecha en el archivo.~~ *Resuelto: el detalle trae `capturedAtSource` y `canWriteDateToFile`, y el editor de fecha los usa.*
   - Las fechas de captura llegan sin zona.
   - ~~`PersonAssetDto` no trae versión de miniatura.~~ *Resuelto: trae `thumbnailsGeneratedAt` (también en `same-day`), y las tiras del visor lo ponen en la URL de la miniatura.*
   - Guardar un fotograma de Live Photo solo devuelve el id.

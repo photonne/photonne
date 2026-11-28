@@ -274,7 +274,9 @@ function detail(id: string, favorites: Map<string, boolean>) {
 		isReadOnly: false,
 		isOwner: true,
 		canEdit: true,
-		canSaveMotionFrame: false
+		canSaveMotionFrame: false,
+		capturedAtSource: 'FileSystem',
+		canWriteDateToFile: true
 	};
 }
 

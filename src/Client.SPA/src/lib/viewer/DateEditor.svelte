@@ -8,13 +8,7 @@
 	import { dateTime, fromDateTimeLocal, toDateTimeLocal } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import {
-		asUtc,
-		canWriteToFile,
-		captureDateText,
-		dateCandidates,
-		type DateSource
-	} from './capture-date.js';
+	import { asUtc, captureDateText, dateCandidates, type DateSource } from './capture-date.js';
 
 	interface Props {
 		asset: AssetDetailResponse;
@@ -56,7 +50,9 @@
 		editButton?.focus();
 	}
 
-	const writable = $derived(canWriteToFile(asset));
+	// The server says whether a date edit can reach the file (not in a
+	// read-only external library); otherwise it only changes the database.
+	const writable = $derived(asset.canWriteDateToFile);
 	const initial = $derived(toDateTimeLocal(asUtc(asset.capturedAt)));
 
 	// Only on request: the server re-reads the file from disk for it.
@@ -171,7 +167,7 @@
 	{:else if suggestion.isError}
 		<p class="muted" role="alert">{m.error_loading()}</p>
 	{:else if suggestion.data}
-		{@const origin = originLabels[suggestion.data.currentSource]}
+		{@const origin = originLabels[asset.capturedAtSource]}
 		{#if origin}
 			<p class="muted">{m.viewer_date_current_origin({ origin: origin() })}</p>
 		{/if}
