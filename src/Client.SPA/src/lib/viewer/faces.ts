@@ -36,6 +36,6 @@ export function faceBox(
  * The person behind the "same people" strip: the first face (left to right)
  * that someone is assigned to. Same rule as the native app.
  */
-export function samePeoplePersonId(faces: readonly FaceDto[]) {
-	return visibleFaces(faces).find((face) => face.personId)?.personId ?? null;
+export function samePeopleFace(faces: readonly FaceDto[]) {
+	return visibleFaces(faces).find((face) => face.personId) ?? null;
 }

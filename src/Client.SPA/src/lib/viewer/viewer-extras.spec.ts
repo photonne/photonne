@@ -3,7 +3,7 @@ import type { EnrichmentTaskDto, FaceDto } from '#lib/api/index.js';
 import { aiAnalysisRows, busyTypes, isBusy, relativeTime, someFinished } from './ai-analysis';
 import { asUtc, canWriteToFile, captureDateText, dateCandidates } from './capture-date';
 import { objectLabels, recognizedText, relatedItems, sceneLabels } from './extras';
-import { faceBox, samePeoplePersonId, visibleFaces } from './faces';
+import { faceBox, samePeopleFace, visibleFaces } from './faces';
 import { clampFrame, nearestStripFrame, startFrame, stripFrames } from './frames';
 import { mapHref, osmHref, photoPosition } from './location';
 import { autoAdvanceDelay, parseInterval, slideshowCommand } from './slideshow';
@@ -86,6 +86,8 @@ const face = (overrides: Partial<FaceDto>): FaceDto => ({
 	isRejected: false,
 	suggestedPersonId: null,
 	suggestedDistance: null,
+	personName: null,
+	suggestedPersonName: null,
 	...overrides
 });
 
@@ -108,14 +110,14 @@ describe('faces', () => {
 
 	it('takes the first assigned face for "same people"', () => {
 		expect(
-			samePeoplePersonId([
+			samePeopleFace([
 				face({ boundingBoxX: 0.8, personId: 'luis' }),
 				face({ boundingBoxX: 0.1 }),
 				face({ boundingBoxX: 0.4, personId: 'ana' }),
 				face({ boundingBoxX: 0, personId: 'nobody', isRejected: true })
-			])
+			])?.personId
 		).toBe('ana');
-		expect(samePeoplePersonId([face({})])).toBeNull();
+		expect(samePeopleFace([face({})])).toBeNull();
 	});
 });
 

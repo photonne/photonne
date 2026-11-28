@@ -32,7 +32,7 @@
 				<span class="visually-hidden">{m.viewer_face_box()}</span>
 				<span class="tag">
 					{#if face.personId}<PersonName
-							id={face.personId}
+							name={face.personName}
 						/>{:else}{m.viewer_face_unassigned()}{/if}
 				</span>
 			</button>
