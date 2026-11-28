@@ -34,12 +34,12 @@ Ya figuraba como deuda consciente en [ADR-003](ADR-003-user-workspace.md) ("endp
 
 ## Fase 2 — Calidad de la experiencia web (según lo pida el SPA)
 
-- [ ] **11. Formatos de imagen modernos** (M). Negociar AVIF o WebP según `Accept` (el generador ya soporta WebP) y añadir tamaños pensados para `srcset`.
-- [ ] **12. Placeholders en la respuesta del timeline** (M). Un thumbhash por asset (unos 25 bytes) en los items del bucket, para que la rejilla pinte al instante.
+- [ ] **11. Formatos de imagen modernos** (M). *Parcial: las miniaturas se sirven como WebP o JPEG según el formato con que se generaron (`ThumbnailEndpoint.cs`), pero no se negocia `Accept` ni hay tamaños para `srcset`.* Negociar AVIF o WebP según `Accept` (el generador ya soporta WebP) y añadir tamaños pensados para `srcset`.
+- [x] **12. Placeholders en la respuesta del timeline** (M). *Hecho: `ThumbHash` en la miniatura Small, en los items del timeline (`TimelineProjection.cs`), y `ThumbHashBackfill` para las miniaturas anteriores.* Un thumbhash por asset (unos 25 bytes) en los items del bucket, para que la rejilla pinte al instante.
 - [ ] **13. Subida reanudable** (L). Protocolo tus (tusdotnet) o chunks propios. La subida actual es de una sola petición, y un vídeo grande desde el navegador necesita poder reanudarse.
-- [ ] **14. Tiempo real con SSE** (M). Ahora no hay canal de tiempo real. Usar Server-Sent Events para el progreso de indexación y de tareas, las notificaciones y los assets nuevos.
-- [ ] **15. Vídeo reproducible en navegador** (L). Chrome y Firefox no reproducen bien HEVC/MOV. Transcodificar a una versión H.264 (o AV1) para web, o servir HLS.
-- [ ] **16. Previews de enlaces compartidos** (S). Para `/s/{token}`, el servidor inyecta las meta Open Graph (título, miniatura del álbum) en el `index.html` del SPA. Así hay previews en mensajería sin necesidad de SSR.
+- [x] **14. Tiempo real con SSE** (M). *Hecho: `Features/Realtime/EventsEndpoint.cs` en el servidor y `lib/realtime/event-stream.svelte.ts` en el SPA.* Ahora no hay canal de tiempo real. Usar Server-Sent Events para el progreso de indexación y de tareas, las notificaciones y los assets nuevos.
+- [x] **15. Vídeo reproducible en navegador** (L). *Hecho: copia H.264 para reproducir cuando el original no lo es (`Shared/Services/Video/VideoPlaybackPolicy.cs`, `VideoPlaybackService.cs`).* Chrome y Firefox no reproducen bien HEVC/MOV. Transcodificar a una versión H.264 (o AV1) para web, o servir HLS.
+- [x] **16. Previews de enlaces compartidos** (S). *Hecho: `SpaHosting.cs` inyecta `og:title` y `og:image` en el `index.html`.* Para `/s/{token}`, el servidor inyecta las meta Open Graph (título, miniatura del álbum) en el `index.html` del SPA. Así hay previews en mensajería sin necesidad de SSR.
 
 ## Orden recomendado
 
