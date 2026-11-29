@@ -10,7 +10,12 @@
 		updateLinkRequest,
 		type LinkForm as LinkFormModel
 	} from '#lib/albums/share-link.js';
-	import { revokeShareLink, updateShareLink, type SentShareLinkDto } from '#lib/api/index.js';
+	import {
+		deleteInactiveSentShareLinks,
+		revokeShareLink,
+		updateShareLink,
+		type SentShareLinkDto
+	} from '#lib/api/index.js';
 	import {
 		getSentShareLinksOptions,
 		getSentShareLinksQueryKey,
@@ -36,7 +41,9 @@
 	} from './links-model.js';
 
 	const queryClient = useQueryClient();
-	const links = createQuery(() => getSentShareLinksOptions());
+	// Expired and used-up links too: they are listed with their state, and
+	// can be cleared in one go.
+	const links = createQuery(() => getSentShareLinksOptions({ query: { includeInactive: true } }));
 
 	let query = $state('');
 	/** Token of the link being edited. */
@@ -44,10 +51,12 @@
 	let form = $state<LinkFormModel>(formFromLink());
 	let busy = $state(false);
 	let revoking = $state<SentShareLinkDto | null>(null);
+	let cleaning = $state(false);
 
 	const all = $derived(links.data ?? []);
 	const shown = $derived(filterLinks(all, query));
 	const totals = $derived(linkTotals(all));
+	const inactive = $derived(all.length - totals.active);
 	const dateFormat = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' });
 
 	const badgeLabels: Record<LinkBadge, () => string> = {
@@ -141,6 +150,21 @@
 		await refresh(link);
 		toasts.show(m.albums_link_revoked());
 	}
+
+	async function clean() {
+		busy = true;
+		const { data, error } = await deleteInactiveSentShareLinks();
+		busy = false;
+		cleaning = false;
+		if (error || !data) {
+			toasts.error(m.action_failed());
+			return;
+		}
+		// Their albums may have lost their only link: the "shared" mark too.
+		invalidateAlbums(queryClient);
+		await queryClient.invalidateQueries({ queryKey: getSentShareLinksQueryKey() });
+		toasts.show(m.links_cleaned_inactive({ count: data.deleted }));
+	}
 </script>
 
 <svelte:head>
@@ -156,6 +180,11 @@
 		subtitle={m.links_intro()}
 	>
 		{#snippet toolbar()}
+			{#if inactive > 0}
+				<button type="button" class="btn" disabled={busy} onclick={() => (cleaning = true)}>
+					<Icon name="delete" size={18} />{m.links_clean_inactive({ count: inactive })}
+				</button>
+			{/if}
 			{#if all.length > 0}
 				<label class="search">
 					<Icon name="search" size={18} />
@@ -273,6 +302,17 @@
 	{busy}
 	onconfirm={revoke}
 	onclose={() => (revoking = null)}
+/>
+
+<ConfirmDialog
+	open={cleaning}
+	title={m.links_clean_inactive_title({ count: inactive })}
+	message={m.links_clean_inactive_message()}
+	confirmLabel={m.links_clean_inactive_confirm()}
+	danger
+	{busy}
+	onconfirm={clean}
+	onclose={() => (cleaning = false)}
 />
 
 <style>
