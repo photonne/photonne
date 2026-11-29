@@ -1,13 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import {
-		deleteApiFacesById,
-		postApiFacesByIdAssign,
-		postApiFacesByIdUnassign,
-		type FaceDto
-	} from '#lib/api/index.js';
-	import { getApiAssetsByIdFacesOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
+	import { rejectFace, assignFace, unassignFace, type FaceDto } from '#lib/api/index.js';
+	import { listAssetFacesOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import { toasts } from '#lib/components/toasts.svelte.js';
 	import { appHref } from '#lib/navigation/href.js';
@@ -33,7 +28,7 @@
 	let { assetId, selectedId, onselect, showBoxes, ontoggleboxes }: Props = $props();
 
 	const queryClient = useQueryClient();
-	const faces = createQuery(() => getApiAssetsByIdFacesOptions({ path: { id: assetId } }));
+	const faces = createQuery(() => listAssetFacesOptions({ path: { id: assetId } }));
 	const items = $derived(visibleFaces(faces.data ?? []));
 
 	let picking = $state<FaceDto | null>(null);
@@ -69,7 +64,7 @@
 		if (!face) return;
 		const name = pick.kind === 'person' ? displayName(pick, m.people_unnamed()) : pick.name;
 		const done = await run(face.id, () =>
-			postApiFacesByIdAssign({
+			assignFace({
 				path: { id: face.id },
 				body:
 					pick.kind === 'person'
@@ -82,7 +77,7 @@
 
 	async function unassign(face: FaceDto) {
 		const personId = face.personId;
-		const done = await run(face.id, () => postApiFacesByIdUnassign({ path: { id: face.id } }));
+		const done = await run(face.id, () => unassignFace({ path: { id: face.id } }));
 		if (done && personId) {
 			toasts.show(m.viewer_face_unassigned_toast(), {
 				action: {
@@ -95,7 +90,7 @@
 
 	async function reject(face: FaceDto) {
 		const personId = face.personId;
-		const done = await run(face.id, () => deleteApiFacesById({ path: { id: face.id } }));
+		const done = await run(face.id, () => rejectFace({ path: { id: face.id } }));
 		if (!done) return;
 		if (selectedId === face.id) onselect(null);
 		// Assigning clears a rejection, so a face that had someone can come back.

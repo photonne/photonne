@@ -3,8 +3,8 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { createInfiniteQuery, useQueryClient } from '@tanstack/svelte-query';
 	import {
-		postApiFacesByIdAcceptSuggestion,
-		postApiFacesByIdDismissSuggestion,
+		acceptFaceSuggestion,
+		dismissFaceSuggestion,
 		postApiPeopleByIdSuggestionsAcceptAll,
 		postApiPeopleByIdSuggestionsDismissAll,
 		type PersonDto
@@ -86,8 +86,8 @@
 			next?.[Math.min(index, next.length - 1)]?.focus();
 		}
 		const { error } = accept
-			? await postApiFacesByIdAcceptSuggestion({ path: { id: faceId } })
-			: await postApiFacesByIdDismissSuggestion({ path: { id: faceId } });
+			? await acceptFaceSuggestion({ path: { id: faceId } })
+			: await dismissFaceSuggestion({ path: { id: faceId } });
 		if (error) {
 			answered.delete(faceId);
 			toasts.error(m.action_failed());

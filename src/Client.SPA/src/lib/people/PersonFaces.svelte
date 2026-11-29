@@ -3,13 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { createInfiniteQuery, useQueryClient } from '@tanstack/svelte-query';
 	import {
-		deleteApiFacesById,
-		postApiFacesByIdAssign,
-		postApiFacesByIdUnassign,
+		rejectFace,
+		assignFace,
+		unassignFace,
 		postApiPeopleByIdCoverByFaceId,
 		type PersonDto
 	} from '#lib/api/index.js';
-	import { getApiPeopleByIdFacesInfiniteOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
+	import { listPersonFacesInfiniteOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
@@ -33,7 +33,7 @@
 
 	const queryClient = useQueryClient();
 	const faces = createInfiniteQuery(() => ({
-		...getApiPeopleByIdFacesInfiniteOptions({ path: { id: person.id }, query: { limit: 120 } }),
+		...listPersonFacesInfiniteOptions({ path: { id: person.id }, query: { limit: 120 } }),
 		initialPageParam: 0,
 		getNextPageParam: (last, pages) => nextOffset(pages, last.total)
 	}));
@@ -106,13 +106,13 @@
 
 	const unassign = () =>
 		change(
-			(id) => postApiFacesByIdUnassign({ path: { id } }),
+			(id) => unassignFace({ path: { id } }),
 			(count) => m.people_faces_unassigned({ count })
 		);
 
 	const reject = () =>
 		change(
-			(id) => deleteApiFacesById({ path: { id } }),
+			(id) => rejectFace({ path: { id } }),
 			(count) => m.people_faces_rejected({ count })
 		);
 
@@ -123,7 +123,7 @@
 		await change(
 			async (id) => {
 				// The first face creates the new person; the rest join it.
-				const { data, error } = await postApiFacesByIdAssign({
+				const { data, error } = await assignFace({
 					path: { id },
 					body: target
 						? { personId: target, newPersonName: null }

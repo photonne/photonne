@@ -20,7 +20,7 @@
 	import { setFavorite, type AssetDetailResponse } from '#lib/api/index.js';
 	import { invalidateLibrary } from '#lib/api/query-client.js';
 	import {
-		getApiAssetsByIdFacesOptions,
+		listAssetFacesOptions,
 		getAssetDetailOptions,
 		getAssetDetailQueryKey
 	} from '#lib/api/generated/@tanstack/svelte-query.gen.js';
@@ -196,7 +196,7 @@
 
 	// Boxes are drawn on demand; the list in the panel loads them on its own.
 	const faces = createQuery(() => ({
-		...getApiAssetsByIdFacesOptions({ path: { id: assetId } }),
+		...listAssetFacesOptions({ path: { id: assetId } }),
 		enabled: showFaces && !isVideo,
 		retry: false
 	}));
