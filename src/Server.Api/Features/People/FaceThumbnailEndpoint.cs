@@ -27,6 +27,7 @@ public class FaceThumbnailEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/api/faces/{id:guid}/thumbnail", Handle)
+            .WithName("GetFaceThumbnail")
             .WithTags("Faces")
             .RequireAuthorization()
             .Produces<Stream>(StatusCodes.Status200OK, "image/jpeg");

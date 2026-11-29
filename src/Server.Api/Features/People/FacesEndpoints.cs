@@ -85,6 +85,8 @@ public class ListFacesForAssetEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/api/assets/{id:guid}/faces", Handle)
+            .WithName("ListAssetFaces")
+            .WithDescription("Lists the faces detected on an asset, with the caller's own identity for each")
             .WithTags("Faces")
             .RequireAuthorization();
     }
@@ -147,6 +149,8 @@ public class AssignFaceEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/faces/{id:guid}/assign", Handle)
+            .WithName("AssignFace")
+            .WithDescription("Assigns a face to an existing or new person for the caller")
             .WithTags("Faces")
             .RequireAuthorization();
     }
@@ -215,6 +219,8 @@ public class RejectFaceEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapDelete("/api/faces/{id:guid}", Handle)
+            .WithName("RejectFace")
+            .WithDescription("Marks a face as not a face for the caller; other users still see it")
             .WithTags("Faces")
             .RequireAuthorization();
     }
@@ -256,6 +262,8 @@ public class UnassignFaceEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/faces/{id:guid}/unassign", Handle)
+            .WithName("UnassignFace")
+            .WithDescription("Removes the caller's person from a face")
             .WithTags("Faces")
             .RequireAuthorization();
     }
@@ -296,6 +304,8 @@ public class AcceptFaceSuggestionEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/faces/{id:guid}/accept-suggestion", Handle)
+            .WithName("AcceptFaceSuggestion")
+            .WithDescription("Assigns a face to the person it was suggested for")
             .WithTags("Faces")
             .RequireAuthorization();
     }
@@ -340,6 +350,8 @@ public class DismissFaceSuggestionEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/faces/{id:guid}/dismiss-suggestion", Handle)
+            .WithName("DismissFaceSuggestion")
+            .WithDescription("Drops the suggested person of a face")
             .WithTags("Faces")
             .RequireAuthorization();
     }
