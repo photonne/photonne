@@ -1,12 +1,22 @@
+import type { BatchResult } from '#lib/api/index.js';
+
 export interface BulkOutcome {
 	succeeded: string[];
 	failed: string[];
 }
 
 /**
- * Runs `action` on each id, one at a time: the server has no batch delete,
- * leave or move for albums and folders, and one at a time keeps a folder
- * move from racing its own parent's. A failure doesn't stop the rest.
+ * What a batch endpoint answered, as an outcome. A request that failed as a
+ * whole (no answer) failed every id.
+ */
+export function batchOutcome(ids: readonly string[], result: BatchResult | undefined): BulkOutcome {
+	if (!result) return { succeeded: [], failed: [...ids] };
+	return { succeeded: result.succeeded, failed: result.failed.map((failure) => failure.id) };
+}
+
+/**
+ * Runs `action` on each id, one at a time, for the actions with no batch
+ * endpoint. A failure doesn't stop the rest.
  */
 export async function runBulk(
 	ids: readonly string[],

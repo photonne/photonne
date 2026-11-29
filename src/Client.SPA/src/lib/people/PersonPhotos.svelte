@@ -2,11 +2,7 @@
 	import { untrack } from 'svelte';
 	import { useQueryClient } from '@tanstack/svelte-query';
 	import BatchActionBar from '#lib/actions/BatchActionBar.svelte';
-	import {
-		postApiPeopleByPersonIdAssetsByAssetIdUnlink,
-		searchAssets,
-		type PersonDto
-	} from '#lib/api/index.js';
+	import { searchAssets, unlinkAssetsFromPerson, type PersonDto } from '#lib/api/index.js';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { toasts } from '#lib/components/toasts.svelte.js';
@@ -14,7 +10,6 @@
 	import CollectionView from '#lib/timeline/CollectionView.svelte';
 	import { PagedList } from '#lib/timeline/paged-list.svelte.js';
 	import type { Selection } from '#lib/timeline/selection.svelte.js';
-	import { eachUntilError } from './actions.js';
 	import { invalidatePeople } from './cache.js';
 	import { icons } from './icons.js';
 	import { displayName } from './people.js';
@@ -62,16 +57,20 @@
 		if (!selection || busy) return;
 		busy = true;
 		const ids = [...selection.ids];
-		const done = await eachUntilError(ids, (assetId) =>
-			postApiPeopleByPersonIdAssetsByAssetIdUnlink({ path: { personId: person.id, assetId } })
-		);
+		// One request, all or nothing: the face counts are recomputed once.
+		const { error } = await unlinkAssetsFromPerson({
+			path: { personId: person.id },
+			body: { assetIds: ids }
+		});
 		busy = false;
 		unlinking = null;
-		const removed = ids.slice(0, done);
-		list.store.remove(removed);
-		selection.set(removed, false);
-		if (done < ids.length) toasts.error(m.action_failed());
-		if (done > 0) toasts.show(m.people_unlinked({ count: done, name }));
+		if (error) {
+			toasts.error(m.action_failed());
+		} else {
+			list.store.remove(ids);
+			selection.set(ids, false);
+			toasts.show(m.people_unlinked({ count: ids.length, name }));
+		}
 		await invalidatePeople(queryClient);
 	}
 </script>

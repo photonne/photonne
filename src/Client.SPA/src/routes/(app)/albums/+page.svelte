@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { goto } from '$app/navigation';
-	import { deleteAlbum, leaveAlbum, type AlbumResponse } from '#lib/api/index.js';
+	import { deleteAlbumsBatch, leaveAlbumsBatch, type AlbumResponse } from '#lib/api/index.js';
 	import { getAllAlbumsOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
 	import AlbumCard from '#lib/albums/AlbumCard.svelte';
 	import AlbumFormDialog from '#lib/albums/AlbumFormDialog.svelte';
@@ -16,7 +16,7 @@
 		type AlbumScope,
 		type AlbumSort
 	} from '#lib/albums/album-list.js';
-	import { runBulk } from '#lib/albums/bulk.js';
+	import { batchOutcome } from '#lib/albums/bulk.js';
 	import { invalidateAlbums, toggleAlbumPin } from '#lib/albums/cache.js';
 	import { icons } from '#lib/albums/icons.js';
 	import ListViewToggle from '#lib/albums/ListViewToggle.svelte';
@@ -146,11 +146,10 @@
 	async function runSelected(kind: 'delete' | 'leave') {
 		const targets = selected.map((album) => album.id);
 		busy = true;
-		const outcome = await runBulk(targets, async (albumId) => {
-			const options = { path: { albumId } };
-			const { error } = kind === 'delete' ? await deleteAlbum(options) : await leaveAlbum(options);
-			return !error;
-		});
+		const body = { albumIds: targets };
+		const { data } =
+			kind === 'delete' ? await deleteAlbumsBatch({ body }) : await leaveAlbumsBatch({ body });
+		const outcome = batchOutcome(targets, data);
 		busy = false;
 		confirming = null;
 		selection.set(outcome.succeeded, false);

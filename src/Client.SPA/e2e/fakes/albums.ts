@@ -337,6 +337,29 @@ const handle: FakeHandler = async (context) => {
 			log(body());
 			return ok({ count: 7, sampleAssetIds: ['2026-09-3', '2026-09-4', '2026-09-5'] });
 		}
+		if (id === 'batch' && method === 'POST' && (sub === 'delete' || sub === 'leave')) {
+			// As on the server: each album as its single endpoint would go.
+			const { albumIds } = body() as { albumIds: string[] };
+			log({ albumIds });
+			const succeeded: string[] = [];
+			const failed: { id: string; code: string }[] = [];
+			for (const albumId of albumIds) {
+				const target = s.albums.find((a) => a.id === albumId);
+				const code = !target
+					? 'album_not_found'
+					: sub === 'delete' && !target.isOwner && !target.canDelete
+						? 'forbidden'
+						: sub === 'leave' && target.isOwner
+							? 'owner_cannot_leave'
+							: null;
+				if (code) failed.push({ id: albumId, code });
+				else {
+					s.albums = s.albums.filter((a) => a.id !== albumId);
+					succeeded.push(albumId);
+				}
+			}
+			return ok({ succeeded, failed });
+		}
 		if (!found)
 			return json(404, { error: 'Album not found', code: 'album_not_found' }).then(() => true);
 		if (!sub) {
@@ -529,6 +552,37 @@ const handle: FakeHandler = async (context) => {
 			return ok(created);
 		}
 		if (id === 'tree') return ok(tree(s.folders, s.folderAssets));
+		if (id === 'batch' && method === 'POST' && (sub === 'delete' || sub === 'move')) {
+			// As on the server: a folder inside another of the batch goes with it.
+			const { folderIds, parentFolderId } = body() as {
+				folderIds: string[];
+				parentFolderId?: string | null;
+			};
+			log(sub === 'move' ? { folderIds, parentFolderId } : { folderIds });
+			const selected = s.folders.filter((f) => folderIds.includes(f.id));
+			const inside = (f: FolderResponse) =>
+				selected.some((other) => other.id !== f.id && f.path.startsWith(`${other.path}/`));
+			for (const target of selected.filter((f) => !inside(f))) {
+				if (sub === 'delete') {
+					const gone = new Set([target.id]);
+					for (const f of s.folders)
+						if (f.parentFolderId && gone.has(f.parentFolderId)) gone.add(f.id);
+					s.folders = s.folders.filter((f) => !gone.has(f.id));
+				} else {
+					const parent = s.folders.find((f) => f.id === parentFolderId);
+					const from = `${target.path}/`;
+					const path = `${parent?.path ?? '/assets/users/ana'}/${target.name}`;
+					for (const f of s.folders)
+						if (f.path.startsWith(from)) f.path = `${path}/${f.path.slice(from.length)}`;
+					Object.assign(target, { parentFolderId: parentFolderId ?? null, path });
+				}
+			}
+			const missing = folderIds.filter((fid) => !selected.some((f) => f.id === fid));
+			return ok({
+				succeeded: selected.map((f) => f.id),
+				failed: missing.map((fid) => ({ id: fid, code: 'folder_not_found' }))
+			});
+		}
 		if (id === 'assets' && sub === 'move') {
 			const { sourceFolderId, targetFolderId, assetIds } = body();
 			log({ sourceFolderId, targetFolderId, assetIds });
