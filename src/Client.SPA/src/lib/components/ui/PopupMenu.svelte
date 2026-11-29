@@ -92,10 +92,15 @@
 		...(menu?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])') ?? [])
 	];
 
+	/** Where the trigger was when the menu opened, to tell a real move from a no-op scroll. */
+	let anchorAt: { top: number; left: number } | null = null;
+
 	async function show(focus: 'first' | 'last' | 'checked' = 'first') {
 		open = true;
 		await tick();
 		position();
+		const anchor = trigger?.getBoundingClientRect();
+		anchorAt = anchor ? { top: anchor.top, left: anchor.left } : null;
 		const all = entries();
 		const checked = all.find((entry) => entry.getAttribute('aria-checked') === 'true');
 		(focus === 'checked' && checked ? checked : focus === 'last' ? all.at(-1) : all[0])?.focus();
@@ -145,6 +150,20 @@
 		entry.run();
 	}
 
+	/**
+	 * A scroll closes the menu only when it moved the trigger: a fixed menu
+	 * would drift from it. A scroll that leaves the trigger in place (a scroll
+	 * box adjusting to content that grew elsewhere) keeps it open; closing on
+	 * every scroll event made it vanish under the pointer right after opening.
+	 */
+	function onWindowScroll(event: Event) {
+		if (!open || menu?.contains(event.target as Node)) return;
+		const anchor = trigger?.getBoundingClientRect();
+		if (!anchor || !anchorAt) return hide(false);
+		if (Math.abs(anchor.top - anchorAt.top) > 1 || Math.abs(anchor.left - anchorAt.left) > 1)
+			hide(false);
+	}
+
 	function onWindowPointer(event: PointerEvent) {
 		if (!open) return;
 		const target = event.target as Node;
@@ -158,7 +177,7 @@
 <svelte:window
 	onpointerdown={onWindowPointer}
 	onresize={() => open && hide(false)}
-	onscrollcapture={(event) => open && !menu?.contains(event.target as Node) && hide(false)}
+	onscrollcapture={onWindowScroll}
 />
 
 {#snippet glyph(value: Glyph | undefined | null, size: number)}
