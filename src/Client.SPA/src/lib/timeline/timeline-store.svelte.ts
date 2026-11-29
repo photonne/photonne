@@ -13,6 +13,14 @@ import { arrangeItems, monthInRange, NO_FILTER, type TimelineFilter } from './ti
 import { toGridAsset, type GridAsset } from './types.js';
 
 /**
+ * The month skeleton, with each month's days: a month not loaded yet is
+ * sized from them when the grid groups by day (each day its own heading and
+ * rows). Every reader of the skeleton uses this one query.
+ */
+export const timelineBucketsOptions = () =>
+	getTimelineBucketsOptions({ query: { includeDays: true } });
+
+/**
  * The timeline's data on the bucket model: the month skeleton (counts) from
  * one query, and each month's items fetched on demand as it nears the
  * viewport. Implements GridHost so batch actions can edit it in place.
@@ -35,7 +43,12 @@ export class TimelineStore implements GridHost {
 			.map((bucket) => {
 				const loaded = this.#months.get(bucket.key);
 				const items = loaded ? arrangeItems(loaded, filter) : null;
-				return { key: bucket.key, count: items?.length ?? bucket.count, items };
+				return {
+					key: bucket.key,
+					count: items?.length ?? bucket.count,
+					items,
+					days: items ? null : (bucket.days?.map((day) => day.count) ?? null)
+				};
 			})
 			.filter((section) => section.count > 0);
 		return filter.order === 'oldest' ? months.reverse() : months;
@@ -137,10 +150,11 @@ export class TimelineStore implements GridHost {
 		const removed = Object.fromEntries(changed.map((c) => [c.key, c.removed]));
 		// Keep the skeleton's counts in step, so months that empty out vanish.
 		this.#queryClient.setQueryData<TimelineBucketResponse[]>(
-			getTimelineBucketsOptions().queryKey,
+			timelineBucketsOptions().queryKey,
 			(buckets) =>
 				buckets
-					?.map((b) => ({ ...b, count: b.count - (removed[b.key] ?? 0) }))
+					// A month that lost items no longer knows its days; it is loaded anyway.
+					?.map((b) => (removed[b.key] ? { ...b, count: b.count - removed[b.key], days: null } : b))
 					.filter((b) => b.count > 0)
 		);
 	}
@@ -161,6 +175,6 @@ export class TimelineStore implements GridHost {
 			queryKey: [{ _id: 'getTimelineBucketItems' }],
 			refetchType: 'none'
 		});
-		this.#queryClient.invalidateQueries({ queryKey: getTimelineBucketsOptions().queryKey });
+		this.#queryClient.invalidateQueries({ queryKey: timelineBucketsOptions().queryKey });
 	}
 }

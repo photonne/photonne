@@ -12,8 +12,7 @@
 	import type { AssetDetailResponse } from '#lib/api/index.js';
 	import {
 		getAssetDetailOptions,
-		getAssetDetailQueryKey,
-		getTimelineBucketsOptions
+		getAssetDetailQueryKey
 	} from '#lib/api/generated/@tanstack/svelte-query.gen.js';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import PageChrome from '#lib/components/PageChrome.svelte';
@@ -28,7 +27,7 @@
 	import { selectionSummary } from '#lib/timeline/selection-summary.js';
 	import SelectionBar from '#lib/timeline/SelectionBar.svelte';
 	import { Selection } from '#lib/timeline/selection.svelte.js';
-	import { TimelineStore } from '#lib/timeline/timeline-store.svelte.js';
+	import { TimelineStore, timelineBucketsOptions } from '#lib/timeline/timeline-store.svelte.js';
 	import type { TimelineFilter } from '#lib/timeline/timeline-filter.js';
 	import TimelineTools from '#lib/timeline/TimelineTools.svelte';
 	import { WHEEL_STEP } from '#lib/timeline/zoom.js';
@@ -40,7 +39,7 @@
 	import type { Snapshot } from './$types';
 
 	const queryClient = useQueryClient();
-	const buckets = createQuery(() => getTimelineBucketsOptions());
+	const buckets = createQuery(() => timelineBucketsOptions());
 	// The filters (order, a day or a range) live in the view, made below.
 	const store: TimelineStore = new TimelineStore(
 		queryClient,

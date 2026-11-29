@@ -254,6 +254,32 @@ describe('day subgroups', () => {
 	const dated = (day: string, n: number) =>
 		Array.from({ length: n }, (_, i) => ({ id: `${day}-${i}`, aspect: 1.5, day }));
 
+	it('sizes a month not loaded yet from its days as it will be once loaded', () => {
+		const monthItems = [...dated('2026-09-28', 3), ...dated('2026-09-20', 8)];
+		const opts = { ...options, subheaderHeight: 30 };
+		const byDay = (item: { day: string }) => item.day;
+		const height = (section: GridSection<{ id: string; aspect: number; day: string }>) => {
+			const layout = buildGridLayout([section], opts, byDay);
+			return layout.totalHeight - opts.headerHeight;
+		};
+
+		const loaded = height({ key: '2026-09', count: 11, items: monthItems });
+		const withDays = height({ key: '2026-09', count: 11, items: null, days: [3, 8] });
+		const withoutDays = height({ key: '2026-09', count: 11, items: null });
+
+		// Within the row estimate's own rounding (a pixel or two)…
+		expect(Math.abs(withDays - loaded) / loaded).toBeLessThan(0.01);
+		// …where one block of 11, with no subheaders or day breaks, falls short
+		// by more than both subheaders (here 66 px a month).
+		expect(loaded - withoutDays).toBeGreaterThan(2 * opts.subheaderHeight);
+	});
+
+	it('ignores the days when not grouping by day', () => {
+		const section = { key: '2026-09', count: 11, items: null, days: [3, 8] };
+		const plain = buildGridLayout([{ ...section, days: null }], options);
+		expect(buildGridLayout([section], options).totalHeight).toBe(plain.totalHeight);
+	});
+
 	it('splits a loaded month into consecutive day runs under subheaders', () => {
 		const monthItems = [...dated('2026-09-28', 3), ...dated('2026-09-20', 8)];
 		const layout = buildGridLayout(

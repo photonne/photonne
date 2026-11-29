@@ -18,6 +18,11 @@ export interface GridSection<T extends GridItem> {
 	count: number;
 	/** Null until loaded: the section is then a placeholder of estimated height. */
 	items: readonly T[] | null;
+	/**
+	 * A placeholder's items per day, when known. With day grouping each day
+	 * gets its own subheader and rows, so the estimate goes day by day.
+	 */
+	days?: readonly number[] | null;
 }
 
 export interface GridCell<T> {
@@ -233,12 +238,23 @@ export function buildGridLayout<T extends GridItem>(
 		top += options.headerHeight;
 
 		if (section.items === null) {
-			const height =
+			const estimate = (count: number) =>
 				options.layout === 'masonry'
-					? estimateMasonryHeight(section.count, options)
+					? estimateMasonryHeight(count, options)
 					: options.layout === 'square'
-						? estimateSquareHeight(section.count, options)
-						: estimateHeight(section.count, options);
+						? estimateSquareHeight(count, options)
+						: estimateHeight(count, options);
+			// Laid out as it will be once loaded: per day, a subheader and its
+			// own rows, days apart by the same gap as loaded ones.
+			const days = subgroupOf && section.days?.length ? section.days : null;
+			const subheader = options.subheaderHeight ?? options.headerHeight;
+			const height = days
+				? days.reduce(
+						(sum, count, index) =>
+							sum + (index > 0 ? options.spacing * 2 : 0) + subheader + estimate(count),
+						0
+					)
+				: estimate(section.count);
 			blocks.push({ kind: 'placeholder', key: section.key, top, height });
 			top += height;
 		} else if (subgroupOf) {
