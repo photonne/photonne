@@ -192,6 +192,9 @@ public class SharedTrashEndpoint : IEndpoint
 
     private static SharedTrashItemResponse ToItem(Asset asset)
     {
+        // The Small thumbnail carries what the grid paints with, as on the
+        // timeline: its shape (EXIF rotation applied), placeholder and version.
+        var small = asset.Thumbnails.FirstOrDefault(t => t.Size == ThumbnailSize.Small);
         string? folderName = null;
         if (!string.IsNullOrEmpty(asset.DeletedFromPath))
         {
@@ -213,7 +216,12 @@ public class SharedTrashEndpoint : IEndpoint
             DeletedAt = asset.DeletedAt,
             DeletedByUsername = asset.DeletedBy?.Username,
             DeletedFromPath = asset.DeletedFromPath,
-            DeletedFromFolderName = folderName
+            DeletedFromFolderName = folderName,
+            CapturedAt = asset.CapturedAt,
+            AspectRatio = small is { Height: > 0 } ? (double)small.Width / small.Height : null,
+            DominantColor = small?.DominantColor,
+            ThumbHash = small?.ThumbHash,
+            ThumbnailsGeneratedAt = small?.CreatedAt
         };
     }
 
@@ -242,4 +250,15 @@ public class SharedTrashItemResponse
     public string? DeletedByUsername { get; set; }
     public string? DeletedFromPath { get; set; }
     public string? DeletedFromFolderName { get; set; }
+    /// <summary>When the photo was taken, as on the timeline. The shared trash
+    /// lists and groups by <see cref="DeletedAt"/>; this is the photo's own date.</summary>
+    public DateTime CapturedAt { get; set; }
+    /// <summary>Width / height of the Small thumbnail (EXIF rotation applied),
+    /// as the timeline's <c>aspectRatio</c>; null until it exists.
+    /// <see cref="Width"/> and <see cref="Height"/> are the file's, unrotated.</summary>
+    public double? AspectRatio { get; set; }
+    public string? DominantColor { get; set; }
+    public string? ThumbHash { get; set; }
+    /// <summary>When the Small thumbnail was made: the version to put in its URL.</summary>
+    public DateTime? ThumbnailsGeneratedAt { get; set; }
 }
