@@ -40,14 +40,23 @@ describe('sharedTrashToTimeline', () => {
 			deletedAt: '2026-10-05T09:00:00Z',
 			deletedByUsername: 'luis',
 			deletedFromPath: '/assets/shared/Familia',
-			deletedFromFolderName: 'Familia'
+			deletedFromFolderName: 'Familia',
+			capturedAt: '2019-07-09T05:36:00Z',
+			aspectRatio: 1080 / 1920,
+			dominantColor: '#336699',
+			thumbHash: 'hash',
+			thumbnailsGeneratedAt: '2026-08-01T09:30:00Z'
 		});
 
 		expect(item).toMatchObject({
 			id: 'a',
 			type: 'Video',
 			fileCreatedAt: '2026-10-05T09:00:00Z',
-			aspectRatio: 1920 / 1080
+			// The thumbnail's shape (rotation applied), not width / height.
+			aspectRatio: 1080 / 1920,
+			dominantColor: '#336699',
+			thumbHash: 'hash',
+			thumbnailsGeneratedAt: '2026-08-01T09:30:00Z'
 		});
 	});
 });

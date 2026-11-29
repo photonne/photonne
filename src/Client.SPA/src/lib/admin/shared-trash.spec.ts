@@ -17,6 +17,11 @@ function item(overrides: Partial<SharedTrashItemResponse>): SharedTrashItemRespo
 		deletedByUsername: 'luis',
 		deletedFromPath: '/assets/shared',
 		deletedFromFolderName: 'shared',
+		capturedAt: '2019-07-09T05:36:00Z',
+		aspectRatio: 3000 / 4000,
+		dominantColor: '#336699',
+		thumbHash: null,
+		thumbnailsGeneratedAt: '2026-08-01T09:30:00Z',
 		...overrides
 	};
 }
@@ -25,12 +30,18 @@ describe('shared trash', () => {
 	it('turns an item into a grid cell dated by its deletion', () => {
 		expect(sharedTrashAsset(item({ type: 'Video' }))).toMatchObject({
 			id: 'a',
-			aspect: 4000 / 3000,
+			// The shape as shown (the thumbnail's), not the file's unrotated 4000×3000.
+			aspect: 3000 / 4000,
 			capturedAt: '2026-10-01T10:00:00Z',
-			isVideo: true
+			isVideo: true,
+			dominantColor: '#336699',
+			thumbnailVersion: '2026-08-01T09:30:00Z'
 		});
-		expect(sharedTrashAsset(item({ width: null, deletedAt: null }))).toMatchObject({
+		expect(
+			sharedTrashAsset(item({ aspectRatio: null, thumbnailsGeneratedAt: null, deletedAt: null }))
+		).toMatchObject({
 			aspect: null,
+			thumbnailVersion: null,
 			capturedAt: '1970-01-01T00:00:00Z'
 		});
 	});

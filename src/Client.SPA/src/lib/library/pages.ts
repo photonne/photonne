@@ -48,10 +48,10 @@ export function sharedTrashToTimeline(item: SharedTrashItemResponse): TimelineRe
 		isFavorite: false,
 		isArchived: false,
 		isFileMissing: false,
-		dominantColor: null,
-		thumbHash: null,
-		thumbnailsGeneratedAt: null,
-		aspectRatio: item.width && item.height ? item.width / item.height : null,
+		dominantColor: item.dominantColor ?? null,
+		thumbHash: item.thumbHash ?? null,
+		thumbnailsGeneratedAt: item.thumbnailsGeneratedAt ?? null,
+		aspectRatio: item.aspectRatio ?? null,
 		isReadOnly: false
 	};
 }

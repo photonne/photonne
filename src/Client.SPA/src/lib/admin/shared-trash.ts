@@ -5,14 +5,14 @@ import type { GridAsset } from '#lib/timeline/types.js';
 export function sharedTrashAsset(item: SharedTrashItemResponse): GridAsset {
 	return {
 		id: item.id,
-		aspect: item.width && item.height ? item.width / item.height : null,
+		aspect: item.aspectRatio ?? null,
 		fileName: item.fileName,
 		capturedAt: item.deletedAt ?? '1970-01-01T00:00:00Z',
 		isVideo: item.type === 'Video',
 		isLivePhoto: false,
 		isFavorite: false,
-		dominantColor: null,
-		thumbnailVersion: null
+		dominantColor: item.dominantColor ?? null,
+		thumbnailVersion: item.thumbnailsGeneratedAt ?? null
 	};
 }
 

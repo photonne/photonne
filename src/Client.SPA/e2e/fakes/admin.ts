@@ -150,7 +150,12 @@ function seed(): AdminState {
 			deletedAt: `2026-${i < 3 ? '10' : '09'}-0${(i % 5) + 1}T10:00:00Z`,
 			deletedByUsername: i % 2 ? 'marta' : 'luis',
 			deletedFromPath: '/assets/shared/Familia',
-			deletedFromFolderName: 'Familia'
+			deletedFromFolderName: 'Familia',
+			capturedAt: `2026-0${(i % 3) + 7}-1${i}T12:00:00Z`,
+			aspectRatio: i % 2 ? 3000 / 4000 : 4000 / 3000,
+			dominantColor: null,
+			thumbHash: null,
+			thumbnailsGeneratedAt: null
 		})),
 		tasks: [],
 		sent: [],
