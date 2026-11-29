@@ -10,6 +10,8 @@ test('lists favorites and drops the ones that lose the heart', async ({ page }) 
 
 	await expect(page.getByRole('heading', { name: 'Favoritos', level: 1 })).toBeVisible();
 	const cells = page.getByRole('button', { name: /^(Foto|Vídeo), / });
+	// The heading shows before the photos arrive: count them once they are there.
+	await expect(cells.first()).toBeVisible();
 	const before = await cells.count();
 	expect(before).toBeGreaterThan(0);
 
