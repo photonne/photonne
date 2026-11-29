@@ -24,7 +24,13 @@ public class AssetContentEndpoint : IEndpoint
             .WithName("GetAssetContent")
             .WithTags("Assets")
             .WithDescription("Gets the content of an asset (image or video). With download=true, " +
-                             "format=original|jpeg chooses what a RAW or HEIC/HEIF is downloaded as");
+                             "format=original|jpeg chooses what a RAW or HEIC/HEIF is downloaded as")
+            .AddOpenApiOperationTransformer((operation, _, _) =>
+            {
+                AssetDownloadFormats.DescribeAsEnum(
+                    operation.Parameters?.FirstOrDefault(p => p.Name == "format")?.Schema);
+                return Task.CompletedTask;
+            });
     }
 
     private async Task<Results<FileContentHttpResult, PhysicalFileHttpResult, StatusCodeHttpResult, BadRequest<ApiError>, NotFound<ApiError>>> Handle(
