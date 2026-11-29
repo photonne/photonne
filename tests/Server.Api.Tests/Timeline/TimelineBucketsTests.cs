@@ -228,4 +228,33 @@ public sealed class TimelineBucketsTests : IntegrationTestBase
 
         Assert.Equal(0.75, Assert.Single(page!.Items).AspectRatio!.Value, precision: 3);
     }
+
+    private sealed record DayCount(int Day, int Count);
+    private sealed record BucketWithDays(string Key, int Count, List<DayCount>? Days);
+
+    [Fact]
+    public async Task Days_AddUpToTheMonth_AndMatchItsItemsDayByDay()
+    {
+        var client = await SeedLibraryAsync();
+
+        var plain = await client.GetFromJsonAsync<List<BucketWithDays>>("/api/assets/timeline/buckets");
+        var withDays = await client.GetFromJsonAsync<List<BucketWithDays>>("/api/assets/timeline/buckets?includeDays=true");
+
+        // Without asking, no days; asking changes nothing else.
+        Assert.All(plain!, b => Assert.Null(b.Days));
+        Assert.Equal(plain!.Select(b => (b.Key, b.Count)), withDays!.Select(b => (b.Key, b.Count)));
+
+        foreach (var bucket in withDays)
+        {
+            Assert.Equal(bucket.Count, bucket.Days!.Sum(d => d.Count));
+            Assert.Equal(bucket.Days.OrderByDescending(d => d.Day).Select(d => d.Day), bucket.Days.Select(d => d.Day));
+
+            var items = await client.GetFromJsonAsync<List<TimelineItem>>($"/api/assets/timeline/buckets/{bucket.Key}");
+            var byDay = items!
+                .GroupBy(i => i.FileCreatedAt.ToUniversalTime().Day)
+                .OrderByDescending(g => g.Key)
+                .Select(g => new DayCount(g.Key, g.Count()));
+            Assert.Equal(byDay, bucket.Days);
+        }
+    }
 }
