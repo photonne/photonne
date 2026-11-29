@@ -41,8 +41,12 @@ public class DownloadZipEndpoint : IEndpoint
         if (!AssetDownloadFormats.TryParse(request.Format, out var format))
             return TypedResults.BadRequest(new ApiError("format must be 'original' or 'jpeg'", "invalid_format"));
 
+        // The trash offers "Download" too. A photo in one's own trash is still
+        // one's own file (/assets/users/{me}/_trash/…), so it goes in; one
+        // anywhere else (the shared trash included) is refused like any other
+        // file outside the caller's root, instead of silently left out.
         var assets = await dbContext.Assets
-            .Where(a => request.AssetIds.Contains(a.Id) && a.DeletedAt == null)
+            .Where(a => request.AssetIds.Contains(a.Id))
             .ToListAsync(ct);
 
         if (assets.Any(a => !IsAssetInUserRoot(a.FullPath, username)))
@@ -56,7 +60,7 @@ public class DownloadZipEndpoint : IEndpoint
         // can no longer become a status code, only a cut connection.
         var files = new List<ZipSource>(assets.Count);
         foreach (var asset in assets)
-            files.Add(new ZipSource(await settingsService.ResolvePhysicalPathAsync(asset.FullPath), asset.FileName));
+            files.Add(new ZipSource(await settingsService.ResolvePhysicalPathAsync(asset.FullPath), EntryName(asset)));
 
         // Written into the response as it is built, so the server holds one
         // buffer instead of the whole ZIP and the download starts at once. The
@@ -68,6 +72,13 @@ public class DownloadZipEndpoint : IEndpoint
             "application/zip",
             zipName);
     }
+
+    /// <summary>The name a file goes into the ZIP with: the one it had before
+    /// the trash prefixed it with a timestamp, for a trashed one.</summary>
+    internal static string EntryName(Shared.Models.Asset asset) =>
+        asset.DeletedAt != null && !string.IsNullOrEmpty(asset.DeletedFromPath)
+            ? Path.GetFileName(asset.DeletedFromPath)
+            : asset.FileName;
 
     /// <summary>
     /// Writes the ZIP of <paramref name="files"/> into <paramref name="output"/>,
