@@ -30,6 +30,8 @@ function link(overrides: Partial<SentShareLinkDto> = {}): SentShareLinkDto {
 		albumName: 'Vacaciones',
 		albumCoverUrl: '/api/assets/a1/thumbnail?size=Medium',
 		shareUrl: 'https://photos.example/share/tok',
+		isExpired: false,
+		viewLimitReached: false,
 		...overrides
 	};
 }
