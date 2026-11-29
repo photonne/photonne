@@ -262,4 +262,53 @@ public sealed class SharedFolderTrashTests : IntegrationTestBase
             .CountAsync(n => n.UserId == admin.Id && n.Type == NotificationType.SharedAssetsDeleted));
         Assert.Equal(2, adminNotifs);
     }
+
+    private sealed record SharedTrashGridItem(
+        Guid Id, DateTime CapturedAt, DateTime? DeletedAt, int? Width, int? Height,
+        double? AspectRatio, string? DominantColor, string? ThumbHash, DateTime? ThumbnailsGeneratedAt);
+    private sealed record SharedTrashGridPage(List<SharedTrashGridItem> Items);
+
+    [Fact]
+    public async Task SharedTrashList_CarriesTheCaptureDateAndWhatTheGridPaintsWith()
+    {
+        var (owner, _) = await CreateAuthenticatedUserAsync();
+        var (bob, bobClient) = await CreateAuthenticatedUserAsync();
+        var (_, adminClient) = await CreateAuthenticatedUserAsync(role: "Admin");
+        var folderId = await CreateSharedFolderAsync("/assets/shared/grid", "grid");
+        var rotated = await CreateSharedAssetAsync(folderId, "/assets/shared/grid/rotated.jpg", owner.Id, "rotated.jpg");
+        var bare = await CreateSharedAssetAsync(folderId, "/assets/shared/grid/bare.jpg", owner.Id, "bare.jpg");
+        await GrantAsync(folderId, bob.Id, owner.Id, canRead: true, canDelete: true);
+        var taken = new DateTime(2019, 7, 9, 5, 36, 0, DateTimeKind.Utc);
+        var generated = new DateTime(2026, 8, 1, 9, 30, 0, DateTimeKind.Utc);
+        await WithDbContextAsync(async db =>
+        {
+            foreach (var asset in db.Assets.Where(a => a.Id == rotated || a.Id == bare))
+                asset.CapturedAt = taken;
+            // A portrait photo whose file is stored landscape with a rotation tag.
+            db.AssetExifs.Add(new AssetExif { AssetId = rotated, Width = 4000, Height = 3000, Orientation = 6 });
+            db.AssetThumbnails.Add(new AssetThumbnail
+            {
+                AssetId = rotated, Size = ThumbnailSize.Small, FilePath = "/thumbs/rotated.jpg",
+                Width = 165, Height = 220, DominantColor = "#336699", ThumbHash = "hash", CreatedAt = generated
+            });
+            await db.SaveChangesAsync();
+        });
+        var deleted = await bobClient.PostAsJsonAsync("/api/assets/delete", new DeleteRequest(new() { rotated, bare }));
+        Assert.True(deleted.IsSuccessStatusCode);
+
+        var page = await adminClient.GetFromJsonAsync<SharedTrashGridPage>("/api/assets/shared-trash");
+        var items = page!.Items.ToDictionary(i => i.Id);
+
+        var item = items[rotated];
+        Assert.Equal(taken, item.CapturedAt.ToUniversalTime());
+        Assert.NotNull(item.DeletedAt);
+        Assert.Equal((4000, 3000), (item.Width, item.Height)); // the file's, unrotated
+        Assert.Equal(165.0 / 220, item.AspectRatio!.Value, 6);   // as shown
+        Assert.Equal("#336699", item.DominantColor);
+        Assert.Equal("hash", item.ThumbHash);
+        Assert.Equal(generated, item.ThumbnailsGeneratedAt!.Value.ToUniversalTime());
+
+        Assert.Null(items[bare].AspectRatio);
+        Assert.Null(items[bare].ThumbnailsGeneratedAt);
+    }
 }
