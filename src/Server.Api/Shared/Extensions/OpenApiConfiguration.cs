@@ -67,6 +67,14 @@ public static class OpenApiConfiguration
 
             options.AddSchemaTransformer((schema, context, _) =>
             {
+                // A download's format is a free string to the binder (so "jpg"
+                // still works) but one of two values to the contract.
+                if (context.JsonTypeInfo.Type == typeof(Photonne.Server.Api.Features.Assets.DownloadZipRequest)
+                    && schema.Properties?.TryGetValue("format", out var format) == true)
+                {
+                    Photonne.Server.Api.Shared.Services.AssetDownloadFormats.DescribeAsEnum(format);
+                }
+
                 if (context.JsonPropertyInfo is null
                     && context.JsonTypeInfo.Kind == JsonTypeInfoKind.Object
                     && schema.Properties is { Count: > 0 })

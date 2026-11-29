@@ -17,6 +17,20 @@ public enum AssetDownloadFormat
 /// </summary>
 public static class AssetDownloadFormats
 {
+    /// <summary>The values the contract documents for <c>format</c>. "jpg" is
+    /// still accepted as an alias of "jpeg", left out so clients send one name.</summary>
+    public static readonly string[] Values = ["original", "jpeg"];
+
+    /// <summary>Documents <c>format</c> as an enum of <see cref="Values"/> in
+    /// an OpenAPI schema, keeping its type (and null, where it allows null).</summary>
+    public static void DescribeAsEnum(Microsoft.OpenApi.IOpenApiSchema? schema)
+    {
+        if (schema is not Microsoft.OpenApi.OpenApiSchema concrete) return;
+        concrete.Enum = Values.Select(v => (System.Text.Json.Nodes.JsonNode)v).ToList();
+        if (concrete.Type is { } type && type.HasFlag(Microsoft.OpenApi.JsonSchemaType.Null))
+            concrete.Enum.Add(null!);
+    }
+
     /// <summary>False when the value is not one the API knows.</summary>
     public static bool TryParse(string? value, out AssetDownloadFormat format)
     {

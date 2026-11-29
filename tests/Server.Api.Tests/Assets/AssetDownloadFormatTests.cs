@@ -23,6 +23,14 @@ public sealed class AssetDownloadFormatTests
     }
 
     [Fact]
+    public void EveryDocumentedValue_Parses()
+    {
+        // The contract lists Values as the enum of `format`: each one has to work.
+        Assert.All(AssetDownloadFormats.Values, value =>
+            Assert.True(AssetDownloadFormats.TryParse(value, out var format) && format != AssetDownloadFormat.Default));
+    }
+
+    [Fact]
     public void Rejects_AFormatItDoesNotKnow()
     {
         Assert.False(AssetDownloadFormats.TryParse("png", out _));

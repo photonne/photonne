@@ -5382,6 +5382,10 @@
             "name": "format",
             "in": "query",
             "schema": {
+              "enum": [
+                "original",
+                "jpeg"
+              ],
               "type": "string"
             }
           }
@@ -13837,6 +13841,11 @@
             ]
           },
           "format": {
+            "enum": [
+              "original",
+              "jpeg",
+              null
+            ],
             "type": [
               "null",
               "string"
@@ -17749,7 +17758,12 @@
           "deletedAt",
           "deletedByUsername",
           "deletedFromPath",
-          "deletedFromFolderName"
+          "deletedFromFolderName",
+          "capturedAt",
+          "aspectRatio",
+          "dominantColor",
+          "thumbHash",
+          "thumbnailsGeneratedAt"
         ],
         "type": "object",
         "properties": {
@@ -17814,6 +17828,36 @@
               "null",
               "string"
             ]
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aspectRatio": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "dominantColor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "thumbHash": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "thumbnailsGeneratedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
