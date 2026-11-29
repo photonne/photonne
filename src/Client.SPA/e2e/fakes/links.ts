@@ -210,6 +210,19 @@ const handle: FakeHandler = async (context: FakeContext) => {
 
 	if (method === 'GET' && path === '/api/share/sent') return ok(s.links);
 
+	// As on the server: the expired ones and those out of views go.
+	if (method === 'DELETE' && path === '/api/share/sent/inactive') {
+		log();
+		const now = Date.now();
+		const before = s.links.length;
+		s.links = s.links.filter(
+			(l) =>
+				!(l.expiresAt && Date.parse(l.expiresAt) <= now) &&
+				!(l.maxViews !== null && l.viewCount >= l.maxViews)
+		);
+		return ok({ deleted: before - s.links.length });
+	}
+
 	if (method === 'POST' && path === '/api/share') {
 		const create = body();
 		log(create);

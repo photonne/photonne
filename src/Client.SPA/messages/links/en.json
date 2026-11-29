@@ -89,5 +89,49 @@
 	"links_format_original_hint": "The file as it is, at full quality. For editing.",
 	"links_format_jpeg": "JPEG",
 	"links_format_jpeg_hint": "Opens anywhere. For sending or posting.",
-	"links_empty_action": "Create a link"
+	"links_empty_action": "Create a link",
+	"links_clean_inactive": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural",
+				"local countFormatted = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete {countFormatted} expired or used up",
+				"countPlural=other": "Delete {countFormatted} expired or used up"
+			}
+		}
+	],
+	"links_clean_inactive_title": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural",
+				"local countFormatted = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete {countFormatted} link that no longer opens?",
+				"countPlural=other": "Delete {countFormatted} links that no longer open?"
+			}
+		}
+	],
+	"links_clean_inactive_message": "Deletes the links that expired or reached their view limit. Albums and photos are not touched.",
+	"links_clean_inactive_confirm": "Delete",
+	"links_cleaned_inactive": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural",
+				"local countFormatted = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countFormatted} link deleted",
+				"countPlural=other": "{countFormatted} links deleted"
+			}
+		}
+	]
 }

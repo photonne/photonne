@@ -58,6 +58,22 @@ test('the sidebar leads to every link with its state and views', async ({ page }
 	).toContainText('Caducado');
 });
 
+test('clears the links that no longer open in one go', async ({ page }) => {
+	const links = await openLinks(page);
+	await expect(row(page, 'Cumpleaños')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Borrar 1 caducado o agotado' }).click();
+	const dialog = page.getByRole('dialog', { name: '¿Borrar 1 enlace que ya no abre?' });
+	await expect(dialog).toContainText('Los álbumes y las fotos no se tocan');
+	await dialog.getByRole('button', { name: 'Borrar' }).click();
+
+	await expect(page.getByText('1 enlace borrado')).toBeVisible();
+	await expect(row(page, 'Cumpleaños')).toBeHidden();
+	await expect(row(page, 'Vacaciones')).toBeVisible();
+	await expect(page.getByRole('button', { name: /caducado/ })).toBeHidden();
+	expect(links.log.filter((e) => e.call === 'DELETE /api/share/sent/inactive')).toHaveLength(1);
+});
+
 test('filters by name', async ({ page }) => {
 	await openLinks(page);
 

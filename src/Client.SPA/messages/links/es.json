@@ -103,5 +103,49 @@
 	"links_format_original_hint": "El archivo tal cual, con toda su calidad. Para editarlo.",
 	"links_format_jpeg": "JPEG",
 	"links_format_jpeg_hint": "Se abre en cualquier sitio. Para enviarla o publicarla.",
-	"links_empty_action": "Crear enlace"
+	"links_empty_action": "Crear enlace",
+	"links_clean_inactive": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural",
+				"local countFormatted = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Borrar {countFormatted} caducado o agotado",
+				"countPlural=other": "Borrar {countFormatted} caducados o agotados"
+			}
+		}
+	],
+	"links_clean_inactive_title": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural",
+				"local countFormatted = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "¿Borrar {countFormatted} enlace que ya no abre?",
+				"countPlural=other": "¿Borrar {countFormatted} enlaces que ya no abren?"
+			}
+		}
+	],
+	"links_clean_inactive_message": "Se borran los enlaces que han caducado o han llegado a su máximo de visitas. Los álbumes y las fotos no se tocan.",
+	"links_clean_inactive_confirm": "Borrar",
+	"links_cleaned_inactive": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural",
+				"local countFormatted = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countFormatted} enlace borrado",
+				"countPlural=other": "{countFormatted} enlaces borrados"
+			}
+		}
+	]
 }
