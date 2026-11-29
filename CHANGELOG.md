@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.17.0](https://github.com/photonne/photonne/compare/server-v2.16.1...server-v2.17.0) (2026-11-29)
+
+
+### Novedades
+
+* **server:** el detalle de una foto dice de dónde sale su fecha y si se puede escribir en el archivo ([60b56b2](https://github.com/photonne/photonne/commit/60b56b27e12c5feb7f777165972217bfc28545ef))
+* **server:** enlaces caducados o agotados en «Mis enlaces», y borrarlos de una vez ([628e9f0](https://github.com/photonne/photonne/commit/628e9f039402df09539b40dc55d9abcb3772ce29))
+* **server:** las caras de una foto traen el nombre de su persona ([1e9753a](https://github.com/photonne/photonne/commit/1e9753abf20d9f9237ffd029ba4208e231a6d11b))
+* **server:** las fotos de una persona y las del mismo día traen la versión de su miniatura ([be40fbc](https://github.com/photonne/photonne/commit/be40fbc5443e60ee91090d5fc6dbf379be741a84))
+* **server:** los puntos del mapa dicen si son vídeo y su proporción ([b09479f](https://github.com/photonne/photonne/commit/b09479f0c95a8befbe8dee815710fd2276a942df))
+* **server:** reintentar de una vez todos mis análisis fallidos ([da09348](https://github.com/photonne/photonne/commit/da09348429c0f4d5b2200a7072e4cd5d4a8a225c))
+* **spa:** «Reintentar todo lo fallido» reintenta también lo que no está cargado ([33ad62f](https://github.com/photonne/photonne/commit/33ad62f23be48c5a369f6c653987114cc4908cd2))
+* **spa:** el editor de fecha usa lo que dice el servidor sobre la fecha ([6d78e34](https://github.com/photonne/photonne/commit/6d78e349a9e8d58bacb3cf2a04c064c4d56c0bc5))
+* **spa:** el visor nombra las caras sin pedir cada persona ([7359517](https://github.com/photonne/photonne/commit/7359517e9406322d997c02b8a3d98b65831521b5))
+* **spa:** la rejilla de un grupo del mapa con la forma de cada foto y sus vídeos ([80827a7](https://github.com/photonne/photonne/commit/80827a7b01c5f13f9d3c7181aae205a33e1c92fa))
+* **spa:** la vista por años llena sus filas en pantallas anchas ([6b252d3](https://github.com/photonne/photonne/commit/6b252d3fc4f3825d4652b511903a6ad0c455c7c5))
+* **spa:** las tiras del visor piden la miniatura con su versión ([a41b2b5](https://github.com/photonne/photonne/commit/a41b2b5da23a07184e9631c9bf0be8e68d8ddb18))
+
+
+### Correcciones
+
+* **server:** la vista por años trae todas las fotos de muestra que se piden, hasta 240 ([1443fe3](https://github.com/photonne/photonne/commit/1443fe3c33779b34c47463d2d74e42892702e5c1))
+
 ## [2.16.1](https://github.com/photonne/photonne/compare/server-v2.16.0...server-v2.16.1) (2026-11-28)
 
 
