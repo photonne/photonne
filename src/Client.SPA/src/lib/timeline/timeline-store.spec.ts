@@ -17,11 +17,23 @@ function storeWith(months: Record<string, string[]>) {
 	const client = new QueryClient();
 	client.fetchQuery = (async (options: { queryKey: [{ path: { yearMonth: string } }] }) =>
 		months[options.queryKey[0].path.yearMonth].map(asset)) as unknown as QueryClient['fetchQuery'];
-	const buckets = Object.entries(months).map(([key, ids]) => ({ key, count: ids.length }));
+	const buckets = Object.entries(months).map(([key, ids]) => ({
+		key,
+		count: ids.length,
+		days: [{ day: 1, count: ids.length }]
+	}));
 	return new TimelineStore(client, () => buckets);
 }
 
 describe('TimelineStore', () => {
+	it('gives a month not loaded yet its days, and drops them once it loads', async () => {
+		const store = storeWith({ '2026-09': ['a', 'b'], '2026-08': ['c'] });
+		expect(store.sections.map((s) => s.days)).toEqual([[2], [1]]);
+
+		await store.load('2026-09');
+		expect(store.sections.map((s) => s.days)).toEqual([null, [1]]);
+	});
+
 	it('finds the nearest unloaded month on either side of a photo', async () => {
 		const store = storeWith({ '2026-09': ['a'], '2026-08': ['b'], '2026-07': ['c'] });
 		await store.load('2026-08');
