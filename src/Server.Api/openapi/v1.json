@@ -2440,6 +2440,8 @@
         "tags": [
           "Faces"
         ],
+        "description": "Lists the faces detected on an asset, with the caller\u0027s own identity for each",
+        "operationId": "ListAssetFaces",
         "parameters": [
           {
             "name": "id",
@@ -2481,6 +2483,8 @@
         "tags": [
           "Faces"
         ],
+        "description": "Assigns a face to an existing or new person for the caller",
+        "operationId": "AssignFace",
         "parameters": [
           {
             "name": "id",
@@ -2539,6 +2543,8 @@
         "tags": [
           "Faces"
         ],
+        "description": "Marks a face as not a face for the caller; other users still see it",
+        "operationId": "RejectFace",
         "parameters": [
           {
             "name": "id",
@@ -2570,6 +2576,8 @@
         "tags": [
           "Faces"
         ],
+        "description": "Removes the caller\u0027s person from a face",
+        "operationId": "UnassignFace",
         "parameters": [
           {
             "name": "id",
@@ -2601,6 +2609,8 @@
         "tags": [
           "Faces"
         ],
+        "description": "Assigns a face to the person it was suggested for",
+        "operationId": "AcceptFaceSuggestion",
         "parameters": [
           {
             "name": "id",
@@ -2639,6 +2649,8 @@
         "tags": [
           "Faces"
         ],
+        "description": "Drops the suggested person of a face",
+        "operationId": "DismissFaceSuggestion",
         "parameters": [
           {
             "name": "id",
@@ -2667,6 +2679,7 @@
         "tags": [
           "Faces"
         ],
+        "operationId": "GetFaceThumbnail",
         "parameters": [
           {
             "name": "id",
@@ -2705,6 +2718,7 @@
         "tags": [
           "People"
         ],
+        "operationId": "ListPersonFaces",
         "parameters": [
           {
             "name": "id",

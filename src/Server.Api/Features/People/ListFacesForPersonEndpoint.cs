@@ -20,6 +20,7 @@ public class ListFacesForPersonEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/api/people/{id:guid}/faces", Handle)
+            .WithName("ListPersonFaces")
             .WithTags("People")
             .RequireAuthorization();
     }
