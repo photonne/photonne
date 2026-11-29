@@ -6,10 +6,10 @@ import type { QueryClient } from '@tanstack/svelte-query';
 const PEOPLE_QUERIES = [
 	'getApiPeople',
 	'getApiPeopleById',
-	'getApiPeopleByIdFaces',
+	'listPersonFaces',
 	'getApiPeopleByIdSuggestions',
 	'getApiPeopleConstellation',
-	'getApiAssetsByIdFaces'
+	'listAssetFaces'
 ];
 
 /** After any change to people or faces: names, counts, covers and lists refetch. */

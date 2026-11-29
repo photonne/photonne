@@ -1,9 +1,5 @@
 import type { QueryClient } from '@tanstack/svelte-query';
-import {
-	postApiFacesByIdAssign,
-	postApiPeopleByIdHide,
-	postApiPeopleByIdUnhide
-} from '#lib/api/index.js';
+import { assignFace, postApiPeopleByIdHide, postApiPeopleByIdUnhide } from '#lib/api/index.js';
 import { toasts } from '#lib/components/toasts.svelte.js';
 import { m } from '#lib/paraglide/messages.js';
 import { invalidatePeople } from './cache.js';
@@ -62,7 +58,7 @@ export async function assignFaces(
 	personId: string
 ) {
 	const done = await eachUntilError(faceIds, (id) =>
-		postApiFacesByIdAssign({ path: { id }, body: { personId, newPersonName: null } })
+		assignFace({ path: { id }, body: { personId, newPersonName: null } })
 	);
 	if (done < faceIds.length) toasts.error(m.action_failed());
 	await invalidatePeople(queryClient);

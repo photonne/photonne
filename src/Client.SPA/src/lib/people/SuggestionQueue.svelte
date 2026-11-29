@@ -2,10 +2,7 @@
 	import { tick } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { createInfiniteQuery, useQueryClient } from '@tanstack/svelte-query';
-	import {
-		postApiFacesByIdAcceptSuggestion,
-		postApiFacesByIdDismissSuggestion
-	} from '#lib/api/index.js';
+	import { acceptFaceSuggestion, dismissFaceSuggestion } from '#lib/api/index.js';
 	import { listFaceSuggestionsInfiniteOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
@@ -76,8 +73,8 @@
 			next?.[Math.min(index, next.length - 1)]?.focus();
 		}
 		const { error } = accept
-			? await postApiFacesByIdAcceptSuggestion({ path: { id: faceId } })
-			: await postApiFacesByIdDismissSuggestion({ path: { id: faceId } });
+			? await acceptFaceSuggestion({ path: { id: faceId } })
+			: await dismissFaceSuggestion({ path: { id: faceId } });
 		if (error) {
 			answered.delete(faceId);
 			toasts.error(m.action_failed());

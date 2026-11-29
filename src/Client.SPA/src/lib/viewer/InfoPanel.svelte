@@ -9,7 +9,7 @@
 		type AssetDetailResponse
 	} from '#lib/api/index.js';
 	import {
-		getApiAssetsByIdFacesOptions,
+		listAssetFacesOptions,
 		getApiSearchPeopleByPersonIdAssetsOptions,
 		getAssetObjectsOptions,
 		getAssetScenesOptions,
@@ -89,7 +89,7 @@
 		...quiet
 	}));
 	const faces = createQuery(() => ({
-		...getApiAssetsByIdFacesOptions({ path: { id: asset.id } }),
+		...listAssetFacesOptions({ path: { id: asset.id } }),
 		...quiet
 	}));
 	const samePeople = $derived(samePeopleFace(faces.data ?? []));
