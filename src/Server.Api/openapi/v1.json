@@ -851,8 +851,18 @@
         "tags": [
           "Assets"
         ],
-        "description": "Returns per-month visible-asset counts (the timeline skeleton), newest first",
+        "description": "Returns per-month visible-asset counts (the timeline skeleton), newest first; with includeDays=true, each month also lists its days and their counts",
         "operationId": "GetTimelineBuckets",
+        "parameters": [
+          {
+            "name": "includeDays",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -18385,12 +18395,39 @@
       "TimelineBucketResponse": {
         "required": [
           "key",
-          "count"
+          "count",
+          "days"
         ],
         "type": "object",
         "properties": {
           "key": {
             "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "days": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TimelineDayCount"
+            }
+          }
+        }
+      },
+      "TimelineDayCount": {
+        "required": [
+          "day",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "format": "int32"
           },
           "count": {
             "type": "integer",
