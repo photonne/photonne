@@ -9,13 +9,7 @@
 		formFromLink,
 		type LinkForm as LinkFormModel
 	} from '#lib/albums/share-link.js';
-	import {
-		addAssetsToAlbumBatch,
-		createAlbum,
-		createShareLink,
-		deleteAlbum,
-		type ShareLinkResponse
-	} from '#lib/api/index.js';
+	import { shareAssetsAsLink } from '#lib/api/index.js';
 	import { getSentShareLinksQueryKey } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -24,12 +18,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { icons } from './icons.js';
-	import {
-		SHARE_NAME_MAX,
-		shareAssetsAsLink,
-		validateShareName,
-		type ShareAssetsApi
-	} from './share-assets.js';
+	import { SHARE_NAME_MAX, shareAssetsRequest, validateShareName } from './share-assets.js';
 
 	interface Props {
 		/** The photos to share (one, from the viewer, or a selection); null keeps it closed. */
@@ -67,29 +56,6 @@
 		});
 	});
 
-	const api: ShareAssetsApi = {
-		async createAlbum(albumName) {
-			const { data, error } = await createAlbum({ body: { name: albumName } });
-			if (error || !data) throw error ?? new Error('No album');
-			return data;
-		},
-		async addAssets(albumId, ids) {
-			const { error } = await addAssetsToAlbumBatch({
-				path: { albumId },
-				body: { assetIds: ids }
-			});
-			if (error) throw error;
-		},
-		async createLink(body) {
-			const { data, error } = await createShareLink({ body });
-			if (error || !data) throw error ?? new Error('No link');
-			return data as ShareLinkResponse;
-		},
-		async deleteAlbum(albumId) {
-			await deleteAlbum({ path: { albumId } });
-		}
-	};
-
 	async function submit() {
 		tried = true;
 		if (nameError || !assetIds || busy) {
@@ -98,7 +64,10 @@
 		}
 		busy = true;
 		try {
-			const result = await shareAssetsAsLink(api, assetIds, name, form);
+			const { data: result, error } = await shareAssetsAsLink({
+				body: shareAssetsRequest(assetIds, name, form)
+			});
+			if (error || !result) throw error ?? new Error('No link');
 			created = {
 				albumId: result.albumId,
 				url: absoluteShareUrl(result.link.shareUrl, location.origin)

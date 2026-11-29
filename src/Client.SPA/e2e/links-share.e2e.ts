@@ -49,15 +49,17 @@ test('shares the selection as a new album with a public link', async ({ page, co
 		/\/albums\/shared-1$/
 	);
 
-	expect(calls(links.log, 'POST /api/albums')[0].body).toEqual({ name: 'Playa con Lucía' });
-	expect(api.added).toEqual(['2026-09-0', '2026-09-3']);
-	expect(calls(links.log, 'POST /api/share')[0].body).toMatchObject({
-		albumId: 'shared-1',
+	// One request: album, photos and link.
+	expect(calls(links.log, 'POST /api/share/assets')[0].body).toMatchObject({
+		name: 'Playa con Lucía',
+		assetIds: ['2026-09-0', '2026-09-3'],
 		maxViews: 5,
 		allowDownload: false,
 		allowUpload: false,
 		password: null
 	});
+	expect(calls(links.log, 'POST /api/albums')).toHaveLength(0);
+	expect(api.added).toEqual([]);
 	// The selection was what got shared: it is done with.
 	await expect(page.getByRole('toolbar')).toBeHidden();
 
@@ -81,7 +83,7 @@ test('S opens the dialog and asks for a name before creating anything', async ({
 	await dialog.getByRole('button', { name: 'Crear enlace' }).click();
 	await expect(dialog.getByText('Escribe un nombre para el álbum.')).toBeVisible();
 	await expect(dialog.getByRole('textbox', { name: 'Nombre del álbum' })).toBeFocused();
-	expect(calls(links.log, 'POST /api/albums')).toHaveLength(0);
+	expect(calls(links.log, 'POST /api/share/assets')).toHaveLength(0);
 
 	// Escape closes the dialog and leaves the selection as it was.
 	await page.keyboard.press('Escape');
@@ -89,7 +91,7 @@ test('S opens the dialog and asks for a name before creating anything', async ({
 	await expect(page.getByRole('toolbar')).toContainText('1 seleccionado');
 });
 
-test('a failed link removes the album it had just created', async ({ page }) => {
+test('a failed share says so and leaves no album behind', async ({ page }) => {
 	const { links } = await openTimeline(page);
 	links.failShare = true;
 	await select(page, 0);
@@ -100,7 +102,8 @@ test('a failed link removes the album it had just created', async ({ page }) => 
 
 	await expect(page.getByText('No se ha podido crear el enlace.')).toBeVisible();
 	await expect(dialog).toBeVisible();
-	await expect.poll(() => calls(links.log, 'DELETE /api/albums/shared-1').length).toBe(1);
+	expect(calls(links.log, 'POST /api/share/assets')).toHaveLength(1);
+	expect(links.albums).toEqual([]);
 	await expect(page.getByRole('toolbar')).toBeVisible();
 });
 
@@ -113,5 +116,5 @@ test('shares the photo open in the viewer', async ({ page }) => {
 	const dialog = page.getByRole('dialog', { name: 'Compartir 1 foto' });
 	await dialog.getByRole('button', { name: 'Crear enlace' }).click();
 	await expect(page.getByRole('dialog', { name: 'Enlace listo' })).toBeVisible();
-	expect(calls(links.log, 'POST /api/share')).toHaveLength(1);
+	expect(calls(links.log, 'POST /api/share/assets')).toHaveLength(1);
 });
