@@ -52,6 +52,30 @@ test('uploads picked files, skips duplicates and non-media, and keeps the dates'
 	await expect(queue).toHaveCount(0);
 });
 
+test('a big video goes in chunks and gets past a dropped connection', async ({ page }) => {
+	const { state } = await fakeApi(page, { signedIn: true });
+	const account = accountState(state);
+	account.dropChunks = 1;
+	const MB = 1024 * 1024;
+
+	await page.goto('/upload');
+	await page
+		.locator('input[type="file"][multiple]')
+		.setInputFiles([
+			{ name: 'largo.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(17 * MB, 7) }
+		]);
+
+	const queue = page.getByRole('list', { name: 'Cola de subida' });
+	await expect(queue.getByRole('listitem').filter({ hasText: 'largo.mp4' })).toContainText(
+		'Subida',
+		{ timeout: 20_000 }
+	);
+	expect(account.uploaded).toEqual(['largo.mp4']);
+	// 8 MiB chunks; the first one was dropped once and sent again, not twice.
+	expect(account.chunks).toEqual([0, 8 * MB, 16 * MB]);
+	expect(account.resumable).toEqual({});
+});
+
 test('a failed upload can be retried', async ({ page }) => {
 	const { state } = await fakeApi(page, { signedIn: true });
 	const account = accountState(state);

@@ -43,9 +43,19 @@ export function postForm(
 	form: FormData,
 	options: UploadOptions & { headers?: Record<string, string> }
 ): Promise<XhrResponse> {
+	return sendWithProgress('POST', url, form, options);
+}
+
+/** Any request with upload progress: a form, or a chunk's raw bytes. */
+export function sendWithProgress(
+	method: string,
+	url: string,
+	body: XMLHttpRequestBodyInit,
+	options: UploadOptions & { headers?: Record<string, string> }
+): Promise<XhrResponse> {
 	return new Promise((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
-		xhr.open('POST', url);
+		xhr.open(method, url);
 		for (const [name, value] of Object.entries(options.headers ?? {})) {
 			xhr.setRequestHeader(name, value);
 		}
@@ -66,7 +76,7 @@ export function postForm(
 			return;
 		}
 		options.signal.addEventListener('abort', () => xhr.abort(), { once: true });
-		xhr.send(form);
+		xhr.send(body);
 	});
 }
 

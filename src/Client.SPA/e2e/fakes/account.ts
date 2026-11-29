@@ -18,6 +18,12 @@ export interface AccountState {
 	guestUploads: { token: string; name: string | null; pw: string | null; file: string }[];
 	/** Times a share link was opened: each one is a visit on the server. */
 	shareOpens: number;
+	/** Resumable uploads (/api/assets/uploads) by id: the file and the bytes received. */
+	resumable: Record<string, { name: string; size: number; received: number }>;
+	/** Offsets of the chunks the server appended, in order. */
+	chunks: number[];
+	/** Chunk requests to drop with no answer (as a lost connection) before taking them. */
+	dropChunks: number;
 }
 
 interface Notification {
@@ -43,6 +49,9 @@ export function accountState(state: Record<string, unknown>): AccountState {
 		accountDeleted: false,
 		discovery: [],
 		guestUploads: [],
+		resumable: {},
+		chunks: [],
+		dropChunks: 0,
 		shareOpens: 0
 	} satisfies AccountState;
 	return state.account as AccountState;
@@ -239,6 +248,7 @@ const handle: FakeHandler = async (context) => {
 		path.startsWith('/api/users/me') ||
 		path === '/api/assets/check-checksums' ||
 		path === '/api/assets/upload' ||
+		path.startsWith('/api/assets/uploads') ||
 		/^\/api\/folders\/[^/]+\/discovery-visibility$/.test(path);
 	if (!mine) return false;
 	if (!authorized) {
@@ -268,6 +278,72 @@ const handle: FakeHandler = async (context) => {
 		state.lastUploadDates = fields;
 		await json(200, { message: 'Asset uploaded', assetId: `new-${account.uploaded.length}` });
 		return true;
+	}
+
+	// --- Resumable upload ----------------------------------------------
+	const resumable = /^\/api\/assets\/uploads(?:\/([^/]+))?(\/complete)?$/.exec(path);
+	if (resumable) {
+		const [, id, complete] = resumable;
+		const answer = (uploadId: string) => {
+			const s = account.resumable[uploadId];
+			return {
+				uploadId,
+				fileName: s.name,
+				size: s.size,
+				received: s.received,
+				maxChunkBytes: 67108864
+			};
+		};
+		if (!id && method === 'POST') {
+			const { fileName, size } = context.request.postDataJSON() as {
+				fileName: string;
+				size: number;
+			};
+			const uploadId = `up-${Object.keys(account.resumable).length + 1}`;
+			account.resumable[uploadId] = { name: fileName, size, received: 0 };
+			await json(200, answer(uploadId));
+			return true;
+		}
+		const upload = id ? account.resumable[id] : undefined;
+		if (!id || !upload) {
+			await json(404, { error: 'Upload not found', code: 'upload_not_found' });
+			return true;
+		}
+		if (method === 'GET') {
+			await json(200, answer(id));
+			return true;
+		}
+		if (method === 'PUT') {
+			if (account.dropChunks > 0) {
+				account.dropChunks--;
+				await context.route.abort('connectionreset');
+				return true;
+			}
+			const offset = Number(new URL(context.request.url()).searchParams.get('offset'));
+			if (offset !== upload.received) {
+				await json(409, answer(id));
+				return true;
+			}
+			account.chunks.push(offset);
+			upload.received += context.request.postDataBuffer()?.length ?? 0;
+			await json(200, answer(id));
+			return true;
+		}
+		if (method === 'POST' && complete) {
+			if (upload.received !== upload.size) {
+				await json(409, answer(id));
+				return true;
+			}
+			account.uploaded.push(upload.name);
+			delete account.resumable[id];
+			await json(200, { message: 'Asset uploaded', assetId: `new-${account.uploaded.length}` });
+			return true;
+		}
+		if (method === 'DELETE') {
+			delete account.resumable[id];
+			await context.route.fulfill({ status: 204 });
+			return true;
+		}
 	}
 
 	// --- Notifications -------------------------------------------------
