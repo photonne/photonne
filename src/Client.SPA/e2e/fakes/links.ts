@@ -130,6 +130,48 @@ const handle: FakeHandler = async (context: FakeContext) => {
 		return true;
 	}
 
+	// Photos shared as a link: the server makes the album and its link in one
+	// transaction, so a failure leaves neither.
+	if (method === 'POST' && path === '/api/share/assets') {
+		const share = body();
+		log(share);
+		if (s.failShare) return json(500, { error: 'boom', code: 'internal' }).then(() => true);
+		const album = { id: `shared-${s.albums.length + 1}`, name: share.name };
+		s.albums.push(album);
+		const token = `nuevo${s.links.length + 1}`;
+		const link = sent({
+			token,
+			createdAt: '2026-10-08T10:00:00Z',
+			expiresAt: share.expiresAt,
+			hasPassword: !!share.password,
+			allowDownload: share.allowDownload,
+			maxViews: share.maxViews,
+			allowUpload: share.allowUpload,
+			albumId: album.id,
+			albumName: album.name,
+			shareUrl: `/share/${token}`
+		});
+		s.links.unshift(link);
+		return ok({
+			albumId: album.id,
+			added: share.assetIds.length,
+			skipped: 0,
+			link: {
+				token,
+				albumId: album.id,
+				createdAt: link.createdAt,
+				expiresAt: link.expiresAt,
+				hasPassword: link.hasPassword,
+				allowDownload: link.allowDownload,
+				maxViews: link.maxViews,
+				viewCount: 0,
+				allowUpload: link.allowUpload,
+				uploadCount: 0,
+				shareUrl: link.shareUrl
+			}
+		});
+	}
+
 	// The album that wraps shared photos.
 	if (method === 'POST' && path === '/api/albums') {
 		const { name } = body();
