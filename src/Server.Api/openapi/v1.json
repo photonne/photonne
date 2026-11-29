@@ -3526,6 +3526,66 @@
         ]
       }
     },
+    "/api/people/{personId}/assets/unlink": {
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "description": "Takes several photos out of a person in one request: the same as the single-photo unlink, with the face counts recomputed once",
+        "operationId": "UnlinkAssetsFromPerson",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlinkAssetsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlinkAssetsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/organize/inbox/count": {
       "get": {
         "tags": [
@@ -8696,6 +8756,98 @@
         ]
       }
     },
+    "/api/folders/batch/delete": {
+      "post": {
+        "tags": [
+          "Folders"
+        ],
+        "description": "Deletes several folders in one request, each as DELETE /api/folders/{folderId} would; a folder inside another of the batch goes with it",
+        "operationId": "DeleteFoldersBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderIdsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/folders/batch/move": {
+      "post": {
+        "tags": [
+          "Folders"
+        ],
+        "description": "Moves several folders under one parent (or to the root) in one request, each keeping its name; a folder inside another of the batch travels with it",
+        "operationId": "MoveFoldersBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveFoldersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/folders/{folderId}/pin": {
       "put": {
         "tags": [
@@ -11102,6 +11254,98 @@
         ]
       }
     },
+    "/api/albums/batch/delete": {
+      "post": {
+        "tags": [
+          "Albums"
+        ],
+        "description": "Deletes several albums in one request, each as DELETE /api/albums/{albumId} would; reports which went and why the rest didn\u0027t",
+        "operationId": "DeleteAlbumsBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlbumIdsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/albums/batch/leave": {
+      "post": {
+        "tags": [
+          "Albums"
+        ],
+        "description": "Leaves several shared albums in one request, each as POST /api/albums/{albumId}/leave would; reports which went and why the rest didn\u0027t",
+        "operationId": "LeaveAlbumsBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlbumIdsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/albums/{albumId}/assets/batch": {
       "post": {
         "tags": [
@@ -12582,6 +12826,21 @@
           }
         }
       },
+      "AlbumIdsRequest": {
+        "required": [
+          "albumIds"
+        ],
+        "type": "object",
+        "properties": {
+          "albumIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "AlbumMessageResponse": {
         "required": [
           "message"
@@ -13199,6 +13458,44 @@
             "type": "object",
             "additionalProperties": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "BatchFailure": {
+        "required": [
+          "id",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "BatchResult": {
+        "required": [
+          "succeeded",
+          "failed"
+        ],
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchFailure"
             }
           }
         }
@@ -14453,6 +14750,21 @@
           }
         }
       },
+      "FolderIdsRequest": {
+        "required": [
+          "folderIds"
+        ],
+        "type": "object",
+        "properties": {
+          "folderIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "FolderPermissionDto": {
         "required": [
           "id",
@@ -15367,6 +15679,29 @@
             "items": {
               "$ref": "#/components/schemas/YearCount"
             }
+          }
+        }
+      },
+      "MoveFoldersRequest": {
+        "required": [
+          "folderIds",
+          "parentFolderId"
+        ],
+        "type": "object",
+        "properties": {
+          "folderIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "parentFolderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -18869,6 +19204,38 @@
         ],
         "type": "object",
         "properties": {
+          "facesDetached": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UnlinkAssetsRequest": {
+        "required": [
+          "assetIds"
+        ],
+        "type": "object",
+        "properties": {
+          "assetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "UnlinkAssetsResponse": {
+        "required": [
+          "assets",
+          "facesDetached"
+        ],
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "integer",
+            "format": "int32"
+          },
           "facesDetached": {
             "type": "integer",
             "format": "int32"

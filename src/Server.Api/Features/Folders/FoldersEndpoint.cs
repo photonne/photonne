@@ -90,6 +90,14 @@ public class FoldersEndpoint : IEndpoint
             .WithName("DeleteFolder")
             .WithDescription("Deletes a folder and moves its contents to the trash");
 
+        group.MapPost("batch/delete", DeleteFoldersBatch)
+            .WithName("DeleteFoldersBatch")
+            .WithDescription("Deletes several folders in one request, each as DELETE /api/folders/{folderId} would; a folder inside another of the batch goes with it");
+
+        group.MapPost("batch/move", MoveFoldersBatch)
+            .WithName("MoveFoldersBatch")
+            .WithDescription("Moves several folders under one parent (or to the root) in one request, each keeping its name; a folder inside another of the batch travels with it");
+
         group.MapPut("{folderId}/pin", PinFolder)
             .WithName("PinFolder")
             .WithDescription("Pins a folder for the current user only (idempotent)");
@@ -942,6 +950,97 @@ public class FoldersEndpoint : IEndpoint
         response.PinPosition = pin?.Position;
 
         return TypedResults.Ok(response);
+    }
+
+    private async Task<Results<Ok<BatchResult>, UnauthorizedHttpResult, BadRequest<ApiError>>> DeleteFoldersBatch(
+        [FromServices] ApplicationDbContext dbContext,
+        [FromServices] SettingsService settingsService,
+        [FromServices] INotificationService notifications,
+        [FromServices] IMemoryCache cache,
+        [FromBody] FolderIdsRequest request,
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(user, out _)) return TypedResults.Unauthorized();
+        if (FolderBatchTooBig(request.FolderIds) is { } tooBig) return tooBig;
+
+        var (roots, nested) = await SplitNestedFoldersAsync(dbContext, request.FolderIds, cancellationToken);
+        var result = await BatchResults.RunAsync(roots,
+            async folderId => (await DeleteFolder(dbContext, settingsService, notifications, cache, folderId, user, cancellationToken)).Result,
+            cancellationToken);
+        return TypedResults.Ok(WithNested(result, nested));
+    }
+
+    private async Task<Results<Ok<BatchResult>, UnauthorizedHttpResult, BadRequest<ApiError>>> MoveFoldersBatch(
+        [FromServices] ApplicationDbContext dbContext,
+        [FromServices] SettingsService settingsService,
+        [FromServices] IMemoryCache cache,
+        [FromBody] MoveFoldersRequest request,
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(user, out _)) return TypedResults.Unauthorized();
+        if (FolderBatchTooBig(request.FolderIds) is { } tooBig) return tooBig;
+
+        var (roots, nested) = await SplitNestedFoldersAsync(dbContext, request.FolderIds, cancellationToken);
+        // An empty name keeps each folder's own (see UpdateFolder).
+        var result = await BatchResults.RunAsync(roots,
+            async folderId => (await UpdateFolder(dbContext, settingsService, cache, folderId,
+                new UpdateFolderRequest { Name = string.Empty, ParentFolderId = request.ParentFolderId },
+                user, cancellationToken)).Result,
+            cancellationToken);
+        return TypedResults.Ok(WithNested(result, nested));
+    }
+
+    private static BadRequest<ApiError>? FolderBatchTooBig(List<Guid>? ids) =>
+        ids is { Count: > BatchResults.MaxItems }
+            ? TypedResults.BadRequest(new ApiError(
+                $"A batch takes at most {BatchResults.MaxItems} folders", "batch_too_large"))
+            : null;
+
+    /// <summary>
+    /// Splits a batch into the folders to act on and those inside another one
+    /// of the batch, each with the outermost selected folder it sits in: those
+    /// go (or move) with it, instead of failing once it's gone or being pulled
+    /// out of it. Ids that don't exist stay in the first list, so the action
+    /// reports them as not found.
+    /// </summary>
+    internal static async Task<(List<Guid> Roots, List<(Guid Folder, Guid Ancestor)> Nested)> SplitNestedFoldersAsync(
+        ApplicationDbContext dbContext, IEnumerable<Guid> folderIds, CancellationToken cancellationToken)
+    {
+        var ids = folderIds.Distinct().ToList();
+        var paths = await dbContext.Folders.AsNoTracking()
+            .Where(f => ids.Contains(f.Id))
+            .Select(f => new { f.Id, Path = f.Path.TrimEnd('/') })
+            .ToListAsync(cancellationToken);
+
+        var roots = new List<Guid>();
+        var nested = new List<(Guid, Guid)>();
+        foreach (var id in ids)
+        {
+            var folder = paths.FirstOrDefault(p => p.Id == id);
+            var ancestor = folder == null
+                ? null
+                : paths
+                    .Where(p => p.Id != id && folder.Path.StartsWith(p.Path + "/", StringComparison.Ordinal))
+                    .OrderBy(p => p.Path.Length)
+                    .FirstOrDefault();
+            if (ancestor == null) roots.Add(id);
+            else nested.Add((id, ancestor.Id));
+        }
+        return (roots, nested);
+    }
+
+    /// <summary>A nested folder did what its ancestor did.</summary>
+    private static BatchResult WithNested(BatchResult result, List<(Guid Folder, Guid Ancestor)> nested)
+    {
+        foreach (var (folder, ancestor) in nested)
+        {
+            var failure = result.Failed.FirstOrDefault(f => f.Id == ancestor);
+            if (failure == null) result.Succeeded.Add(folder);
+            else result.Failed.Add(new BatchFailure(folder, failure.Code));
+        }
+        return result;
     }
 
     private async Task<Results<NoContent, UnauthorizedHttpResult, NotFound<ApiError>, ForbidHttpResult>> DeleteFolder(
@@ -1957,6 +2056,12 @@ public class CreateFolderRequest
     public Guid? ParentFolderId { get; set; }
     public bool IsSharedSpace { get; set; }
 }
+
+/// <summary>The folders a batch acts on.</summary>
+public sealed record FolderIdsRequest(List<Guid> FolderIds);
+
+/// <summary>The folders to move, and where: a folder, or the root when null.</summary>
+public sealed record MoveFoldersRequest(List<Guid> FolderIds, Guid? ParentFolderId);
 
 public class UpdateFolderRequest
 {
