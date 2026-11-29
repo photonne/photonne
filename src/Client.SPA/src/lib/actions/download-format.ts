@@ -1,7 +1,10 @@
-import type { DownloadOptionsResponse } from '#lib/api/index.js';
+import type { DownloadOptionsResponse, DownloadZipRequest } from '#lib/api/index.js';
 
-/** What a RAW or HEIC/HEIF leaves as: the file itself, or a JPEG the server converts. */
-export type DownloadFormat = 'original' | 'jpeg';
+/**
+ * What a RAW or HEIC/HEIF leaves as: the file itself, or a JPEG the server
+ * converts. The values come from the contract (`format` is an enum there).
+ */
+export type DownloadFormat = NonNullable<DownloadZipRequest['format']>;
 
 /** Whether there is anything to ask: only RAW and HEIC/HEIF have a JPEG to offer. */
 export function needsFormatChoice(
