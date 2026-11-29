@@ -446,8 +446,12 @@ class TimelineBucketStore(
          */
         const val DEFAULT_MAX_LOADED_BUCKETS = 12
 
-        /** Mirrors the server-side clamp on /timeline/years?sample. */
-        const val MAX_YEAR_SAMPLE = 100
+        /**
+         * Mirrors the server-side clamp on /timeline/years?sample (240 since
+         * server 2.17.0): five rows of 35 dp cells on a landscape tablet ask for
+         * about 180. An older server clamps to 100 and simply sends fewer.
+         */
+        const val MAX_YEAR_SAMPLE = 240
 
         /** Re-fetches of a response made stale by a concurrent mutation. */
         private const val MAX_STALE_RETRIES = 3
