@@ -23,12 +23,12 @@ El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente 
 
 - **Visor**
   - ~~`FaceDto` no trae el nombre de la persona (una petición por persona).~~ *Resuelto: trae `personName` y `suggestedPersonName`, y el visor ya no pide cada persona.*
-  - ~~No hay endpoint de "fotos con las mismas personas".~~ *Descartado: el visor ya lo resuelve con una sola petición, `search/people/{id}/assets` de la primera persona de la foto, con las caras que ya tiene cargadas. Es la misma regla que la app nativa; mirar la intersección de todas las personas sería un cambio de producto.*
+  - No hay endpoint de "fotos con las mismas personas".
   - ~~El detalle no indica el origen de la fecha (`capturedAtSource`) ni si se puede escribir la fecha en el archivo.~~ *Resuelto: el detalle trae `capturedAtSource` y `canWriteDateToFile`, y el editor de fecha los usa.*
   - Las fechas de captura llegan sin zona.
   - ~~`PersonAssetDto` no trae versión de miniatura.~~ *Resuelto: trae `thumbnailsGeneratedAt` (también en `same-day`), y las tiras del visor lo ponen en la URL de la miniatura.*
-  - ~~Guardar un fotograma de Live Photo solo devuelve el id.~~ *Descartado: el SPA y la app solo necesitan el id (para «Abrir»), y recién guardado el asset aún no tiene miniatura ni EXIF que devolver.*
-  - ~~Los endpoints de caras no tienen `operationId`.~~ *Resuelto: las 8 rutas de caras tienen nombre (`listAssetFaces`, `assignFace`, `rejectFace`…), y el SPA usa esos nombres.*
+  - Guardar un fotograma de Live Photo solo devuelve el id.
+  - Los endpoints de caras no tienen `operationId`.
 - ~~**Análisis**: `enrichment/retry-all` solo reintenta los fallidos de una foto; no hay "reintentar todos mis fallidos".~~ *Resuelto: `POST /api/assets/enrichment/retry-failed` reintenta de una vez todo lo que la página de análisis cuenta como fallido.*
 - **Lotes**: no hay borrado o salida en lote de álbumes, ni borrado o movimiento en lote de carpetas (el cliente los hace uno a uno).
 - **Compartir**
@@ -41,5 +41,5 @@ El SPA los rodea en el cliente; resolverlos en la API simplificaría el cliente 
 - **Papelera**
   - La lista no trae `deletedAt`.
   - `download-zip` ignora los elementos en la papelera.
-- ~~**Personas**: el endpoint de fotos de una persona no devuelve `TimelineResponse`.~~ *Descartado: el buscador con `personId` ya devuelve `TimelineResponse` paginado, que es lo que usa la página de la persona; un endpoint más lo duplicaría.*
+- **Personas**: el endpoint de fotos de una persona no devuelve `TimelineResponse`.
 - ~~**Mapa**: `MapPointResponse` no trae tipo ni proporción.~~ *Resuelto: trae `isVideo` y `aspectRatio`, y la rejilla de un grupo del mapa los usa.*
