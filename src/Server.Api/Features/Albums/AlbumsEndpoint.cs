@@ -71,6 +71,14 @@ public class AlbumsEndpoint : IEndpoint
             .WithName("LeaveAlbum")
             .WithDescription("Removes the current user from a shared album");
 
+        group.MapPost("batch/delete", DeleteAlbumsBatch)
+            .WithName("DeleteAlbumsBatch")
+            .WithDescription("Deletes several albums in one request, each as DELETE /api/albums/{albumId} would; reports which went and why the rest didn't");
+
+        group.MapPost("batch/leave", LeaveAlbumsBatch)
+            .WithName("LeaveAlbumsBatch")
+            .WithDescription("Leaves several shared albums in one request, each as POST /api/albums/{albumId}/leave would; reports which went and why the rest didn't");
+
         group.MapPost("{albumId:guid}/assets", AddAssetToAlbum)
             .WithName("AddAssetToAlbum")
             .WithDescription("Adds an asset to an album");
@@ -820,6 +828,49 @@ public class AlbumsEndpoint : IEndpoint
         return TypedResults.NoContent();
     }
 
+    private async Task<Results<Ok<BatchResult>, UnauthorizedHttpResult, BadRequest<ApiError>>> DeleteAlbumsBatch(
+        [FromServices] ApplicationDbContext dbContext,
+        [FromServices] IMemoryCache cache,
+        [FromBody] AlbumIdsRequest request,
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetBatchUser(user, out _)) return TypedResults.Unauthorized();
+        if (BatchTooBig(request.AlbumIds) is { } tooBig) return tooBig;
+
+        return TypedResults.Ok(await BatchResults.RunAsync(request.AlbumIds,
+            async albumId => (await DeleteAlbum(dbContext, cache, albumId, user, cancellationToken)).Result,
+            cancellationToken));
+    }
+
+    private async Task<Results<Ok<BatchResult>, UnauthorizedHttpResult, BadRequest<ApiError>>> LeaveAlbumsBatch(
+        [FromServices] ApplicationDbContext dbContext,
+        [FromServices] IMemoryCache cache,
+        [FromBody] AlbumIdsRequest request,
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetBatchUser(user, out _)) return TypedResults.Unauthorized();
+        if (BatchTooBig(request.AlbumIds) is { } tooBig) return tooBig;
+
+        return TypedResults.Ok(await BatchResults.RunAsync(request.AlbumIds,
+            async albumId => (await LeaveAlbum(dbContext, cache, albumId, user, cancellationToken)).Result,
+            cancellationToken));
+    }
+
+    private static bool TryGetBatchUser(ClaimsPrincipal user, out Guid userId)
+    {
+        userId = Guid.Empty;
+        var claim = user.FindFirst(ClaimTypes.NameIdentifier);
+        return claim != null && Guid.TryParse(claim.Value, out userId);
+    }
+
+    private static BadRequest<ApiError>? BatchTooBig(List<Guid>? ids) =>
+        ids is { Count: > BatchResults.MaxItems }
+            ? TypedResults.BadRequest(new ApiError(
+                $"A batch takes at most {BatchResults.MaxItems} albums", "batch_too_large"))
+            : null;
+
     private async Task<Results<NoContent, UnauthorizedHttpResult, NotFound<ApiError>, BadRequest<ApiError>>> LeaveAlbum(
         [FromServices] ApplicationDbContext dbContext,
         [FromServices] IMemoryCache cache,
@@ -1568,3 +1619,6 @@ public class RemovedAlbumAssetResponse
     public Guid? RemovedByUserId { get; set; }
     public string? RemovedByUsername { get; set; }
 }
+
+/// <summary>The albums a batch acts on.</summary>
+public sealed record AlbumIdsRequest(List<Guid> AlbumIds);
