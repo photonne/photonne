@@ -58,6 +58,55 @@ public class UploadAssetsEndpoint : IEndpoint
             dbContext, settingsService, userId, file.Length, cancellationToken);
         if (limitError != null) return limitError;
 
+        // 1. Save file to temporary location to calculate hash
+        var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + Path.GetExtension(file.FileName));
+        try
+        {
+            using (var stream = new FileStream(tempPath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream, cancellationToken);
+            }
+
+            var response = await IngestAsync(
+                dbContext, hashService, enrichmentService, settingsService,
+                userId, username, tempPath, file.FileName, destination, deviceName,
+                ParseClientTimestamp(fileModifiedAt), ParseClientTimestamp(fileCreatedAt),
+                cancellationToken);
+            return TypedResults.Ok(response);
+        }
+        catch (Exception ex)
+        {
+            // Log with the user and file name (the global handler doesn't know
+            // them), drop the temp file, and let the global handler answer 500.
+            logger.LogError(ex, "Upload failed for user {Username}, file {FileName}", username, file.FileName);
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Files a finished upload (a complete file at <paramref name="tempPath"/>)
+    /// into the user's library: the destination folder, its hash and the
+    /// duplicate check, the move into place with the device's dates, the Asset
+    /// row and the enrichment queue. Shared by the single-request upload and
+    /// the resumable one, so both file the same way. The temp file is moved
+    /// or, for a duplicate, deleted.
+    /// </summary>
+    internal static async Task<UploadAssetResponse> IngestAsync(
+        ApplicationDbContext dbContext,
+        FileHashService hashService,
+        IEnrichmentService enrichmentService,
+        SettingsService settingsService,
+        Guid userId,
+        string username,
+        string tempPath,
+        string originalFileName,
+        string? destination,
+        string? deviceName,
+        DateTime? modifiedUtc,
+        DateTime? createdUtc,
+        CancellationToken cancellationToken)
+    {
         // Resolve the destination folder. Manual uploads always go to /Uploads.
         // Mobile backups go to /MobileBackup, optionally with a per-device subfolder
         // (/MobileBackup/{deviceName}/) so the same user backing up multiple phones
@@ -70,114 +119,94 @@ public class UploadAssetsEndpoint : IEndpoint
         if (!Directory.Exists(uploadsRootPath))
             Directory.CreateDirectory(uploadsRootPath);
 
-        // 1. Save file to temporary location to calculate hash
-        var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + Path.GetExtension(file.FileName));
-        try
+        // 2. Calculate hash
+        var checksum = await hashService.CalculateFileHashAsync(tempPath, cancellationToken);
+
+        // 3. Check if it already exists in the user's own library. Another
+        // user's copy doesn't count: answering with it would tell the
+        // uploader that someone else has the file (and its id), and the
+        // upload would be dropped without ever reaching their library.
+        // A copy in their own trash does count, so a backup doesn't bring
+        // back what they deleted.
+        var existingAsset = await dbContext.Assets
+            .FirstOrDefaultAsync(a => a.Checksum == checksum && a.OwnerId == userId, cancellationToken);
+        if (existingAsset != null)
         {
-            using (var stream = new FileStream(tempPath, FileMode.Create))
-            {
-                await file.CopyToAsync(stream, cancellationToken);
-            }
-
-            // 2. Calculate hash
-            var checksum = await hashService.CalculateFileHashAsync(tempPath, cancellationToken);
-
-            // 3. Check if it already exists in the user's own library. Another
-            // user's copy doesn't count: answering with it would tell the
-            // uploader that someone else has the file (and its id), and the
-            // upload would be dropped without ever reaching their library.
-            // A copy in their own trash does count, so a backup doesn't bring
-            // back what they deleted.
-            var existingAsset = await dbContext.Assets
-                .FirstOrDefaultAsync(a => a.Checksum == checksum && a.OwnerId == userId, cancellationToken);
-            if (existingAsset != null)
-            {
-                File.Delete(tempPath);
-                return TypedResults.Ok(new UploadAssetResponse("Asset already exists", existingAsset.Id));
-            }
-
-            // 4. Move to final destination (Managed Library)
-            var finalFileName = file.FileName;
-            var targetPath = Path.Combine(uploadsRootPath, finalFileName);
-
-            // Handle filename collisions
-            if (File.Exists(targetPath))
-            {
-                finalFileName = $"{Guid.NewGuid()}_{file.FileName}";
-                targetPath = Path.Combine(uploadsRootPath, finalFileName);
-            }
-
-            File.Move(tempPath, targetPath);
-
-            // Restore the original device timestamps the client sent along —
-            // otherwise the moved temp file carries the upload time and the
-            // library loses the real mtime forever. Same pattern as
-            // SyncAssetEndpoint, creation time first: on Linux, which has no
-            // way to set the birth time, SetCreationTimeUtc writes the mtime
-            // instead, so it has to go before the mtime it would overwrite.
-            // The Asset row below uses the parsed values directly so the
-            // database stays correct anyway.
-            var modifiedUtc = ParseClientTimestamp(fileModifiedAt);
-            var createdUtc = ParseClientTimestamp(fileCreatedAt);
-            if (createdUtc.HasValue) File.SetCreationTimeUtc(targetPath, createdUtc.Value);
-            if (modifiedUtc.HasValue) File.SetLastWriteTimeUtc(targetPath, modifiedUtc.Value);
-
-            // 5. Create Asset record with the minimum the backup contract requires:
-            // file on disk + Asset row + checksum + owner/folder. Enrichment
-            // (EXIF, thumbnails, media tags, ML) is enqueued and runs in the
-            // background — failure there does NOT fail the upload.
-            var fileInfo = new FileInfo(targetPath);
-            var extension = Path.GetExtension(targetPath).ToLowerInvariant();
-            var assetType = MediaFileTypes.Classify(extension);
-            var dbPath = await settingsService.VirtualizePathAsync(targetPath);
-            var seedTz = await MetadataTimeZone.ResolveAsync(settingsService, cancellationToken);
-
-            var asset = new Asset
-            {
-                FileName = finalFileName,
-                FullPath = dbPath,
-                FileSize = fileInfo.Length,
-                Checksum = checksum,
-                Type = assetType,
-                Extension = extension,
-                FileCreatedAt = createdUtc ?? fileInfo.CreationTimeUtc,
-                FileModifiedAt = modifiedUtc ?? fileInfo.LastWriteTimeUtc,
-                // Seed CapturedAt from the client-supplied timestamps (the
-                // device's original dates) falling back to the filesystem, as
-                // local wall-clock (same frame as EXIF dates); CapturedAtSource
-                // stays FileSystem so the EXIF enrichment worker overwrites it
-                // with DateTimeOriginal as soon as it runs.
-                CapturedAt = MetadataTimeZone.ToLocalWallClock(
-                    createdUtc ?? modifiedUtc ?? fileInfo.CreationTimeUtc, seedTz),
-                ScannedAt = DateTime.UtcNow,
-                FolderId = uploadsFolder?.Id,
-                OwnerId = userId
-            };
-
-            dbContext.Assets.Add(asset);
-            await dbContext.SaveChangesAsync(cancellationToken);
-
-            // 6. Enqueue the full enrichment pipeline.
-            if (assetType == AssetType.Image || assetType == AssetType.Video)
-            {
-                await enrichmentService.EnqueueAsync(asset.Id, AssetEnrichmentType.Exif, cancellationToken);
-                await enrichmentService.EnqueueAsync(asset.Id, AssetEnrichmentType.MediaRecognition, cancellationToken);
-            }
-            await enrichmentService.EnqueueAsync(asset.Id, AssetEnrichmentType.Thumbnails, cancellationToken);
-            // ML tasks gate themselves at execution time (image type + size), so it's
-            // fine to enqueue them eagerly here — the worker dispatch will short-circuit
-            // for video or tiny assets.
-
-            return TypedResults.Ok(new UploadAssetResponse("Asset uploaded successfully", asset.Id));
+            File.Delete(tempPath);
+            return new UploadAssetResponse("Asset already exists", existingAsset.Id);
         }
-        catch (Exception ex)
+
+        // 4. Move to final destination (Managed Library)
+        var finalFileName = originalFileName;
+        var targetPath = Path.Combine(uploadsRootPath, finalFileName);
+
+        // Handle filename collisions
+        if (File.Exists(targetPath))
         {
-            // Log with the user and file name (the global handler doesn't know
-            // them), drop the temp file, and let the global handler answer 500.
-            logger.LogError(ex, "Upload failed for user {Username}, file {FileName}", username, file.FileName);
-            if (File.Exists(tempPath)) File.Delete(tempPath);
-            throw;
+            finalFileName = $"{Guid.NewGuid()}_{originalFileName}";
+            targetPath = Path.Combine(uploadsRootPath, finalFileName);
         }
+
+        File.Move(tempPath, targetPath);
+
+        // Restore the original device timestamps the client sent along —
+        // otherwise the moved temp file carries the upload time and the
+        // library loses the real mtime forever. Same pattern as
+        // SyncAssetEndpoint, creation time first: on Linux, which has no
+        // way to set the birth time, SetCreationTimeUtc writes the mtime
+        // instead, so it has to go before the mtime it would overwrite.
+        // The Asset row below uses the parsed values directly so the
+        // database stays correct anyway.
+        if (createdUtc.HasValue) File.SetCreationTimeUtc(targetPath, createdUtc.Value);
+        if (modifiedUtc.HasValue) File.SetLastWriteTimeUtc(targetPath, modifiedUtc.Value);
+
+        // 5. Create Asset record with the minimum the backup contract requires:
+        // file on disk + Asset row + checksum + owner/folder. Enrichment
+        // (EXIF, thumbnails, media tags, ML) is enqueued and runs in the
+        // background — failure there does NOT fail the upload.
+        var fileInfo = new FileInfo(targetPath);
+        var extension = Path.GetExtension(targetPath).ToLowerInvariant();
+        var assetType = MediaFileTypes.Classify(extension);
+        var dbPath = await settingsService.VirtualizePathAsync(targetPath);
+        var seedTz = await MetadataTimeZone.ResolveAsync(settingsService, cancellationToken);
+
+        var asset = new Asset
+        {
+            FileName = finalFileName,
+            FullPath = dbPath,
+            FileSize = fileInfo.Length,
+            Checksum = checksum,
+            Type = assetType,
+            Extension = extension,
+            FileCreatedAt = createdUtc ?? fileInfo.CreationTimeUtc,
+            FileModifiedAt = modifiedUtc ?? fileInfo.LastWriteTimeUtc,
+            // Seed CapturedAt from the client-supplied timestamps (the
+            // device's original dates) falling back to the filesystem, as
+            // local wall-clock (same frame as EXIF dates); CapturedAtSource
+            // stays FileSystem so the EXIF enrichment worker overwrites it
+            // with DateTimeOriginal as soon as it runs.
+            CapturedAt = MetadataTimeZone.ToLocalWallClock(
+                createdUtc ?? modifiedUtc ?? fileInfo.CreationTimeUtc, seedTz),
+            ScannedAt = DateTime.UtcNow,
+            FolderId = uploadsFolder?.Id,
+            OwnerId = userId
+        };
+
+        dbContext.Assets.Add(asset);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        // 6. Enqueue the full enrichment pipeline.
+        if (assetType == AssetType.Image || assetType == AssetType.Video)
+        {
+            await enrichmentService.EnqueueAsync(asset.Id, AssetEnrichmentType.Exif, cancellationToken);
+            await enrichmentService.EnqueueAsync(asset.Id, AssetEnrichmentType.MediaRecognition, cancellationToken);
+        }
+        await enrichmentService.EnqueueAsync(asset.Id, AssetEnrichmentType.Thumbnails, cancellationToken);
+        // ML tasks gate themselves at execution time (image type + size), so it's
+        // fine to enqueue them eagerly here — the worker dispatch will short-circuit
+        // for video or tiny assets.
+
+        return new UploadAssetResponse("Asset uploaded successfully", asset.Id);
     }
 
     /// <summary>
