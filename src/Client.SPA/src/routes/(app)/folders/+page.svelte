@@ -1,11 +1,16 @@
 <script lang="ts">
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { deleteFolder, updateFolder, type FolderResponse } from '#lib/api/index.js';
+	import {
+		deleteFoldersBatch,
+		moveFoldersBatch,
+		type BatchResult,
+		type FolderResponse
+	} from '#lib/api/index.js';
 	import {
 		getAllFoldersOptions,
 		getFolderTreeOptions
 	} from '#lib/api/generated/@tanstack/svelte-query.gen.js';
-	import { runBulk } from '#lib/albums/bulk.js';
+	import { batchOutcome } from '#lib/albums/bulk.js';
 	import { invalidateFolders } from '#lib/albums/cache.js';
 	import {
 		arrangeFolders,
@@ -143,18 +148,17 @@
 	}
 
 	async function run(
-		action: (folder: FolderResponse) => Promise<boolean>,
+		request: (folderIds: string[]) => Promise<{ data?: BatchResult }>,
 		done: (count: number) => string
 	) {
 		const batch = targets;
-		const byId = new Map(batch.map((folder) => [folder.id, folder]));
+		const ids = batch.map((folder) => folder.id);
 		busy = true;
-		const outcome = await runBulk(
-			batch.map((folder) => folder.id),
-			(id) => action(byId.get(id)!)
-		);
+		// One request: the server goes folder by folder, and a selected folder
+		// inside another selected one goes (or moves) with it.
+		const outcome = batchOutcome(ids, (await request(ids)).data);
 		busy = false;
-		// Nested folders went with their parent; only failures stay selected.
+		// Only failures stay selected.
 		selection.clear();
 		selection.set(outcome.failed, true);
 		invalidateFolders(queryClient);
@@ -170,7 +174,7 @@
 
 	async function removeSelected() {
 		await run(
-			async (folder) => !(await deleteFolder({ path: { folderId: folder.id } })).error,
+			(folderIds) => deleteFoldersBatch({ body: { folderIds } }),
 			(count) => m.folders_bulk_deleted({ count })
 		);
 		confirmingDelete = false;
@@ -178,13 +182,7 @@
 
 	async function moveSelected(parent: { id: string; name: string } | null) {
 		await run(
-			async (folder) =>
-				!(
-					await updateFolder({
-						path: { folderId: folder.id },
-						body: { name: folder.name, parentFolderId: parent?.id ?? null }
-					})
-				).error,
+			(folderIds) => moveFoldersBatch({ body: { folderIds, parentFolderId: parent?.id ?? null } }),
 			(count) => m.folders_bulk_moved({ count, parent: parent?.name ?? m.folders_location_root() })
 		);
 		moving = false;

@@ -75,8 +75,9 @@ test('deletes several folders after confirming, only if all can be deleted', asy
 	await dialog.getByRole('button', { name: 'Eliminar' }).click();
 
 	await expect(page.getByText('2 carpetas eliminadas')).toBeVisible();
-	expect(calls(state, 'DELETE /api/folders/folder-1')).toHaveLength(1);
-	expect(calls(state, 'DELETE /api/folders/folder-3')).toHaveLength(1);
+	expect(calls(state, 'POST /api/folders/batch/delete')[0].body).toEqual({
+		folderIds: ['folder-1', 'folder-3']
+	});
 	await expect(names(page)).toHaveText(['Familia']);
 	await expect(bar(page)).toBeHidden();
 });
@@ -102,7 +103,8 @@ test('creates the destination folder while moving folders', async ({ page }) => 
 	});
 	await dialog.getByRole('button', { name: 'Mover', exact: true }).click();
 	await expect(page.getByText('1 carpeta movida a «Papeles»')).toBeVisible();
-	expect(calls(state, 'PUT /api/folders/folder-3')[0].body).toMatchObject({
+	expect(calls(state, 'POST /api/folders/batch/move')[0].body).toMatchObject({
+		folderIds: ['folder-3'],
 		parentFolderId: expect.stringMatching(/^folder-new-/)
 	});
 });
@@ -129,8 +131,8 @@ test('moves the selected folders into another one', async ({ page }) => {
 	await dialog.getByRole('button', { name: 'Mover', exact: true }).click();
 
 	await expect(page.getByText('1 carpeta movida a «Camera»')).toBeVisible();
-	expect(calls(state, 'PUT /api/folders/folder-3')[0].body).toEqual({
-		name: 'Documentos',
+	expect(calls(state, 'POST /api/folders/batch/move')[0].body).toEqual({
+		folderIds: ['folder-3'],
 		parentFolderId: 'folder-1'
 	});
 	await expect(names(page)).toHaveText(['Camera', 'Familia']);

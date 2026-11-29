@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardClick, runBulk } from './bulk.js';
+import { batchOutcome, cardClick, runBulk } from './bulk.js';
 
 describe('runBulk', () => {
 	it('runs one at a time and keeps going after a failure', async () => {
@@ -32,5 +32,20 @@ describe('cardClick', () => {
 		expect(cardClick({ ...plain, ctrlKey: true }, false)).toBe('toggle');
 		expect(cardClick({ ...plain, metaKey: true }, false)).toBe('toggle');
 		expect(cardClick({ ...plain, shiftKey: true }, false)).toBe('range');
+	});
+});
+
+describe('batchOutcome', () => {
+	it('reads what a batch endpoint answered', () => {
+		expect(
+			batchOutcome(['a', 'b', 'c'], {
+				succeeded: ['a', 'c'],
+				failed: [{ id: 'b', code: 'forbidden' }]
+			})
+		).toEqual({ succeeded: ['a', 'c'], failed: ['b'] });
+	});
+
+	it('fails every id when the request failed as a whole', () => {
+		expect(batchOutcome(['a', 'b'], undefined)).toEqual({ succeeded: [], failed: ['a', 'b'] });
 	});
 });

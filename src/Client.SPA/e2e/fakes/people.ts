@@ -484,6 +484,13 @@ const handle: FakeHandler = async ({ method, path, request, authorized, json, ro
 		}
 		return done({ affected: pending.length });
 	}
+	if (method === 'POST' && parts[2] === 'assets' && parts[3] === 'unlink' && !parts[4]) {
+		const { assetIds } = request.postDataJSON() as { assetIds: string[] };
+		const faces = s.faces.filter((f) => f.personId === person.id && assetIds.includes(f.assetId));
+		for (const face of faces) face.personId = null;
+		s.unlinked.push(...assetIds);
+		return done({ assets: new Set(faces.map((f) => f.assetId)).size, facesDetached: faces.length });
+	}
 	if (method === 'POST' && parts[2] === 'assets' && parts[4] === 'unlink') {
 		const faces = s.faces.filter((f) => f.personId === person.id && f.assetId === parts[3]);
 		for (const face of faces) face.personId = null;

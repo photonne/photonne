@@ -60,8 +60,9 @@ test('deletes several albums after confirming', async ({ page }) => {
 	await dialog.getByRole('button', { name: 'Eliminar' }).click();
 
 	await expect(page.getByText('2 álbumes eliminados')).toBeVisible();
-	expect(calls(state, 'DELETE /api/albums/album-1')).toHaveLength(1);
-	expect(calls(state, 'DELETE /api/albums/album-2')).toHaveLength(1);
+	expect(calls(state, 'POST /api/albums/batch/delete')[0].body).toEqual({
+		albumIds: ['album-1', 'album-2']
+	});
 	await expect(card(page, 'Vacaciones')).toBeHidden();
 	await expect(card(page, 'Perros')).toBeHidden();
 	await expect(card(page, 'Boda de Lucía')).toBeVisible();
@@ -80,7 +81,7 @@ test('leaves an album shared with me', async ({ page }) => {
 		.click();
 
 	await expect(page.getByText('Has salido de 1 álbum')).toBeVisible();
-	expect(calls(state, 'POST /api/albums/album-3/leave')).toHaveLength(1);
+	expect(calls(state, 'POST /api/albums/batch/leave')[0].body).toEqual({ albumIds: ['album-3'] });
 	await expect(card(page, 'Boda de Lucía')).toBeHidden();
 });
 
