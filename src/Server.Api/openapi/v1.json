@@ -15620,7 +15620,9 @@
           "hasThumbnail",
           "date",
           "isVideo",
-          "aspectRatio"
+          "aspectRatio",
+          "isFavorite",
+          "isLivePhoto"
         ],
         "type": "object",
         "properties": {
@@ -15652,6 +15654,12 @@
               "number"
             ],
             "format": "double"
+          },
+          "isFavorite": {
+            "type": "boolean"
+          },
+          "isLivePhoto": {
+            "type": "boolean"
           }
         }
       },

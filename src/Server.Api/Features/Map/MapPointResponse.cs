@@ -13,4 +13,9 @@ public class MapPointResponse
     /// EXIF rotation is already applied), the same value as the timeline's
     /// <c>aspectRatio</c>. Null until the thumbnails exist.</summary>
     public double? AspectRatio { get; set; }
+    /// <summary>Marked as a favorite, so a client can badge it in the map's grid.</summary>
+    public bool IsFavorite { get; set; }
+    /// <summary>An iOS Live Photo (a still with its motion clip), for the same badge
+    /// the timeline shows.</summary>
+    public bool IsLivePhoto { get; set; }
 }

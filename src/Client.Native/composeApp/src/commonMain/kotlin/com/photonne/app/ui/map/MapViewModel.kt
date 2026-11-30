@@ -120,8 +120,11 @@ class MapViewModel(
                         // visita ya pedirá los puntos.
                         if (_state.value.firstLoadComplete) refresh()
                     is AssetMutation.DateChanged -> redatePoint(event.assetId, event.capturedAt)
-                    // Ni el favorito ni la carpeta cambian dónde está la foto.
-                    is AssetMutation.FavoriteChanged, is AssetMutation.Moved -> Unit
+                    // El favorito no mueve la foto, pero su insignia sí cambia
+                    // (el servidor guarda los puntos unos minutos).
+                    is AssetMutation.FavoriteChanged -> refavoritePoint(event.assetId, event.isFavorite)
+                    // La carpeta no cambia dónde está la foto.
+                    is AssetMutation.Moved -> Unit
                 }
             }
         }
@@ -430,6 +433,18 @@ class MapViewModel(
     }
 
     /** Fecha cambiada: el punto se queda donde está, pero se reordena en la hoja. */
+    private fun refavoritePoint(assetId: String, isFavorite: Boolean) {
+        _state.update { previous ->
+            if (previous.points.none { it.id == assetId && it.isFavorite != isFavorite }) return@update previous
+            fun List<MapPoint>.refavorited() = map { if (it.id == assetId) it.copy(isFavorite = isFavorite) else it }
+            previous.copy(
+                points = previous.points.refavorited(),
+                viewportPoints = previous.viewportPoints.refavorited(),
+                focusedPoints = previous.focusedPoints?.refavorited()
+            )
+        }
+    }
+
     private fun redatePoint(assetId: String, date: kotlin.time.Instant) {
         _state.update { previous ->
             if (previous.points.none { it.id == assetId }) return@update previous
@@ -474,5 +489,9 @@ internal fun MapPoint.toSyntheticItem(): TimelineItem = TimelineItem(
     extension = "",
     scannedAt = date,
     type = if (isVideo) "Video" else "Image",
-    hasThumbnails = hasThumbnail
+    hasThumbnails = hasThumbnail,
+    isFavorite = isFavorite,
+    // La celda y el visor reconocen la Live Photo por su etiqueta, como en
+    // el timeline.
+    tags = if (isLivePhoto) listOf("LivePhoto") else emptyList()
 )

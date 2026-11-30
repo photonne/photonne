@@ -7,7 +7,8 @@ namespace Photonne.Server.Api.Tests.Map;
 /// <summary>
 /// GET /api/assets/map/points: one point per visible geotagged photo of the
 /// caller, with its coordinates, capture date, whether it has a thumbnail,
-/// whether it is a video and its aspect ratio.
+/// whether it is a video, its aspect ratio, and whether it is a favorite or a
+/// Live Photo. The motion half of a Live Photo is not a point of its own.
 /// Trashed, missing, (0,0) and other users' photos are left out.
 /// </summary>
 public sealed class MapPointsTests : IntegrationTestBase
@@ -15,7 +16,8 @@ public sealed class MapPointsTests : IntegrationTestBase
     public MapPointsTests(PhotonneApiFactory factory) : base(factory) { }
 
     private sealed record PointBody(
-        Guid Id, double Latitude, double Longitude, bool HasThumbnail, DateTime Date, bool IsVideo, double? AspectRatio);
+        Guid Id, double Latitude, double Longitude, bool HasThumbnail, DateTime Date, bool IsVideo, double? AspectRatio,
+        bool IsFavorite, bool IsLivePhoto);
 
     private Task<Guid> CreateFolderAsync(string path) =>
         WithDbContextAsync(async db =>
@@ -37,7 +39,9 @@ public sealed class MapPointsTests : IntegrationTestBase
         bool isDeleted = false,
         bool isFileMissing = false,
         AssetType type = AssetType.Image,
-        (int Width, int Height)? thumbnailSize = null) =>
+        (int Width, int Height)? thumbnailSize = null,
+        bool isFavorite = false,
+        AssetTagType? tag = null) =>
         WithDbContextAsync(async db =>
         {
             var fileName = Guid.NewGuid().ToString("N")[..8] + ".jpg";
@@ -55,9 +59,12 @@ public sealed class MapPointsTests : IntegrationTestBase
                 OwnerId = owner.Id,
                 FolderId = folderId,
                 DeletedAt = isDeleted ? capturedAt : null,
-                IsFileMissing = isFileMissing
+                IsFileMissing = isFileMissing,
+                IsFavorite = isFavorite
             };
             db.Assets.Add(asset);
+            if (tag.HasValue)
+                db.AssetTags.Add(new AssetTag { AssetId = asset.Id, TagType = tag.Value });
             if (latitude.HasValue || longitude.HasValue)
                 db.AssetExifs.Add(new AssetExif { AssetId = asset.Id, Latitude = latitude, Longitude = longitude });
             if (withThumbnail)
@@ -129,5 +136,31 @@ public sealed class MapPointsTests : IntegrationTestBase
         Assert.Equal(180.0 / 320, points[portraitVideo].AspectRatio!.Value, 6);
         Assert.False(points[noThumbnail].IsVideo);
         Assert.Null(points[noThumbnail].AspectRatio);
+    }
+
+    [Fact]
+    public async Task Points_SayWhetherTheyAreFavoritesOrLivePhotos_AndLeaveTheMotionHalfOut()
+    {
+        var (alice, client) = await CreateAuthenticatedUserAsync();
+        var path = $"/assets/users/{alice.Username}/Viajes";
+        var folder = await CreateFolderAsync(path);
+        var date = new DateTime(2026, 7, 14, 10, 0, 0, DateTimeKind.Utc);
+
+        var favorite = await CreateAssetAsync(alice, folder, path, 41.9, 12.5, date, isFavorite: true);
+        var live = await CreateAssetAsync(alice, folder, path, 38.7, -9.1, date, tag: AssetTagType.LivePhoto);
+        var plain = await CreateAssetAsync(alice, folder, path, 40.4, -3.7, date);
+        await CreateAssetAsync(alice, folder, path, 38.7, -9.1, date,
+            type: AssetType.Video, tag: AssetTagType.MotionPhotoPart);
+
+        var points = (await client.GetFromJsonAsync<List<PointBody>>("/api/assets/map/points"))!
+            .ToDictionary(p => p.Id);
+
+        Assert.Equal(new[] { favorite, live, plain }.OrderBy(id => id), points.Keys.OrderBy(id => id));
+        Assert.True(points[favorite].IsFavorite);
+        Assert.False(points[favorite].IsLivePhoto);
+        Assert.True(points[live].IsLivePhoto);
+        Assert.False(points[live].IsFavorite);
+        Assert.False(points[plain].IsFavorite);
+        Assert.False(points[plain].IsLivePhoto);
     }
 }
