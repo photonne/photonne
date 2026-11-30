@@ -728,10 +728,40 @@ interface PhotonneApi {
     suspend fun restoreAlbumAssets(albumId: String, assetIds: List<String>): RestoreAlbumAssetsResult
     suspend fun setAlbumCover(albumId: String, assetId: String): AlbumSummary
     suspend fun leaveAlbum(albumId: String)
+
+    /**
+     * Deletes several albums in one request, each as [deleteAlbum] would.
+     * Null on a server older than 2.18, which has no batch: the caller then
+     * goes album by album.
+     */
+    suspend fun deleteAlbumsBatch(albumIds: List<String>): BatchResult?
+
+    /** As [deleteAlbumsBatch], leaving albums shared with me. */
+    suspend fun leaveAlbumsBatch(albumIds: List<String>): BatchResult?
+
+    /**
+     * Puts [assetIds] in a new album named [name] and creates its public link,
+     * in one request and one transaction (server 2.18+): a failure leaves no
+     * album behind. Null on an older server.
+     */
+    suspend fun shareAssetsAsLink(name: String, assetIds: List<String>, allowDownload: Boolean): ShareAssetsResult?
+
+    /**
+     * Takes several photos out of a person in one request, the face counts
+     * recomputed once (server 2.18+). Null on an older server.
+     */
+    suspend fun unlinkAssetsFromPerson(personId: String, assetIds: List<String>): UnlinkAssetsResult?
     /** Fija o desfija un álbum solo para el usuario actual (idempotente). */
     suspend fun setAlbumPinned(albumId: String, pinned: Boolean)
     suspend fun listAlbumShares(albumId: String): List<AlbumShareLink>
-    suspend fun getSentShares(): List<SentShareLink>
+    /**
+     * The user's links. With [includeInactive], also the expired and used-up
+     * ones, flagged (server 2.17+; an older one sends the active ones only).
+     */
+    suspend fun getSentShares(includeInactive: Boolean = false): List<SentShareLink>
+
+    /** Deletes the user's expired and used-up links; how many went (server 2.17+). */
+    suspend fun deleteInactiveSentShares(): Int
     suspend fun createAlbumShare(
         albumId: String,
         expiresAt: Instant?,
@@ -2303,6 +2333,53 @@ class PhotonneApiClient(
         }
     }
 
+    override suspend fun deleteAlbumsBatch(albumIds: List<String>): BatchResult? =
+        albumBatch("delete", albumIds)
+
+    override suspend fun leaveAlbumsBatch(albumIds: List<String>): BatchResult? =
+        albumBatch("leave", albumIds)
+
+    private suspend fun albumBatch(action: String, albumIds: List<String>): BatchResult? {
+        if (albumIds.isEmpty()) return BatchResult()
+        val response: HttpResponse = client.post("$baseUrl/api/albums/batch/$action") {
+            contentType(ContentType.Application.Json)
+            setBody(AlbumIdsRequest(albumIds))
+        }
+        if (response.isMissingEndpoint()) return null
+        response.ensureSuccess { "Album batch $action failed ($it)" }
+        return response.body()
+    }
+
+    override suspend fun shareAssetsAsLink(
+        name: String,
+        assetIds: List<String>,
+        allowDownload: Boolean
+    ): ShareAssetsResult? {
+        val response: HttpResponse = client.post("$baseUrl/api/share/assets") {
+            contentType(ContentType.Application.Json)
+            setBody(ShareAssetsRequest(name = name, assetIds = assetIds, allowDownload = allowDownload))
+        }
+        if (response.isMissingEndpoint()) return null
+        response.ensureSuccess { "Creating share link failed ($it)" }
+        return response.body()
+    }
+
+    override suspend fun unlinkAssetsFromPerson(personId: String, assetIds: List<String>): UnlinkAssetsResult? {
+        val response: HttpResponse = client.post("$baseUrl/api/people/$personId/assets/unlink") {
+            contentType(ContentType.Application.Json)
+            setBody(BatchAssetIdsRequest(assetIds))
+        }
+        // An older server has no such route (404, as an unknown person also
+        // answers): the caller then goes photo by photo, which says which.
+        if (response.isMissingEndpoint()) return null
+        response.ensureSuccess { "Unlink failed ($it)" }
+        return response.body()
+    }
+
+    /** No such route: a server older than the endpoint (405 where the path exists for other methods). */
+    private fun HttpResponse.isMissingEndpoint(): Boolean =
+        status == HttpStatusCode.NotFound || status == HttpStatusCode.MethodNotAllowed
+
     override suspend fun setAlbumPinned(albumId: String, pinned: Boolean) {
         val url = "$baseUrl/api/albums/$albumId/pin"
         val response: HttpResponse = if (pinned) client.put(url) else client.delete(url)
@@ -2323,8 +2400,10 @@ class PhotonneApiClient(
         return response.body()
     }
 
-    override suspend fun getSentShares(): List<SentShareLink> {
-        val response: HttpResponse = client.get("$baseUrl/api/share/sent")
+    override suspend fun getSentShares(includeInactive: Boolean): List<SentShareLink> {
+        val response: HttpResponse = client.get("$baseUrl/api/share/sent") {
+            if (includeInactive) parameter("includeInactive", true)
+        }
         if (response.status != HttpStatusCode.OK) {
             throw response.apiException("Listing sent share links failed (${response.status.value})")
         }
@@ -2384,6 +2463,12 @@ class PhotonneApiClient(
             throw response.apiException("Update share link failed (${response.status.value})")
         }
         return response.body()
+    }
+
+    override suspend fun deleteInactiveSentShares(): Int {
+        val response: HttpResponse = client.delete("$baseUrl/api/share/sent/inactive")
+        response.ensureSuccess { "Deleting inactive links failed ($it)" }
+        return response.body<DeletedLinksResponse>().deleted
     }
 
     override suspend fun revokeShare(token: String) {

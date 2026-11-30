@@ -53,6 +53,13 @@ import com.photonne.app.data.api.rememberApiBaseUrl
 import com.photonne.app.data.models.SentShareLink
 import com.photonne.app.resources.Res
 import com.photonne.app.resources.action_cancel
+import com.photonne.app.resources.my_links_clean_confirm
+import com.photonne.app.resources.my_links_clean_inactive
+import com.photonne.app.resources.my_links_clean_message
+import com.photonne.app.resources.my_links_clean_title
+import com.photonne.app.resources.my_links_cleaned
+import com.photonne.app.resources.my_links_expired
+import com.photonne.app.resources.my_links_used_up
 import com.photonne.app.resources.my_links_empty_subtitle
 import com.photonne.app.resources.my_links_empty_title
 import com.photonne.app.resources.share_action_copy
@@ -111,6 +118,7 @@ fun MyLinksScreen(
 
     var editing by remember { mutableStateOf<SentShareLink?>(null) }
     var revoking by remember { mutableStateOf<SentShareLink?>(null) }
+    var cleaning by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.load() }
 
@@ -149,6 +157,23 @@ fun MyLinksScreen(
                     ),
                     modifier = Modifier.fillMaxSize().hazeSource(hazeState)
                 ) {
+                    if (state.inactiveCount > 0) {
+                        item(key = "clean-inactive") {
+                            TextButton(
+                                onClick = { cleaning = true },
+                                enabled = !state.isMutating,
+                                modifier = Modifier.animateItem().padding(horizontal = Spacing.sm)
+                            ) {
+                                Text(
+                                    pluralStringResource(
+                                        Res.plurals.my_links_clean_inactive,
+                                        state.inactiveCount,
+                                        state.inactiveCount
+                                    )
+                                )
+                            }
+                        }
+                    }
                     items(state.links, key = { it.token }) { link ->
                         MyLinkRow(
                             modifier = Modifier.animateItem(),
@@ -206,6 +231,33 @@ fun MyLinksScreen(
                     allowUpload = allowUpload
                 ) {
                     editing = null
+                }
+            }
+        )
+    }
+
+    if (cleaning) {
+        com.photonne.app.ui.library.ConfirmActionDialog(
+            title = stringResource(Res.string.my_links_clean_title),
+            message = stringResource(Res.string.my_links_clean_message),
+            confirmLabel = stringResource(Res.string.my_links_clean_confirm),
+            isDestructive = true,
+            isSubmitting = state.isMutating,
+            errorMessage = state.error?.userMessage,
+            onDismiss = {
+                cleaning = false
+                viewModel.clearError()
+            },
+            onConfirm = {
+                viewModel.deleteInactive { deleted ->
+                    cleaning = false
+                    scope.launch {
+                        snackbar?.show(
+                            org.jetbrains.compose.resources.getPluralString(
+                                Res.plurals.my_links_cleaned, deleted, deleted
+                            )
+                        )
+                    }
                 }
             }
         )
@@ -301,7 +353,11 @@ private fun MyLinkRow(
             )
             val uploadAttr = stringResource(Res.string.share_attribute_upload)
             val uploadsAttr = stringResource(Res.string.share_attribute_uploads_format, link.uploadCount)
+            val expiredAttr = stringResource(Res.string.my_links_expired)
+            val usedUpAttr = stringResource(Res.string.my_links_used_up)
             val attrs = buildList {
+                if (link.isExpired) add(expiredAttr)
+                if (link.viewLimitReached) add(usedUpAttr)
                 if (link.hasPassword) add(passwordAttr)
                 link.expiresAt?.let { add("$expiryPrefix ${formatDate(it)}") }
                 link.maxViews?.let { add(maxViewsAttr) }

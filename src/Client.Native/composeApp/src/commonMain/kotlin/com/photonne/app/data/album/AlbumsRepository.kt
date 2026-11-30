@@ -77,6 +77,14 @@ class AlbumsRepository(
         api.leaveAlbum(albumId)
     }
 
+    /** Deletes [albumIds] in one request; null on a server without the batch (older than 2.18). */
+    suspend fun deleteBatch(albumIds: List<String>): com.photonne.app.data.api.BatchResult? =
+        api.deleteAlbumsBatch(albumIds)
+
+    /** Leaves [albumIds] in one request; null on a server without the batch (older than 2.18). */
+    suspend fun leaveBatch(albumIds: List<String>): com.photonne.app.data.api.BatchResult? =
+        api.leaveAlbumsBatch(albumIds)
+
     suspend fun setPinned(albumId: String, pinned: Boolean) {
         api.setAlbumPinned(albumId = albumId, pinned = pinned)
     }
@@ -84,7 +92,11 @@ class AlbumsRepository(
     suspend fun listShares(albumId: String): List<AlbumShareLink> =
         api.listAlbumShares(albumId)
 
-    suspend fun sentShares(): List<SentShareLink> = api.getSentShares()
+    /** Every link of mine, the expired and used-up ones included (flagged). */
+    suspend fun sentShares(): List<SentShareLink> = api.getSentShares(includeInactive = true)
+
+    /** Deletes my expired and used-up links; how many went. */
+    suspend fun deleteInactiveShares(): Int = api.deleteInactiveSentShares()
 
     suspend fun createShare(
         albumId: String,
