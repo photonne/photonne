@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.0](https://github.com/photonne/photonne/compare/native-v2.7.2...native-v2.8.0) (2026-11-30)
+
+
+### Novedades
+
+* **native:** la vista por años de una tableta pide las fotos que llenan sus filas ([8a0122e](https://github.com/photonne/photonne/commit/8a0122e6805f1809f8e823b8646cbc854101dae6))
+
 ## [2.7.2](https://github.com/photonne/photonne/compare/native-v2.7.1...native-v2.7.2) (2026-11-13)
 
 
