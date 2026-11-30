@@ -463,7 +463,8 @@ const handle: FakeHandler = async (context) => {
 	}
 
 	// --- Public links ---
-	if (parts[0] === 'share') {
+	// /api/share/assets and /api/share/sent are the links fake's, not a token.
+	if (parts[0] === 'share' && parts[1] !== 'assets' && parts[1] !== 'sent') {
 		const token = parts[1];
 		if (!token && method === 'GET') {
 			const albumId = new URL(request.url()).searchParams.get('albumId');
