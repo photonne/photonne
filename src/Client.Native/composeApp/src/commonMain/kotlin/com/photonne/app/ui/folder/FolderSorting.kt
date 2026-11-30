@@ -1,6 +1,7 @@
 package com.photonne.app.ui.folder
 
 import com.photonne.app.data.models.FolderSummary
+import com.photonne.app.data.models.TimelineItem
 import com.photonne.app.ui.util.SortDirection
 import com.photonne.app.ui.util.applyDirection
 import com.photonne.app.ui.util.parseSortDirection
@@ -51,3 +52,35 @@ internal fun sortFolders(
     }
     return ascending.applyDirection(direction)
 }
+
+/** Persisted key for the order of the photos inside a folder. */
+internal const val FOLDER_PHOTO_SORT_KEY = "photonne.folders.photoSort"
+
+/** How the photos inside a folder are ordered. */
+enum class FolderPhotoSort {
+    /** By capture date, newest first: what Fotos shows. */
+    Newest,
+    /** By capture date, oldest first. */
+    Oldest,
+    /** By when they reached the folder (scanned), newest first: the server's order. */
+    RecentlyAdded;
+
+    /** Capture-date order: only then the scrubber can show months. */
+    val isByCaptureDate: Boolean get() = this != RecentlyAdded
+}
+
+/** Read the persisted [FolderPhotoSort], defaulting to [FolderPhotoSort.Newest]. */
+internal fun readFolderPhotoSort(settings: Settings): FolderPhotoSort =
+    settings.getStringOrNull(FOLDER_PHOTO_SORT_KEY)
+        ?.let { runCatching { FolderPhotoSort.valueOf(it) }.getOrNull() }
+        ?: FolderPhotoSort.Newest
+
+/** Orders a folder's [items] by [sort]; stable, so equal dates keep the server's order. */
+internal fun sortFolderPhotos(items: List<TimelineItem>, sort: FolderPhotoSort): List<TimelineItem> =
+    when (sort) {
+        FolderPhotoSort.Newest -> items.sortedByDescending { it.fileCreatedAt }
+        FolderPhotoSort.Oldest -> items.sortedBy { it.fileCreatedAt }
+        FolderPhotoSort.RecentlyAdded -> items.sortedWith(
+            compareByDescending<TimelineItem> { it.scannedAt }.thenByDescending { it.fileModifiedAt }
+        )
+    }

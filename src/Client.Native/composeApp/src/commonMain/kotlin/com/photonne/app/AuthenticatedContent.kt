@@ -536,7 +536,9 @@ internal fun AuthenticatedOverlayDestination(host: AuthenticatedContentHost) {
                                 onCreateSubfolder = if (!openedIsExternal && openedFolder.canWrite) {
                                     { appState.showCreateFolder = true }
                                 } else null,
-                                onBringPhotos = bringPhotos
+                                onBringPhotos = bringPhotos,
+                                photoSort = folderDetailState.photoSort,
+                                onPhotoSortChange = folderDetailViewModel::setPhotoSort
                             )
                         },
                         onBringPhotos = bringPhotos,

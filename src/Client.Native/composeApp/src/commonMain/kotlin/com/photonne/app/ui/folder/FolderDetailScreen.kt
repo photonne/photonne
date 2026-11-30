@@ -1,5 +1,6 @@
 package com.photonne.app.ui.folder
 
+import com.photonne.app.ui.grid.PhotoGridScrubberOverlay
 import com.photonne.app.resources.folder_action_bring_photos
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
@@ -155,6 +156,21 @@ fun FolderDetailScreen(
             }
         }
 
+        if (state.items.isNotEmpty()) {
+            // Scroll rápido con la fecha del mes, como en Fotos y los álbumes;
+            // sin fechas cuando el orden no es el de captura.
+            PhotoGridScrubberOverlay(
+                gridState = gridState,
+                items = state.items,
+                reservedTop = reservedTop,
+                reservedBottom = reservedBottom,
+                selectionActive = state.isSelectionActive,
+                hazeState = hazeState,
+                headerCount = folderPreludeCount(state.subFolders.size, state.items.size),
+                showDates = state.photoSort.isByCaptureDate,
+            )
+        }
+
         if (floatingChrome) {
             SubscreenFloatingChrome(
                 title = title,
@@ -205,8 +221,7 @@ private fun FolderDetailGrid(
     // Las subcarpetas y el separador que las cierra van ANTES de los assets y
     // son de longitud variable, así que el desfase índice→ordinal se calcula
     // en vez de darse por hecho.
-    val preludeCount = if (subFolders.isEmpty()) 0
-    else subFolders.size + if (items.isNotEmpty()) 1 else 0
+    val preludeCount = folderPreludeCount(subFolders.size, items.size)
     // Al cerrar el visor abierto desde aquí, la última foto vista vuelve a
     // pantalla (ver ViewerReturnState).
     val viewerOrigin = com.photonne.app.ui.grid.rememberViewerReturnOrigin()
@@ -312,3 +327,10 @@ private fun FolderDetailGrid(
         }
     }
 }
+
+/**
+ * Grid items before the first photo: the subfolders and, when photos follow,
+ * the divider that closes them.
+ */
+private fun folderPreludeCount(subFolders: Int, items: Int): Int =
+    if (subFolders == 0) 0 else subFolders + if (items > 0) 1 else 0

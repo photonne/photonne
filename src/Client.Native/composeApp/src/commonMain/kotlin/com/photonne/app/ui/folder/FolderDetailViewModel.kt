@@ -41,7 +41,9 @@ data class FolderDetailUiState(
     val selection: Set<String> = emptySet(),
     val isBulkMutating: Boolean = false,
     val selectedSubfolderId: String? = null,
-    val viewMode: FolderViewMode = FolderViewMode.List
+    val viewMode: FolderViewMode = FolderViewMode.List,
+    /** Order of the photos (a global preference, like [viewMode]). */
+    val photoSort: FolderPhotoSort = FolderPhotoSort.Newest
 ) {
     val isSelectionActive: Boolean get() = selection.isNotEmpty()
 
@@ -117,7 +119,8 @@ class FolderDetailViewModel(
             folderName = name,
             parentFolderId = parentFolderId,
             isLoading = true,
-            viewMode = viewMode
+            viewMode = viewMode,
+            photoSort = readFolderPhotoSort(settings)
         )
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
@@ -134,7 +137,7 @@ class FolderDetailViewModel(
                     _state.update {
                         if (it.folderId != folderId) it
                         else it.copy(
-                            items = items,
+                            items = sortFolderPhotos(items, it.photoSort),
                             subFolders = sortSubfolders(details?.subFolders.orEmpty()),
                             isLoading = false
                         )
@@ -175,7 +178,7 @@ class FolderDetailViewModel(
                     _state.update {
                         if (it.folderId != folderId) it
                         else it.copy(
-                            items = items,
+                            items = sortFolderPhotos(items, it.photoSort),
                             subFolders = sortSubfolders(details?.subFolders.orEmpty()),
                             isLoading = false
                         )
@@ -191,6 +194,12 @@ class FolderDetailViewModel(
                     }
                 }
         }
+    }
+
+    /** Reorders the photos and remembers the choice for every folder. */
+    fun setPhotoSort(sort: FolderPhotoSort) {
+        settings.putString(FOLDER_PHOTO_SORT_KEY, sort.name)
+        _state.update { it.copy(photoSort = sort, items = sortFolderPhotos(it.items, sort)) }
     }
 
     fun setFavorite(assetId: String, isFavorite: Boolean) {
