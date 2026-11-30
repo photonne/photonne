@@ -2154,6 +2154,7 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
             organizeInboxViewModel = organizeInboxViewModel,
             organizeRuleViewModel = organizeRuleViewModel,
             uploadViewModel = uploadViewModel,
+            deviceBackupViewModel = deviceBackupViewModel,
             actionsViewModel = actionsViewModel,
             mapViewModel = mapViewModel,
             peopleViewModel = peopleViewModel,
