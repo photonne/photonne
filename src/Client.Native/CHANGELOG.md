@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.9.0](https://github.com/photonne/photonne/compare/native-v2.8.0...native-v2.9.0) (2026-11-30)
+
+
+### Novedades
+
+* insignias de Live Photo y favorito en el mapa ([7ab4051](https://github.com/photonne/photonne/commit/7ab40511554b6d5d1035f3c39544cd6922ca49bd))
+* **native:** criba en el visor con Deshacer y atajos de teclado ([2e50d79](https://github.com/photonne/photonne/commit/2e50d7953e0f374e18f20c2a545766621c17b6bf))
+* **native:** cromo flotante en Subir y en la vista previa del dispositivo ([155b255](https://github.com/photonne/photonne/commit/155b2555a0b7aa482d5df83f1f5892cac529dde5))
+* **native:** lotes, compartir en una petición y limpiar Mis enlaces ([f23e546](https://github.com/photonne/photonne/commit/f23e546af0bde64026247ca3da92d5631eea9008))
+* **native:** portadas en carpetas y orden y scrubber en el detalle ([ef192a0](https://github.com/photonne/photonne/commit/ef192a0e496a80a9fb330c66b6bcdd51f3214e69))
+* **native:** subida reanudable por trozos de los ficheros grandes ([513ef5b](https://github.com/photonne/photonne/commit/513ef5b2316f0df2445a96fc668257af590098ec))
+* **native:** una sola hoja Compartir por álbum, con QR ([4bcc4a9](https://github.com/photonne/photonne/commit/4bcc4a90d6bbee39ae9f11ff15dfb6df0824bbcb))
+* **native:** una sola píldora para las operaciones en curso ([732a783](https://github.com/photonne/photonne/commit/732a783ab3e5328ba3b53ff8386585022d8a5612))
+* **native:** vídeos en el mapa, días en la línea de tiempo y reintentar todos los fallidos ([8889781](https://github.com/photonne/photonne/commit/888978105ada03ded1f64a279fdbc27452a8dfe4))
+
 ## [2.8.0](https://github.com/photonne/photonne/compare/native-v2.7.2...native-v2.8.0) (2026-11-30)
 
 
