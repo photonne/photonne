@@ -491,7 +491,6 @@
     <string name="videos_empty_subtitle">The videos you upload or index will show up here, newest first.</string>
 
     <string name="upload_title">Upload</string>
-    <string name="upload_subtitle_pending">%1$d pending</string>
     <string name="upload_action_add">Add files</string>
     <string name="upload_action_cancel_all">Cancel all</string>
     <string name="upload_action_clear_finished">Clear list</string>

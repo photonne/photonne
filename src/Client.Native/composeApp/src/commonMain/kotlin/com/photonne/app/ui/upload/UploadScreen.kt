@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import com.photonne.app.ui.main.SubscreenFloatingChrome
+import com.photonne.app.ui.main.SubscreenScroll
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -84,8 +87,18 @@ fun UploadScreen(
     onDismissPickerError: () -> Unit,
     onViewBatch: () -> Unit = {},
     onAddBatchToAlbum: () -> Unit = {},
-    onDismissBatch: () -> Unit = {}
+    onDismissBatch: () -> Unit = {},
+    title: String = "",
+    onBack: () -> Unit = {},
+    onChromeVisibleChange: (Boolean) -> Unit = {}
 ) {
+    // Cromo flotante como el resto de subpantallas (antes era la última con la
+    // barra acoplada del Scaffold): la cola corre por debajo de la cápsula y
+    // esta se esconde al bajar. El recuento de pendientes ya lo dice la
+    // cabecera de la lista, así que la cápsula lleva solo el título.
+    val reservedTop = com.photonne.app.ui.main.subscreenChromeReservedTop()
+    val hazeState = androidx.compose.runtime.remember { dev.chrisbanes.haze.HazeState() }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val pickMedia = rememberMediaPicker(onPicked)
     val onPickFiles: () -> Unit = {
         runCatching { pickMedia() }.onFailure { error ->
@@ -98,34 +111,55 @@ fun UploadScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        if (state.items.isNotEmpty()) {
-            Header(
-                state = state,
-                onPickFiles = onPickFiles,
-                onCancelAll = onCancelAll,
-                onClearFinished = onClearFinished
-            )
-        }
-
-        state.pickerError?.let { error ->
-            UploadErrorBanner(message = error, onDismiss = onDismissPickerError)
-        }
-
-        state.lastBatch?.let { batch ->
-            BatchSummaryCard(
-                count = batch.size,
-                isBusy = state.isBulkMutating,
-                onView = onViewBatch,
-                onAddToAlbum = onAddBatchToAlbum,
-                onDismiss = onDismissBatch
-            )
-        }
-
+    Box(modifier = Modifier.fillMaxSize()) {
         if (state.items.isEmpty()) {
-            ClickableEmptyState(onPickFiles = onPickFiles)
+            Column(modifier = Modifier.fillMaxSize().padding(top = reservedTop)) {
+                state.pickerError?.let { error ->
+                    UploadErrorBanner(message = error, onDismiss = onDismissPickerError)
+                }
+                state.lastBatch?.let { batch ->
+                    BatchSummaryCard(
+                        count = batch.size,
+                        isBusy = state.isBulkMutating,
+                        onView = onViewBatch,
+                        onAddToAlbum = onAddBatchToAlbum,
+                        onDismiss = onDismissBatch
+                    )
+                }
+                ClickableEmptyState(onPickFiles = onPickFiles)
+            }
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingNavBarReservedHeight())) {
+            // Una sola lista: cabecera, avisos y filas se desplazan juntos por
+            // debajo del cromo.
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                contentPadding = PaddingValues(top = reservedTop, bottom = floatingNavBarReservedHeight())
+            ) {
+                item(key = "header") {
+                    Header(
+                        state = state,
+                        onPickFiles = onPickFiles,
+                        onCancelAll = onCancelAll,
+                        onClearFinished = onClearFinished
+                    )
+                }
+                state.pickerError?.let { error ->
+                    item(key = "picker-error") {
+                        UploadErrorBanner(message = error, onDismiss = onDismissPickerError)
+                    }
+                }
+                state.lastBatch?.let { batch ->
+                    item(key = "batch") {
+                        BatchSummaryCard(
+                            count = batch.size,
+                            isBusy = state.isBulkMutating,
+                            onView = onViewBatch,
+                            onAddToAlbum = onAddBatchToAlbum,
+                            onDismiss = onDismissBatch
+                        )
+                    }
+                }
                 items(state.items, key = { it.id }) { item ->
                     UploadRow(
                         item = item,
@@ -138,6 +172,19 @@ fun UploadScreen(
                 }
             }
         }
+        SubscreenFloatingChrome(
+            title = title,
+            onBack = onBack,
+            scroll = SubscreenScroll(
+                firstVisibleItemIndex = { listState.firstVisibleItemIndex },
+                firstVisibleItemScrollOffset = { listState.firstVisibleItemScrollOffset },
+                isScrollInProgress = { listState.isScrollInProgress },
+                scrollToTopMinIndex = 6,
+                onScrollToTop = { listState.animateScrollToItem(0) }
+            ),
+            hazeState = hazeState,
+            onChromeVisibleChange = onChromeVisibleChange
+        )
     }
 }
 

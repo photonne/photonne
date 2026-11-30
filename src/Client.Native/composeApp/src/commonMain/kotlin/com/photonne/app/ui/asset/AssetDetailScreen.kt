@@ -3262,7 +3262,7 @@ private val ChromeGap = 12.dp
  * OSCURO en ambos temas ([ViewerChromeColor]) porque el contenido va en blanco.
  */
 @Composable
-private fun ViewerChromeCapsule(
+internal fun ViewerChromeCapsule(
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit

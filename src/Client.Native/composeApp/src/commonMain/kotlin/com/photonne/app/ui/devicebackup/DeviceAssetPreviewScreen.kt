@@ -1,10 +1,23 @@
 package com.photonne.app.ui.devicebackup
 
 import androidx.compose.animation.core.animateFloatAsState
-import com.photonne.app.ui.theme.PhotonneColors
 import com.photonne.app.ui.theme.PhotonneIcons
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.text.style.TextOverflow
+import com.photonne.app.ui.asset.ViewerChromeCapsule
+import com.photonne.app.ui.main.FloatingNavBarBottomMargin
+import com.photonne.app.ui.main.FloatingNavBarHorizontalMargin
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,14 +26,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Fullscreen
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -67,7 +77,6 @@ private const val PAGER_DISABLE_THRESHOLD = 1.05f
  * relaxes the app's portrait lock (rotate to watch landscape), and a fullscreen
  * button hides the chrome and forces landscape.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeviceAssetPreviewScreen(
     entries: List<DeviceBackupEntry>,
@@ -92,7 +101,13 @@ fun DeviceAssetPreviewScreen(
     var chromeVisible by remember { mutableStateOf(true) }
     val density = LocalDensity.current
     var topChromeHeightPx by remember { mutableStateOf(0) }
-    val topChromeHeight = with(density) { topChromeHeightPx.toDp() }
+    // La medida es sólo el alto de las cápsulas (onSizeChanged va detrás de
+    // los paddings): el vídeo se aparta además del inset y del margen.
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val topChromeHeight = with(density) { topChromeHeightPx.toDp() } +
+        statusBarTop + FloatingNavBarBottomMargin
+    // Fuente del blur de las cápsulas: la foto que tienen debajo.
+    val hazeState = remember { HazeState() }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }
@@ -131,7 +146,7 @@ fun DeviceAssetPreviewScreen(
             HorizontalPager(
                 state = pagerState,
                 userScrollEnabled = currentScale <= PAGER_DISABLE_THRESHOLD,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().hazeSource(hazeState)
             ) { page ->
                 val entry = entries[page]
                 val isCurrent = page == pagerState.currentPage
@@ -146,58 +161,75 @@ fun DeviceAssetPreviewScreen(
                 )
             }
 
+            // Cromo flotante como el del visor (cápsulas de cristal sobre la
+            // foto) en lugar de una barra acoplada de lado a lado: Atrás y el
+            // nombre en una, pantalla completa y Detalles en otra.
             if (chromeAlpha > 0.01f) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
                         .graphicsLayer { alpha = chromeAlpha }
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(
+                            start = FloatingNavBarHorizontalMargin,
+                            end = FloatingNavBarHorizontalMargin,
+                            top = FloatingNavBarBottomMargin
+                        )
                         .onSizeChanged { topChromeHeightPx = it.height }
                 ) {
-                    TopAppBar(
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = PhotonneColors.scrimMedium,
-                            titleContentColor = PhotonneColors.onScrim,
-                            actionIconContentColor = PhotonneColors.onScrim,
-                            navigationIconContentColor = PhotonneColors.onScrim
-                        ),
-                        navigationIcon = {
-                            IconButton(onClick = onBack) {
-                                Icon(
-                                    PhotonneIcons.Back,
-                                    contentDescription = stringResource(Res.string.device_backup_preview_back)
-                                )
-                            }
-                        },
-                        title = {
-                            Text(
-                                text = currentEntry?.media?.displayName ?: "",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = Color.White,
-                                maxLines = 1
-                            )
-                        },
-                        actions = {
-                            if (isVideoOnScreen) {
-                                IconButton(onClick = { chromeVisible = false }) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ViewerChromeCapsule(
+                            hazeState = hazeState,
+                            modifier = Modifier.weight(1f, fill = false)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = onBack) {
                                     Icon(
-                                        Icons.Outlined.Fullscreen,
-                                        contentDescription = "Pantalla completa"
+                                        PhotonneIcons.Back,
+                                        contentDescription = stringResource(Res.string.device_backup_preview_back)
                                     )
                                 }
+                                Text(
+                                    text = currentEntry?.media?.displayName ?: "",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(end = Spacing.lg)
+                                )
                             }
-                            if (syncedCurrent != null) {
-                                IconButton(onClick = { onOpenDetail(syncedCurrent) }) {
-                                    Icon(
-                                        PhotonneIcons.Info,
-                                        contentDescription = stringResource(
-                                            Res.string.device_backup_preview_open_detail
-                                        )
-                                    )
+                        }
+                        if (isVideoOnScreen || syncedCurrent != null) {
+                            Spacer(Modifier.width(Spacing.sm))
+                            ViewerChromeCapsule(hazeState = hazeState) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    if (isVideoOnScreen) {
+                                        IconButton(onClick = { chromeVisible = false }) {
+                                            Icon(
+                                                Icons.Outlined.Fullscreen,
+                                                contentDescription = "Pantalla completa"
+                                            )
+                                        }
+                                    }
+                                    if (syncedCurrent != null) {
+                                        IconButton(onClick = { onOpenDetail(syncedCurrent) }) {
+                                            Icon(
+                                                PhotonneIcons.Info,
+                                                contentDescription = stringResource(
+                                                    Res.string.device_backup_preview_open_detail
+                                                )
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
-                    )
+                    }
                 }
             }
         }
