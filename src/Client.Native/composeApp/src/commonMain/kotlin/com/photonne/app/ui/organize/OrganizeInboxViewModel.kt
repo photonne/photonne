@@ -477,7 +477,7 @@ class OrganizeInboxViewModel(
         if (ids.isEmpty() || _state.value.isBulkMutating) return
         _state.update { it.copy(isBulkMutating = true, error = null) }
         viewModelScope.launch {
-            runCatching { repository.moveAssets(targetFolderId, ids, organizeByYear) }
+            runCatching { com.photonne.app.ui.actions.RunningMoves.track(ids.size) { repository.moveAssets(targetFolderId, ids, organizeByYear) } }
                 .onSuccess { outcome ->
                     val requested = ids.toHashSet()
                     // Movimiento parcial: no sabemos cuáles se quedaron, así

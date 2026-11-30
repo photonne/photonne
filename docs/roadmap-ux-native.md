@@ -290,7 +290,7 @@ afectado: usa `tile.openstreetmap.org`, que no pide clave.
 
 - [ ] **Criba en el visor**: avanzar con Deshacer (depende del punto 10) y atajos de escritorio (Supr, A, F, flechas, Espacio).
 - [x] (`0a25b0b5`) **Salto por mes y año con recuentos** en lugar del `DatePicker` de días (`ui/timeline/JumpToDateDialog.kt`). El esqueleto de buckets ya tiene los datos.
-- [ ] **Píldora única de operaciones** (backup, escaneo, descarga, ZIP, mover) con progreso y Cancelar. Cubre los puntos 10 y 20.
+- [x] **Píldora única de operaciones** (backup, escaneo, descarga, ZIP, mover) con progreso y Cancelar. Cubre los puntos 10 y 20. *`OperationsPill` sustituye a la de descargas y a la de subidas: descarga, ZIP, compartir, enlace, mover, la cola de subidas y la copia (subida, comprobación y clips de Live Photo), lo más reciente primero y "+N" para desplegar el resto. Cada una con su progreso, Cancelar cuando se puede (mover es una sola petición; la pasada del sistema no se corta sola) y tocarla abre Subir o Copia de seguridad. La cola y la copia no salen en su propia pantalla ni en el visor. Sin verificar en dispositivo.*
 - [x] **Resumen de selección**: rango de fechas y tamaño total junto al recuento, y "x/y" en la cabecera de mes. *Rango de fechas y tamaño (`471ef59c`); el "x/y" de la cabecera de mes queda por comprobar.*
 - [x] **Pantalla inicial de búsqueda**: recientes y filas de personas, escenas, objetos y lugares. Las facetas ya se cargan (`ensureFacetsLoaded`). *Parcial (`5d5d3698`): búsquedas recientes y lugares.*
 - [x] (`5c261a1c`) **Nombrar a una persona ofrece fusionar** con un nombre existente.

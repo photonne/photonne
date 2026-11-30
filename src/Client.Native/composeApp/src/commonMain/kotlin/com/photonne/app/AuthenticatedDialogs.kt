@@ -156,6 +156,7 @@ internal class AuthenticatedDialogsHost(
     val organizeInboxViewModel: com.photonne.app.ui.organize.OrganizeInboxViewModel,
     val organizeRuleViewModel: com.photonne.app.ui.organize.OrganizeRuleViewModel,
     val uploadViewModel: com.photonne.app.ui.upload.UploadViewModel,
+    val deviceBackupViewModel: com.photonne.app.ui.devicebackup.DeviceBackupViewModel,
     val actionsViewModel: com.photonne.app.ui.actions.AssetSelectionActionsViewModel,
     val mapViewModel: com.photonne.app.ui.map.MapViewModel,
     val peopleViewModel: com.photonne.app.ui.people.PeopleViewModel,
@@ -1795,38 +1796,41 @@ private fun GlobalOverlays(host: AuthenticatedDialogsHost) {
             }
         }
 
-        // Píldora de operación masiva (descarga/ZIP/compartir/enlace) con Cancelar,
-        // por encima de la nav flotante. Antes el único indicio era la barra de
-        // selección atenuada, sin forma de abortar.
-        // Encima, la de subidas manuales en curso fuera de Subir: la cola sigue
-        // al salir de la pantalla y nada lo decía.
-        val showUploadPill = uploadState.pendingCount > 0 &&
-            appState.moreSubscreen != MoreSubscreen.Upload &&
-            appState.assetDetail == null
-        if (actionsState.working != AssetActionWorking.Idle || showUploadPill) {
+        // Una sola píldora para todo lo largo que está en marcha (descarga, ZIP,
+        // compartir, enlace, mover, la cola de subidas y la copia), por encima de
+        // la nav flotante, con progreso y Cancelar. La cola y la copia no salen
+        // en su propia pantalla, que ya las enseña, ni en el visor.
+        val moving by com.photonne.app.ui.actions.RunningMoves.moving.collectAsStateWithLifecycle()
+        val operations = com.photonne.app.ui.actions.runningOperations(
+            working = actionsState.working,
+            workingProgress = actionsState.progress,
+            onCancelWorking = actionsViewModel::cancelWorking,
+            moving = moving,
+            uploadPending = uploadState.pendingCount,
+            onOpenUpload = {
+                appState.selectedTab = MainTab.More
+                appState.moreSubscreen = MoreSubscreen.Upload
+            },
+            onCancelUpload = uploadViewModel::cancelAll,
+            backup = deviceBackupState,
+            onOpenBackup = {
+                appState.selectedTab = MainTab.More
+                appState.moreSubscreen = MoreSubscreen.DeviceBackup
+            },
+            onStopBackup = deviceBackupViewModel::stopCurrentPass,
+            showUpload = appState.moreSubscreen != MoreSubscreen.Upload && appState.assetDetail == null,
+            showBackup = appState.moreSubscreen != MoreSubscreen.DeviceBackup &&
+                appState.moreSubscreen != MoreSubscreen.DeviceBackupPending &&
+                appState.assetDetail == null,
+        )
+        if (operations.isNotEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                Column(
+                com.photonne.app.ui.actions.OperationsPill(
+                    operations = operations,
                     modifier = Modifier.padding(
                         bottom = com.photonne.app.ui.main.floatingNavBarReservedHeight() + 16.dp
-                    ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    if (showUploadPill) {
-                        com.photonne.app.ui.upload.UploadProgressPill(
-                            pendingCount = uploadState.pendingCount,
-                            onClick = {
-                                appState.selectedTab = MainTab.More
-                                appState.moreSubscreen = MoreSubscreen.Upload
-                            }
-                        )
-                    }
-                    com.photonne.app.ui.actions.WorkingPill(
-                        working = actionsState.working,
-                        progress = actionsState.progress,
-                        onCancel = actionsViewModel::cancelWorking
                     )
-                }
+                )
             }
         }
     }

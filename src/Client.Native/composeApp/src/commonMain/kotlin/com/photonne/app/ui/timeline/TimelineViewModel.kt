@@ -375,11 +375,13 @@ class TimelineViewModel(
         _state.update { it.copy(isBulkMutating = true, error = null) }
         viewModelScope.launch {
             runCatching {
-                foldersRepository.moveAssets(
-                    sourceFolderId = null,
-                    targetFolderId = targetFolderId,
-                    assetIds = ids
-                )
+                com.photonne.app.ui.actions.RunningMoves.track(ids.size) {
+                    foldersRepository.moveAssets(
+                        sourceFolderId = null,
+                        targetFolderId = targetFolderId,
+                        assetIds = ids
+                    )
+                }
             }
                 .onSuccess { outcome ->
                     runCatching { store.refresh() }
