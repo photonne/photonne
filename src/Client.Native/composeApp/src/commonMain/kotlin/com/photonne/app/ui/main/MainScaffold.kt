@@ -118,6 +118,10 @@ import com.photonne.app.resources.selection_action_select_loaded
 import com.photonne.app.resources.folder_action_actions
 import com.photonne.app.resources.folder_action_move
 import com.photonne.app.resources.folder_action_new
+import com.photonne.app.resources.folder_photo_sort_newest
+import com.photonne.app.resources.folder_photo_sort_oldest
+import com.photonne.app.resources.folder_photo_sort_recently_added
+import com.photonne.app.resources.folder_photo_sort_title
 import com.photonne.app.resources.folder_selection_move
 import com.photonne.app.resources.folder_discovery_add
 import com.photonne.app.resources.folder_discovery_remove
@@ -1841,11 +1845,14 @@ fun RowScope.FolderDetailChromeActions(
     isPinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
     /** Opens the library picker to move photos into this folder; null hides it. */
-    onBringPhotos: (() -> Unit)? = null
+    onBringPhotos: (() -> Unit)? = null,
+    photoSort: com.photonne.app.ui.folder.FolderPhotoSort = com.photonne.app.ui.folder.FolderPhotoSort.Newest,
+    /** Changes the order of the photos; null hides the choice. */
+    onPhotoSortChange: ((com.photonne.app.ui.folder.FolderPhotoSort) -> Unit)? = null
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     val hasMenu = onTogglePin != null || canEdit || canDelete || canManageMembers || canMove ||
-        canToggleTimeline || onBringPhotos != null
+        canToggleTimeline || onBringPhotos != null || onPhotoSortChange != null
     if (onCreateSubfolder != null) {
         CreateAction(
             icon = PhotonneIcons.NewFolder,
@@ -1862,6 +1869,28 @@ fun RowScope.FolderDetailChromeActions(
                 )
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                if (onPhotoSortChange != null) {
+                    Text(
+                        stringResource(Res.string.folder_photo_sort_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
+                    )
+                    listOf(
+                        com.photonne.app.ui.folder.FolderPhotoSort.Newest to Res.string.folder_photo_sort_newest,
+                        com.photonne.app.ui.folder.FolderPhotoSort.Oldest to Res.string.folder_photo_sort_oldest,
+                        com.photonne.app.ui.folder.FolderPhotoSort.RecentlyAdded to Res.string.folder_photo_sort_recently_added,
+                    ).forEach { (sort, label) ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(label)) },
+                            trailingIcon = if (sort == photoSort) {
+                                { Icon(PhotonneIcons.Check, contentDescription = null) }
+                            } else null,
+                            onClick = { menuOpen = false; onPhotoSortChange(sort) }
+                        )
+                    }
+                    androidx.compose.material3.HorizontalDivider()
+                }
                 if (onBringPhotos != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.folder_action_bring_photos)) },

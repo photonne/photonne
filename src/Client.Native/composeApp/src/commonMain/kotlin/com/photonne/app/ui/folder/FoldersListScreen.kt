@@ -93,6 +93,7 @@ import com.photonne.app.ui.theme.FolderGlyph
 import com.photonne.app.ui.theme.EntryCard
 import com.photonne.app.ui.theme.CollectionRow
 import com.photonne.app.ui.theme.CollectionCard
+import com.photonne.app.ui.theme.CollectionCover
 
 @Composable
 fun FoldersListScreen(
@@ -458,9 +459,9 @@ internal fun FolderRow(
     CollectionRow(
         title = folder.name.ifBlank { "/" },
         subtitle = folder.path,
-        // Carpeta, no lista: la subcarpeta ya usaba Folder y la misma cosa se
-        // dibujaba distinta en cada pantalla.
-        thumbnail = { FolderGlyph() },
+        // La foto más reciente de portada (el servidor ya la manda como
+        // firstAssetId); el icono de carpeta si está vacía.
+        thumbnail = { FolderCover(folder, size = "Small") { FolderGlyph() } },
         onClick = onClick,
         onLongClick = onLongPress,
         selected = isSelected,
@@ -487,6 +488,21 @@ internal fun FolderRow(
     )
 }
 
+/** Portada de [folder]: su foto más reciente, o [fallback] si está vacía. */
+@Composable
+private fun FolderCover(
+    folder: FolderSummary,
+    size: String,
+    fallback: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
+) {
+    val baseUrl = com.photonne.app.data.api.rememberApiBaseUrl()
+    CollectionCover(
+        model = folder.firstAssetId?.let { "$baseUrl/api/assets/$it/thumbnail?size=$size" },
+        contentDescription = folder.name,
+        fallback = fallback
+    )
+}
+
 /** Tarjeta de una carpeta en rejilla; también la de las subcarpetas. */
 @Composable
 internal fun FolderCard(
@@ -498,7 +514,7 @@ internal fun FolderCard(
 ) {
     CollectionCard(
         title = folder.name.ifBlank { folder.path },
-        thumbnail = { FolderGlyph(large = true) },
+        thumbnail = { FolderCover(folder, size = "Medium") { FolderGlyph(large = true) } },
         onClick = onClick,
         onLongClick = onLongPress,
         selected = isSelected,

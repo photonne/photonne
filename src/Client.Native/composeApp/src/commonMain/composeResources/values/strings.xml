@@ -2091,4 +2091,8 @@
     <string name="login_totp_hint">El código de 6 cifras de tu app de autenticación, o uno de recuperación.</string>
     <string name="login_or">o</string>
     <string name="login_oidc">Entrar con %1$s</string>
+    <string name="folder_photo_sort_title">Ordenar fotos</string>
+    <string name="folder_photo_sort_newest">Más recientes primero</string>
+    <string name="folder_photo_sort_oldest">Más antiguas primero</string>
+    <string name="folder_photo_sort_recently_added">Añadidas recientemente</string>
 </resources>

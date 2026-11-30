@@ -296,7 +296,7 @@ afectado: usa `tile.openstreetmap.org`, que no pide clave.
 - [x] (`5c261a1c`) **Nombrar a una persona ofrece fusionar** con un nombre existente.
 - [x] (`5c261a1c`) **Cola global "¿Quién es?"** de sugerencias de caras. Hoy: Personas → persona → ⋮ → Sugerencias.
 - [x] (`7b567bfd`) **Selector de fotos desde dentro del álbum o la carpeta.** Resuelve también el álbum vacío.
-- [ ] **Portadas en carpetas** (`coverThumbnailUrl` desde el servidor) y orden, scrubber y fecha en el detalle de carpeta.
+- [x] **Portadas en carpetas** y orden, scrubber y fecha en el detalle de carpeta. *La portada es la foto más reciente, que el servidor ya mandaba (`firstAssetId`), en las filas y tarjetas de carpetas y subcarpetas. El detalle ordena las fotos por fecha de captura (recientes o antiguas primero) o por «Añadidas recientemente» (el orden de antes), desde el menú ⋮, y tiene el scrubber con la fecha del mes. Sin verificar en dispositivo.*
 - [ ] **Una sola hoja "Compartir" por álbum**: miembros, enlaces, QR, hoja del sistema al crear; en solicitudes de fotos, subidas por invitado.
 - [x] (`da4658ad`) **Álbumes inteligentes de primera**: distintivo, chip "Reglas" que abre el editor, "Convertir en álbum normal".
 - [x] **"Reproducir recuerdo"** con el pase automático existente y "Guardar como álbum". *Parcial (`a5328fa0`): "Guardar como álbum".*
