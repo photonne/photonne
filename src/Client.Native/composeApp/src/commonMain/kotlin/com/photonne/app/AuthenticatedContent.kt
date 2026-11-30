@@ -359,8 +359,13 @@ internal fun AuthenticatedOverlayDestination(host: AuthenticatedContentHost) {
                             )
                         },
                         onBack = albumBack,
+                        // "Compartir" y "Miembros" abren la misma hoja: quién
+                        // puede ver el álbum, personas y enlaces juntos.
                         onShare = {
                             albumSharesViewModel.open(openedAlbum.id)
+                            if (openedAlbum.isOwner || openedAlbum.canManagePermissions) {
+                                albumPermissionsViewModel.open(openedAlbum.id)
+                            }
                             appState.showShares = true
                         },
                         onEdit = {
@@ -377,7 +382,10 @@ internal fun AuthenticatedOverlayDestination(host: AuthenticatedContentHost) {
                         onDelete = { appState.showDeleteAlbum = true },
                         onManageMembers = {
                             albumPermissionsViewModel.open(openedAlbum.id)
-                            appState.showMembers = true
+                            if (openedAlbum.canWrite || openedAlbum.isOwner) {
+                                albumSharesViewModel.open(openedAlbum.id)
+                            }
+                            appState.showShares = true
                         },
                         onLeave = { appState.showLeaveAlbum = true },
                         viewModel = albumDetailViewModel,

@@ -80,6 +80,8 @@ import com.photonne.app.resources.share_password_change
 import com.photonne.app.resources.share_password_keep
 import com.photonne.app.resources.share_password_remove
 import com.photonne.app.resources.share_title
+import com.photonne.app.resources.share_action_qr
+import androidx.compose.material.icons.outlined.QrCode2
 import com.photonne.app.ui.main.LocalSnackbarController
 import com.photonne.app.ui.settings.formatProfileDate
 import kotlin.time.Instant
@@ -103,104 +105,15 @@ import com.photonne.app.resources.action_accept
 import com.photonne.app.ui.theme.PickerField
 import com.photonne.app.resources.share_option_expiry_date
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManageSharesDialog(
-    state: AlbumSharesUiState,
-    onDismiss: () -> Unit,
-    onCreate: () -> Unit,
-    onEdit: (AlbumShareLink) -> Unit,
-    onRevoke: (token: String) -> Unit
-) {
-    val clipboard = LocalClipboardManager.current
-    val snackbar = LocalSnackbarController.current
-    val copiedMessage = stringResource(Res.string.share_link_copied)
-    val shareFailedMessage = stringResource(Res.string.share_action_share_failed)
-    val sharing: com.photonne.app.ui.actions.AssetSharing = koinInject()
-    val scope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = { if (!state.isMutating) onDismiss() },
-        sheetState = sheetState
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Spacing.lg)
-                .padding(bottom = Spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            SheetHeader(stringResource(Res.string.share_title))
-            Column(
-                modifier = Modifier.heightIn(min = 120.dp, max = 420.dp).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-            ) {
-                when {
-                    state.isLoading && state.links.isEmpty() -> Box(
-                        modifier = Modifier.fillMaxWidth().padding(Spacing.xl),
-                        contentAlignment = Alignment.Center
-                    ) { CircularProgressIndicator() }
-                    state.links.isEmpty() -> Text(
-                        stringResource(Res.string.share_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    else -> LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        items(state.links, key = { it.token }) { link ->
-                            ShareLinkRow(
-                                link = link,
-                                onCopy = {
-                                    clipboard.setText(AnnotatedString(link.shareUrl))
-                                    snackbar?.show(copiedMessage)
-                                },
-                                onShare = {
-                                    scope.launch {
-                                        runCatching { sharing.shareText(link.shareUrl) }
-                                            .onFailure { error ->
-                                                snackbar?.show(
-                                                    error.message ?: shareFailedMessage
-                                                )
-                                            }
-                                    }
-                                },
-                                onEdit = { onEdit(link) },
-                                onRevoke = { onRevoke(link.token) }
-                            )
-                        }
-                    }
-                }
-                state.error?.let { err ->
-                    Spacer(Modifier.height(Spacing.xs))
-                    Text(err.userMessage, color = MaterialTheme.colorScheme.error)
-                }
-            }
-            SheetActions {
-                CompactSecondaryButton(
-                    label = stringResource(Res.string.action_close),
-                    onClick = onDismiss,
-                    enabled = !state.isMutating
-                )
-                CompactPrimaryButton(
-                    label = stringResource(Res.string.share_action_new),
-                    onClick = onCreate,
-                    enabled = !state.isMutating,
-                    icon = PhotonneIcons.Add
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShareLinkRow(
+internal fun ShareLinkRow(
     link: AlbumShareLink,
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onEdit: () -> Unit,
-    onRevoke: () -> Unit
+    onRevoke: () -> Unit,
+    /** Shows the link as a QR to scan; null hides the button. */
+    onQr: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -252,6 +165,14 @@ private fun ShareLinkRow(
                 PhotonneIcons.Share,
                 contentDescription = stringResource(Res.string.share_action_share_link)
             )
+        }
+        if (onQr != null) {
+            IconButton(onClick = onQr) {
+                Icon(
+                    androidx.compose.material.icons.Icons.Outlined.QrCode2,
+                    contentDescription = stringResource(Res.string.share_action_qr)
+                )
+            }
         }
         IconButton(onClick = onEdit) {
             Icon(
