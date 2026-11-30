@@ -438,11 +438,13 @@ class FolderDetailViewModel(
         _state.update { it.copy(isBulkMutating = true, error = null) }
         viewModelScope.launch {
             runCatching {
-                repository.moveAssets(
-                    sourceFolderId = sourceFolderId,
-                    targetFolderId = targetFolderId,
-                    assetIds = ids
-                )
+                com.photonne.app.ui.actions.RunningMoves.track(ids.size) {
+                    repository.moveAssets(
+                        sourceFolderId = sourceFolderId,
+                        targetFolderId = targetFolderId,
+                        assetIds = ids
+                    )
+                }
             }
                 .onSuccess { outcome ->
                     if (outcome.moved >= ids.size) {
