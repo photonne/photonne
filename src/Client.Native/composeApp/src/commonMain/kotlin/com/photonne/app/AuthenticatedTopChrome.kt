@@ -13,8 +13,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import com.photonne.app.resources.Res
 import com.photonne.app.resources.device_backup_action_select_all
-import com.photonne.app.resources.upload_subtitle_pending
-import com.photonne.app.resources.upload_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.photonne.app.data.auth.AuthState
@@ -387,8 +385,8 @@ internal fun buildSelectionTopChrome(host: AuthenticatedChromeHost): (@Composabl
 }
 
 /**
- * Barra superior del Scaffold: la cápsula de selección si la hay; si no, la
- * barra acoplada de las pocas pantallas que aún la usan (Subir) o nada.
+ * Barra superior del Scaffold: la cápsula de selección si la hay; si no, nada
+ * en las pantallas que pintan su propio cromo flotante.
  */
 @Composable
 internal fun buildTopBar(
@@ -411,17 +409,8 @@ internal fun buildTopBar(
                 // Buscar pinta su propio cromo flotante (campo + modo + filtros).
                 appState.selectedTab == MainTab.Search && appState.moreSubscreen == null -> {
                 }
-                appState.moreSubscreen == MoreSubscreen.Upload ->
-                    com.photonne.app.ui.main.UploadTopBar(
-                        title = stringResource(Res.string.upload_title),
-                        subtitle = if (uploadState.pendingCount > 0)
-                            stringResource(
-                                Res.string.upload_subtitle_pending,
-                                uploadState.pendingCount
-                            )
-                        else null,
-                        onBack = { appState.moreSubscreen = null }
-                    )
+                // Subir pinta su propio cromo flotante dentro de la pantalla.
+                appState.moreSubscreen == MoreSubscreen.Upload -> { }
                 // Cromo flotante dibujado dentro de la pantalla.
                 appState.moreSubscreen == MoreSubscreen.DeviceBackup -> { }
                 // Cromo flotante dibujado dentro de la pantalla (con selección manda

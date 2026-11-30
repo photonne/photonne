@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.photonne.app.resources.upload_title
 import com.photonne.app.resources.album_converted
 import com.photonne.app.resources.folder_bring_photos_confirm
 import com.photonne.app.resources.folder_bring_photos_title
@@ -682,6 +683,9 @@ private fun MoreSubscreenOverlay(host: AuthenticatedContentHost) {
                 }
             )
             MoreSubscreen.Upload -> com.photonne.app.ui.upload.UploadScreen(
+                title = stringResource(Res.string.upload_title),
+                onBack = { appState.moreSubscreen = null },
+                onChromeVisibleChange = { appState.subscreenChromeVisible = it },
                 state = uploadState,
                 // Al vaciarse la cola, el ViewModel avisa por el AssetMutationBus.
                 onPicked = uploadViewModel::enqueue,

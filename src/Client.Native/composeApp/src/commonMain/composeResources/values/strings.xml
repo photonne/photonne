@@ -575,7 +575,6 @@
     <string name="videos_empty_subtitle">Los vídeos que subas o indexes aparecerán aquí, del más reciente al más antiguo.</string>
 
     <string name="upload_title">Subir fotos</string>
-    <string name="upload_subtitle_pending">%1$d pendientes</string>
     <string name="upload_action_add">Añadir archivos</string>
     <string name="upload_action_cancel_all">Cancelar todo</string>
     <string name="upload_action_clear_finished">Limpiar lista</string>

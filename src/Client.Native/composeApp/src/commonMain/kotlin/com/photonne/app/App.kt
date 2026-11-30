@@ -1191,6 +1191,7 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
         MoreSubscreen.Trash -> !trashState.isSelectionActive
         MoreSubscreen.UtilitiesLargeFiles -> !utilitiesLargeFilesState.isSelectionActive
         MoreSubscreen.DeviceBackup,
+        MoreSubscreen.Upload,
         MoreSubscreen.EnrichmentStatus,
         MoreSubscreen.Utilities,
         MoreSubscreen.UtilitiesDuplicates,

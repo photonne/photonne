@@ -56,8 +56,8 @@ más allá de que compila.
 - [ ] **Tokens**: `IconSize.` en los `.size(N.dp)` que son iconos; los
   valores fuera de escala (6, 10, 14, 20 dp) son decisión de diseño
   (punto 46).
-- [ ] **Cromo**: el cromo acoplado de la vista previa del dispositivo y de
-  Subir (punto 44).
+- [x] ~~**Cromo**: el cromo acoplado de la vista previa del dispositivo y de
+  Subir (punto 44).~~ *Hecho: cromo flotante en las dos.*
 - [ ] **Diseño adaptable**: `WindowSizeClass` (dependencia nueva) si hace
   falta más que `GridCells.Adaptive` y `contentWidth()` (punto 50).
 

@@ -1985,37 +1985,6 @@ fun RowScope.FolderDetailChromeActions(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun UploadTopBar(
-    title: String,
-    subtitle: String?,
-    onBack: () -> Unit
-) {
-    TopAppBar(
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(
-                    PhotonneIcons.Back,
-                    contentDescription = stringResource(Res.string.action_back)
-                )
-            }
-        },
-        title = {
-            androidx.compose.foundation.layout.Column {
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                subtitle?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    )
-}
-
 /** Selection capsule tailored to the Trash screen — Restore + Delete forever. */
 @Composable
 fun TrashSelectionTopBar(

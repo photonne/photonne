@@ -246,7 +246,11 @@ Cerrada en la rama `claude/roadmap-ux-pendientes` (2026-09-20): 52 (`7946f0a`),
 - **47**: `Role.Button` en los 119 `clickable` sin rol.
 - **50**: `WindowSizeClass` (dependencia nueva) si algún día hace falta más que
   `GridCells.Adaptive` y `contentWidth()`.
-- **44**: el cromo acoplado de DeviceAssetPreview y Subida. Los formularios en
+- ~~**44**: el cromo acoplado de DeviceAssetPreview y Subida.~~ *Hecho: Subir
+  pinta el cromo flotante de las demás subpantallas (la cola pasa por debajo
+  y la cápsula se esconde al bajar) y la vista previa del dispositivo usa las
+  cápsulas del visor en lugar de la barra con velo. Ya no queda ninguna barra
+  acoplada en el Scaffold salvo la cápsula de selección.* Los formularios en
   `AlertDialog` (etiqueta nueva, asignar cara y también el resumen de vídeo)
   ya son hojas, y SmartAlbumEditor usa `FormPageScaffold` con el guardado al
   final (rama `feat/native-consistent-actions`).
