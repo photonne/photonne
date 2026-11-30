@@ -737,6 +737,16 @@
     <string name="actions_working_link">Creando el enlace…</string>
     <string name="actions_working_download_progress">Descargando · %1$d %%</string>
     <string name="actions_working_share_progress">Preparando para compartir · %1$d %%</string>
+    <string name="operations_backup">Copia de seguridad · %1$d de %2$d</string>
+    <string name="operations_verify">Comprobando la copia · %1$d de %2$d</string>
+    <string name="operations_motion_clips">Clips de Live Photo · %1$d de %2$d</string>
+    <string name="operations_more">+%1$d</string>
+    <string name="operations_more_description">%1$d operaciones más</string>
+    <string name="operations_less">Ocultar las otras operaciones</string>
+    <plurals name="operations_move">
+        <item quantity="one">Moviendo %1$d foto…</item>
+        <item quantity="other">Moviendo %1$d fotos…</item>
+    </plurals>
     <string name="asset_action_show_original">Ver el original</string>
     <string name="asset_action_show_preview">Volver a la vista previa</string>
     <plurals name="selection_archive_confirm_message">
@@ -2091,14 +2101,4 @@
     <string name="login_totp_hint">El código de 6 cifras de tu app de autenticación, o uno de recuperación.</string>
     <string name="login_or">o</string>
     <string name="login_oidc">Entrar con %1$s</string>
-    <string name="operations_backup">Copia de seguridad · %1$d de %2$d</string>
-    <string name="operations_verify">Comprobando la copia · %1$d de %2$d</string>
-    <string name="operations_motion_clips">Clips de Live Photo · %1$d de %2$d</string>
-    <string name="operations_more">+%1$d</string>
-    <string name="operations_more_description">%1$d operaciones más</string>
-    <string name="operations_less">Ocultar las otras operaciones</string>
-    <plurals name="operations_move">
-        <item quantity="one">Moviendo %1$d foto…</item>
-        <item quantity="other">Moviendo %1$d fotos…</item>
-    </plurals>
 </resources>

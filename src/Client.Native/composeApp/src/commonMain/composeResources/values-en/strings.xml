@@ -634,6 +634,16 @@
     <string name="actions_working_link">Creating the link…</string>
     <string name="actions_working_download_progress">Downloading · %1$d%%</string>
     <string name="actions_working_share_progress">Preparing to share · %1$d%%</string>
+    <string name="operations_backup">Backup · %1$d of %2$d</string>
+    <string name="operations_verify">Checking the backup · %1$d of %2$d</string>
+    <string name="operations_motion_clips">Live Photo clips · %1$d of %2$d</string>
+    <string name="operations_more">+%1$d</string>
+    <string name="operations_more_description">%1$d more operations</string>
+    <string name="operations_less">Hide the other operations</string>
+    <plurals name="operations_move">
+        <item quantity="one">Moving %1$d photo…</item>
+        <item quantity="other">Moving %1$d photos…</item>
+    </plurals>
     <string name="asset_action_show_original">View the original</string>
     <string name="asset_action_show_preview">Back to preview</string>
     <plurals name="selection_archive_confirm_message">
@@ -2081,14 +2091,4 @@
     <string name="login_totp_hint">The 6-digit code from your authenticator app, or a recovery code.</string>
     <string name="login_or">or</string>
     <string name="login_oidc">Sign in with %1$s</string>
-    <string name="operations_backup">Backup · %1$d of %2$d</string>
-    <string name="operations_verify">Checking the backup · %1$d of %2$d</string>
-    <string name="operations_motion_clips">Live Photo clips · %1$d of %2$d</string>
-    <string name="operations_more">+%1$d</string>
-    <string name="operations_more_description">%1$d more operations</string>
-    <string name="operations_less">Hide the other operations</string>
-    <plurals name="operations_move">
-        <item quantity="one">Moving %1$d photo…</item>
-        <item quantity="other">Moving %1$d photos…</item>
-    </plurals>
 </resources>
