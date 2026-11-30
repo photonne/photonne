@@ -115,6 +115,8 @@ kotlin {
             implementation(libs.sqldelight.runtime)
 
             implementation(libs.coil.compose)
+            // QR de los enlaces de álbum, para enseñarlos en pantalla.
+            implementation(libs.qrose)
             implementation(libs.coil.network.ktor)
 
             implementation(libs.haze)
