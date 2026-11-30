@@ -1061,6 +1061,65 @@ class PhotonneApiClient(
 
     private val baseUrl: String get() = baseUrlProvider()
 
+    /** /api/assets/uploads: open a session, send chunks, complete. */
+    private val resumableUploader = ResumableUploader(object : ResumableTransport {
+        override suspend fun open(request: CreateResumableUploadRequest): ResumableUploadSession? {
+            val response: HttpResponse = client.post("$baseUrl/api/assets/uploads") {
+                backupIdleTimeout()
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }
+            // No such endpoint: a server older than 2.18.
+            if (response.status == HttpStatusCode.NotFound ||
+                response.status == HttpStatusCode.MethodNotAllowed
+            ) return null
+            response.ensureSuccess { "Upload failed ($it)" }
+            return response.body()
+        }
+
+        override suspend fun status(uploadId: String): ResumableUploadSession? {
+            val response: HttpResponse = client.get("$baseUrl/api/assets/uploads/$uploadId") {
+                backupIdleTimeout()
+            }
+            if (response.status == HttpStatusCode.NotFound) return null
+            response.ensureSuccess { "Upload status failed ($it)" }
+            return response.body()
+        }
+
+        override suspend fun send(
+            uploadId: String,
+            offset: Long,
+            bytes: ByteArray,
+            onSent: (Long) -> Unit
+        ): ResumableAnswer {
+            val response: HttpResponse = client.put("$baseUrl/api/assets/uploads/$uploadId") {
+                backupIdleTimeout()
+                parameter("offset", offset)
+                contentType(ContentType.Application.OctetStream)
+                onUpload { sent, _ -> onSent(sent) }
+                setBody(bytes)
+            }
+            return when (response.status) {
+                HttpStatusCode.OK, HttpStatusCode.Conflict ->
+                    ResumableAnswer.At(response.body<ResumableUploadSession>().received)
+                HttpStatusCode.NotFound -> ResumableAnswer.Gone
+                else -> throw response.apiException("Upload failed (${response.status.value})")
+            }
+        }
+
+        override suspend fun complete(uploadId: String): ResumableAnswer {
+            val response: HttpResponse = client.post("$baseUrl/api/assets/uploads/$uploadId/complete") {
+                backupIdleTimeout()
+            }
+            return when (response.status) {
+                HttpStatusCode.OK -> ResumableAnswer.Done(response.body())
+                HttpStatusCode.Conflict -> ResumableAnswer.At(response.body<ResumableUploadSession>().received)
+                HttpStatusCode.NotFound -> ResumableAnswer.Gone
+                else -> throw response.apiException("Upload failed (${response.status.value})")
+            }
+        }
+    })
+
     override suspend fun getServerVersion(): PublicVersionResponse {
         val response: HttpResponse = client.get("$baseUrl/api/version") {
             skipAuthRefresh()
@@ -1991,6 +2050,23 @@ class PhotonneApiClient(
             if (!deviceName.isNullOrBlank()) put("deviceName", deviceName)
             if (fileModifiedAtMillis != null) put("fileModifiedAt", fileModifiedAtMillis.toString())
             if (fileCreatedAtMillis != null) put("fileCreatedAt", fileCreatedAtMillis.toString())
+        }
+        // Big files go in chunks (server 2.18+): a dropped connection or a
+        // proxy's body limit no longer loses a long video, and a retry of the
+        // same file resumes where it stopped. An older server has no such
+        // endpoint and gets the single request, with the source untouched.
+        if (sizeBytes >= ResumableUploader.RESUMABLE_FROM) {
+            val request = CreateResumableUploadRequest(
+                fileName = fileName,
+                size = sizeBytes,
+                destination = destination?.takeIf { it.isNotBlank() },
+                deviceName = deviceName?.takeIf { it.isNotBlank() },
+                fileModifiedAt = fileModifiedAtMillis?.toString(),
+                fileCreatedAt = fileCreatedAtMillis?.toString()
+            )
+            val key = listOf(baseUrl, fileName, sizeBytes, destination, deviceName,
+                fileModifiedAtMillis, fileCreatedAtMillis).joinToString("|")
+            resumableUploader.upload(key, request, source, onProgress)?.let { return it }
         }
         return postStreamedFile(
             "$baseUrl/api/assets/upload", fileName, mimeType, source, sizeBytes, fields, onProgress
