@@ -1899,7 +1899,12 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
                             leadingItems.filterNot { it.id in known }
                         }
                     }
-                    val viewerItems = remember(displayCtx.items, liveItems, viewerLeading) {
+                    // Criba: lo archivado, borrado, desarchivado o restaurado
+                    // sale de la lista del visor y se pasa a la foto siguiente
+                    // (el pager va por id, así que la misma posición enseña la
+                    // que venía detrás). Antes el visor se cerraba entero.
+                    var culledIds by remember { mutableStateOf(emptySet<String>()) }
+                    val viewerItems = remember(displayCtx.items, liveItems, viewerLeading, culledIds) {
                         val base = if (liveItems == null) {
                             displayCtx.items
                         } else {
@@ -1907,7 +1912,16 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
                             val extra = liveItems.filterNot { it.id in known }
                             if (extra.isEmpty()) displayCtx.items else displayCtx.items + extra
                         }
-                        if (viewerLeading.isEmpty()) base else viewerLeading + base
+                        val all = if (viewerLeading.isEmpty()) base else viewerLeading + base
+                        if (culledIds.isEmpty()) all else all.filterNot { it.id in culledIds }
+                    }
+                    // Quita [id] del visor; lo cierra si no queda ninguna. La pila
+                    // de visores se vacía como antes: uno apilado podría tener aún
+                    // la foto que ya no está.
+                    val leaveViewerList: (String) -> Unit = { id ->
+                        appState.assetDetailStack = emptyList()
+                        culledIds = culledIds + id
+                        if (viewerItems.none { it.id != id }) appState.assetDetail = null
                     }
                     // La clave de teselas (un ajuste) para que el mapa de la
                     // ubicación tenga el estilo de la página Mapa.
@@ -1937,8 +1951,7 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
                         // sale de Archivo o Papelera por el AssetMutationBus; aquí
                         // se cierra el visor y se confirma, como con archivar.
                         onAssetUnarchived = { id ->
-                            appState.assetDetailStack = emptyList()
-                            appState.assetDetail = null
+                            leaveViewerList(id)
                             coroutineScope.launch {
                                 snackbarController.show(
                                     message = org.jetbrains.compose.resources.getPluralString(
@@ -1955,9 +1968,8 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
                                 }
                             }
                         },
-                        onAssetRestored = { _ ->
-                            appState.assetDetailStack = emptyList()
-                            appState.assetDetail = null
+                        onAssetRestored = { id ->
+                            leaveViewerList(id)
                             coroutineScope.launch {
                                 snackbarController.show(
                                     org.jetbrains.compose.resources.getPluralString(
@@ -1966,9 +1978,8 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
                                 )
                             }
                         },
-                        onAssetPurged = { _ ->
-                            appState.assetDetailStack = emptyList()
-                            appState.assetDetail = null
+                        onAssetPurged = { id ->
+                            leaveViewerList(id)
                             coroutineScope.launch {
                                 snackbarController.show(
                                     org.jetbrains.compose.resources.getPluralString(
@@ -1979,11 +1990,8 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
                         },
                         onAssetTrashed = { id ->
                             // Las listas se enteran por AssetMutationBus (punto 52):
-                            // aquí solo queda cerrar el visor y ofrecer Deshacer.
-                            // Cierre TOTAL (sin volver a un contexto apilado que
-                            // podría contener la foto recién borrada).
-                            appState.assetDetailStack = emptyList()
-                            appState.assetDetail = null
+                            // aquí el visor pasa a la siguiente y ofrece Deshacer.
+                            leaveViewerList(id)
                             // El visor se cerraba en silencio: confirmación con
                             // Deshacer, como las acciones en bloque. Con la
                             // papelera del servidor apagada el borrado es
@@ -2015,8 +2023,7 @@ private fun AuthenticatedApp(user: AuthState.Authenticated) {
                             }
                         },
                         onAssetArchived = { id ->
-                            appState.assetDetailStack = emptyList()
-                            appState.assetDetail = null
+                            leaveViewerList(id)
                             coroutineScope.launch {
                                 snackbarController.show(
                                     message = org.jetbrains.compose.resources.getPluralString(

@@ -288,7 +288,7 @@ afectado: usa `tile.openstreetmap.org`, que no pide clave.
 
 ## Ideas mayores (funciones, no correcciones)
 
-- [ ] **Criba en el visor**: avanzar con Deshacer (depende del punto 10) y atajos de escritorio (Supr, A, F, flechas, Espacio).
+- [x] **Criba en el visor**: avanzar con Deshacer (depende del punto 10) y atajos de escritorio (Supr, A, F, flechas, Espacio). *Archivar, borrar, desarchivar, restaurar o borrar para siempre ya no cierran el visor: la foto sale de su lista, se pasa a la siguiente con el snackbar de Deshacer encima, y solo se cierra si no queda ninguna. Atajos: ← → pasan, Espacio reproduce o pausa un vídeo (o pasa), F favorito, A archivar o desarchivar y Supr / Retroceso a la papelera, sin preguntar si la papelera del servidor está encendida (se puede deshacer) y preguntando si no; en la Papelera, Supr pide borrar para siempre. Deshacer recupera la foto en el servidor y en las listas, pero no la vuelve a meter en el visor abierto. Sin verificar en dispositivo.*
 - [x] (`0a25b0b5`) **Salto por mes y año con recuentos** en lugar del `DatePicker` de días (`ui/timeline/JumpToDateDialog.kt`). El esqueleto de buckets ya tiene los datos.
 - [ ] **Píldora única de operaciones** (backup, escaneo, descarga, ZIP, mover) con progreso y Cancelar. Cubre los puntos 10 y 20.
 - [x] **Resumen de selección**: rango de fechas y tamaño total junto al recuento, y "x/y" en la cabecera de mes. *Rango de fechas y tamaño (`471ef59c`); el "x/y" de la cabecera de mes queda por comprobar.*

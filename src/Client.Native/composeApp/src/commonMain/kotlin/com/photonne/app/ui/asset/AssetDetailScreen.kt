@@ -104,6 +104,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.foundation.focusable
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.ui.semantics.contentDescription
@@ -581,7 +585,65 @@ fun AssetDetailScreen(
             infoProgress.animateTo(if (infoProgress.value >= 0.45f) 1f else 0f, infoSpring)
         }
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Atajos de teclado para cribar (escritorio, o un teclado en la
+        // tableta): ← → pasan foto, Espacio reproduce o pausa un vídeo (o
+        // pasa a la siguiente), F marca favorito, A archiva o desarchiva y
+        // Supr / Retroceso manda a la papelera (en la Papelera, borrar para
+        // siempre). Con la papelera del servidor encendida Supr no pregunta:
+        // se puede deshacer, y preguntar en cada foto haría la criba lenta.
+        val shortcutsFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+        // De vuelta al visor tras un diálogo u hoja (que se llevan el foco),
+        // los atajos tienen que seguir respondiendo sin tener que hacer clic.
+        val anyOverlay = showTrashConfirm || showPurgeConfirm || showEditDate ||
+            showEditDescription || showOverflow || showAiSheet || showFramePicker
+        LaunchedEffect(anyOverlay, currentItem?.id) {
+            if (!anyOverlay) runCatching { shortcutsFocus.requestFocus() }
+        }
+        val shortcutTrashEnabled = com.photonne.app.ui.actions.rememberServerTrashEnabled()
+        val onShortcut: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = handler@{ event ->
+            if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@handler false
+            val item = currentItem ?: return@handler false
+            val shortcut = viewerShortcutFor(event.key) ?: return@handler false
+            // Una foto que solo está en el dispositivo no tiene nada de esto
+            // en el servidor: solo se puede pasar.
+            if (item.isLocalOnly && shortcut !in setOf(ViewerShortcut.Previous, ViewerShortcut.Next)) {
+                return@handler false
+            }
+            when (shortcut) {
+                ViewerShortcut.Previous, ViewerShortcut.Next -> {
+                    val target = pagerState.currentPage + if (shortcut == ViewerShortcut.Next) 1 else -1
+                    if (target in 0 until items.size) {
+                        coroutineScope.launch { pagerState.animateScrollToPage(target) }
+                    }
+                }
+                ViewerShortcut.PlayOrNext -> {
+                    val playback = currentVideoPlaybackForSlideshow
+                    if (item.isVideo && playback != null) {
+                        playback.togglePlay()
+                    } else if (pagerState.currentPage + 1 < items.size) {
+                        coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    }
+                }
+                ViewerShortcut.Favorite -> if (!isTrashMode) {
+                    viewModel.toggleFavorite(item.id) { confirmed -> onFavoriteChanged(item.id, confirmed) }
+                }
+                ViewerShortcut.Archive -> if (!isTrashMode) archiveToggle()
+                ViewerShortcut.Trash -> when {
+                    isTrashMode -> showPurgeConfirm = true
+                    shortcutTrashEnabled -> viewModel.trash(item.id) { id -> onAssetTrashed(id) }
+                    else -> showTrashConfirm = true
+                }
+            }
+            true
+        }
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .focusRequester(shortcutsFocus)
+                .focusable()
+                .onPreviewKeyEvent(onShortcut)
+        ) {
             val progress = infoProgress.value
             val infoOpen = progress > 0f
             // Landscape layout = the window is wider than tall, whatever got it
@@ -3312,4 +3374,19 @@ private fun AssetActionsBottomBar(
         }
         }
     }
+}
+
+/** What a key does in the viewer; see the shortcuts in [AssetDetailScreen]. */
+internal enum class ViewerShortcut { Previous, Next, PlayOrNext, Favorite, Archive, Trash }
+
+/** The viewer shortcut of [key], or null when it isn't one. */
+internal fun viewerShortcutFor(key: androidx.compose.ui.input.key.Key): ViewerShortcut? = when (key) {
+    androidx.compose.ui.input.key.Key.DirectionLeft -> ViewerShortcut.Previous
+    androidx.compose.ui.input.key.Key.DirectionRight -> ViewerShortcut.Next
+    androidx.compose.ui.input.key.Key.Spacebar -> ViewerShortcut.PlayOrNext
+    androidx.compose.ui.input.key.Key.F -> ViewerShortcut.Favorite
+    androidx.compose.ui.input.key.Key.A -> ViewerShortcut.Archive
+    androidx.compose.ui.input.key.Key.Delete,
+    androidx.compose.ui.input.key.Key.Backspace -> ViewerShortcut.Trash
+    else -> null
 }
