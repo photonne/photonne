@@ -21,7 +21,10 @@ data class SentSharesUiState(
     val isMutating: Boolean = false,
     val hasLoaded: Boolean = false,
     val error: UiError? = null,
-)
+) {
+    /** Links that no longer open: expired, or out of views. */
+    val inactiveCount: Int get() = links.count { !it.isActive }
+}
 
 /**
  * Backs the "My links" tab, which lists every public link the current user has created across
@@ -126,6 +129,29 @@ class SentSharesViewModel(
                         it.copy(
                             isMutating = false,
                             error = errorFactory.from(error, "No se pudo actualizar el enlace")
+                        )
+                    }
+                }
+        }
+    }
+
+    /** Deletes every link that no longer opens; [onSuccess] gets how many went. */
+    fun deleteInactive(onSuccess: (Int) -> Unit = {}) {
+        if (_state.value.isMutating) return
+        _state.update { it.copy(isMutating = true, error = null) }
+        viewModelScope.launch {
+            runCatching { repository.deleteInactiveShares() }
+                .onSuccess { deleted ->
+                    _state.update { current ->
+                        current.copy(links = current.links.filter { it.isActive }, isMutating = false)
+                    }
+                    onSuccess(deleted)
+                }
+                .onFailure { error ->
+                    _state.update {
+                        it.copy(
+                            isMutating = false,
+                            error = errorFactory.from(error, "No se pudieron borrar los enlaces")
                         )
                     }
                 }

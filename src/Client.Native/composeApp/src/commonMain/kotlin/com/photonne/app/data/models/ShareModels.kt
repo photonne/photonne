@@ -51,8 +51,15 @@ data class SentShareLink(
     val albumId: String? = null,
     val albumName: String? = null,
     val albumCoverUrl: String? = null,
-    val shareUrl: String = ""
+    val shareUrl: String = "",
+    /** Past its expiry: it no longer opens (server 2.17+, with `includeInactive`). */
+    val isExpired: Boolean = false,
+    /** Reached its view limit: it no longer opens (server 2.17+, with `includeInactive`). */
+    val viewLimitReached: Boolean = false
 ) {
+    /** Still opens. */
+    val isActive: Boolean get() = !isExpired && !viewLimitReached
+
     /** A display title: the album name, falling back to the shared file name. */
     val title: String? get() = albumName ?: assetFileName
 

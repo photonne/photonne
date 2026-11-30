@@ -16,10 +16,32 @@ data class BulkOutcome(
 }
 
 /**
+ * Una acción en bloque en una sola petición cuando el servidor tiene el lote
+ * ([batch] devuelve su resultado, servidor 2.18+), o con [runBulk] elemento a
+ * elemento cuando no ([batch] devuelve null). Si la petición del lote falla
+ * entera, fallan todos.
+ */
+suspend fun runBatchOrEach(
+    ids: List<String>,
+    batch: suspend (List<String>) -> com.photonne.app.data.api.BatchResult?,
+    action: suspend (String) -> Unit,
+): BulkOutcome {
+    if (ids.isEmpty()) return BulkOutcome(emptyList(), emptyList())
+    val result = try {
+        batch(ids)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        return BulkOutcome(emptyList(), ids)
+    } ?: return runBulk(ids, action = action)
+    return BulkOutcome(result.succeeded, result.failed.map { it.id })
+}
+
+/**
  * Repite una llamada de un solo elemento sobre [ids] con [concurrency]
- * peticiones a la vez (como el favorito en bloque): el servidor no tiene
- * endpoints masivos para álbumes ni carpetas. Un fallo no corta el lote; se
- * cuenta y se sigue. Una cancelación sí se propaga.
+ * peticiones a la vez (como el favorito en bloque), para las acciones sin
+ * lote en el servidor. Un fallo no corta el lote; se cuenta y se sigue. Una
+ * cancelación sí se propaga.
  */
 suspend fun runBulk(
     ids: List<String>,

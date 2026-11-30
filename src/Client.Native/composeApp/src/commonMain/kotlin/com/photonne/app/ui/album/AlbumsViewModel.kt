@@ -469,26 +469,28 @@ class AlbumsViewModel(
     }
 
     /**
-     * Borra los álbumes seleccionados repitiendo la llamada de uno solo. Los
-     * que fallan siguen seleccionados para reintentar; los borrados salen de
-     * la lista. [onResult] recibe el recuento para el snackbar.
+     * Borra los álbumes seleccionados en una sola petición (servidor 2.18+),
+     * o repitiendo la llamada de uno solo con un servidor anterior. Los que
+     * fallan siguen seleccionados para reintentar; los borrados salen de la
+     * lista. [onResult] recibe el recuento para el snackbar.
      */
     fun deleteSelected(onResult: (com.photonne.app.ui.selection.BulkOutcome) -> Unit) =
-        runOnSelection(onResult) { id -> repository.delete(id) }
+        runOnSelection(onResult, batch = { ids -> repository.deleteBatch(ids) }) { id -> repository.delete(id) }
 
     /** Como [deleteSelected], pero saliendo de álbumes que me han compartido. */
     fun leaveSelected(onResult: (com.photonne.app.ui.selection.BulkOutcome) -> Unit) =
-        runOnSelection(onResult) { id -> repository.leave(id) }
+        runOnSelection(onResult, batch = { ids -> repository.leaveBatch(ids) }) { id -> repository.leave(id) }
 
     private fun runOnSelection(
         onResult: (com.photonne.app.ui.selection.BulkOutcome) -> Unit,
+        batch: suspend (List<String>) -> com.photonne.app.data.api.BatchResult?,
         action: suspend (String) -> Unit,
     ) {
         val ids = _state.value.selectedAlbums.map { it.id }
         if (ids.isEmpty() || _state.value.isMutating) return
         _state.update { it.copy(isMutating = true, error = null) }
         viewModelScope.launch {
-            val outcome = com.photonne.app.ui.selection.runBulk(ids, action = action)
+            val outcome = com.photonne.app.ui.selection.runBatchOrEach(ids, batch, action)
             val removed = outcome.succeeded.toSet()
             _state.update { previous ->
                 previous.copy(

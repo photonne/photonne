@@ -118,4 +118,8 @@ class PeopleRepository(
 
     suspend fun unlinkAsset(personId: String, assetId: String): UnlinkAssetResponse =
         api.unlinkAssetFromPerson(personId, assetId)
+
+    /** All [assetIds] in one request; null on a server without it (older than 2.18). */
+    suspend fun unlinkAssets(personId: String, assetIds: List<String>): com.photonne.app.data.api.UnlinkAssetsResult? =
+        api.unlinkAssetsFromPerson(personId, assetIds)
 }

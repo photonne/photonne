@@ -371,8 +371,9 @@ class PersonDetailViewModel(
     /**
      * Detach every selected asset from this person without rejecting any
      * face. Each asset may carry several faces tied to the person, so the
-     * server operates at asset granularity — we forward one request per
-     * selected asset, one at a time.
+     * server operates at asset granularity: one request for the whole
+     * selection (server 2.18+, all or nothing, the face counts recomputed
+     * once), or one per asset, one at a time, with an older server.
      *
      * A failure no longer aborts the batch nor brings back every photo: the
      * ones the server did unlink stay out, and only the ones that failed
@@ -395,16 +396,31 @@ class PersonDetailViewModel(
         viewModelScope.launch {
             var facesDetached = 0
             var firstError: Throwable? = null
+            val batch = try {
+                peopleRepository.unlinkAssets(personId, ids)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                firstError = e
+                null
+            }
             // Sequential, as before: the server tidies the person up after
             // each unlink and parallel requests would race that cleanup.
-            val outcome = com.photonne.app.ui.selection.runBulk(ids, concurrency = 1) { id ->
-                try {
-                    facesDetached += peopleRepository.unlinkAsset(personId, id).facesDetached
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Throwable) {
-                    if (firstError == null) firstError = e
-                    throw e
+            val outcome = when {
+                batch != null -> {
+                    facesDetached = batch.facesDetached
+                    com.photonne.app.ui.selection.BulkOutcome(succeeded = ids, failed = emptyList())
+                }
+                firstError != null -> com.photonne.app.ui.selection.BulkOutcome(succeeded = emptyList(), failed = ids)
+                else -> com.photonne.app.ui.selection.runBulk(ids, concurrency = 1) { id ->
+                    try {
+                        facesDetached += peopleRepository.unlinkAsset(personId, id).facesDetached
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        if (firstError == null) firstError = e
+                        throw e
+                    }
                 }
             }
             var remaining = 0

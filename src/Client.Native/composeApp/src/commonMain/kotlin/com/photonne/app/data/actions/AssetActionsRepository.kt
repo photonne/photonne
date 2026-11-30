@@ -54,12 +54,18 @@ class AssetActionsRepository(
      * public share link for it. The album sticks around afterwards;
      * the caller is expected to either surface it in the user's album
      * list or document the side effect.
+     *
+     * Server 2.18+ does the three steps in one request and one transaction,
+     * so a failure leaves no album behind; an older one gets the three calls.
      */
     suspend fun createShareLinkForAssets(
         assetIds: List<String>,
         albumName: String,
         allowDownload: Boolean = true
     ): SharedAssetsLink {
+        api.shareAssetsAsLink(name = albumName, assetIds = assetIds, allowDownload = allowDownload)
+            ?.let { return SharedAssetsLink(albumId = it.albumId, url = it.link.shareUrl) }
+
         val album = albums.create(name = albumName, description = null)
         if (assetIds.isNotEmpty()) {
             albums.addAssetsBatch(albumId = album.id, assetIds = assetIds)
