@@ -210,6 +210,12 @@
     <string name="share_action_new">Nuevo enlace</string>
     <string name="share_action_copy">Copiar enlace</string>
     <string name="share_action_share_link">Compartir enlace</string>
+    <string name="album_share_sheet_title">Compartir «%1$s»</string>
+    <string name="album_share_people">Personas</string>
+    <string name="album_share_links">Enlaces</string>
+    <string name="share_action_qr">Ver código QR</string>
+    <string name="share_qr_title">Código QR del enlace</string>
+    <string name="share_qr_hint">Que lo escaneen con la cámara del móvil para abrir el álbum.</string>
     <string name="share_action_share_failed">No se pudo abrir el menú de compartir</string>
     <string name="share_action_revoke">Revocar enlace</string>
     <string name="share_create_title">Crear enlace</string>
@@ -2091,10 +2097,4 @@
     <string name="login_totp_hint">El código de 6 cifras de tu app de autenticación, o uno de recuperación.</string>
     <string name="login_or">o</string>
     <string name="login_oidc">Entrar con %1$s</string>
-    <string name="album_share_sheet_title">Compartir «%1$s»</string>
-    <string name="album_share_people">Personas</string>
-    <string name="album_share_links">Enlaces</string>
-    <string name="share_action_qr">Ver código QR</string>
-    <string name="share_qr_title">Código QR del enlace</string>
-    <string name="share_qr_hint">Que lo escaneen con la cámara del móvil para abrir el álbum.</string>
 </resources>
