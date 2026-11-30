@@ -18,5 +18,9 @@ data class MapPoint(
     @SerialName("hasThumbnail") val hasThumbnail: Boolean = false,
     @Serializable(with = FlexibleInstantSerializer::class) val date: Instant,
     /** The asset is a video (server 2.18+; an older one leaves it false). */
-    val isVideo: Boolean = false
+    val isVideo: Boolean = false,
+    /** Marked as a favorite (server 2.19+; an older one leaves it false). */
+    val isFavorite: Boolean = false,
+    /** An iOS Live Photo (server 2.19+; an older one leaves it false). */
+    val isLivePhoto: Boolean = false
 )

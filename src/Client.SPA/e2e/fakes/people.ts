@@ -156,7 +156,9 @@ export const mapPoints: MapPointResponse[] = (() => {
 				hasThumbnail: true,
 				date: item.fileCreatedAt,
 				isVideo: item.type === 'Video',
-				aspectRatio: item.aspectRatio ?? null
+				aspectRatio: item.aspectRatio ?? null,
+				isFavorite: item.isFavorite ?? false,
+				isLivePhoto: (item.tags ?? []).includes('LivePhoto')
 			});
 		}
 	}

@@ -35,7 +35,9 @@ const point = (
 	date,
 	hasThumbnail,
 	isVideo: false,
-	aspectRatio: null
+	aspectRatio: null,
+	isFavorite: false,
+	isLivePhoto: false
 });
 
 // Two photos a street apart in Barcelona, one in Madrid.
@@ -164,6 +166,37 @@ describe('clusterItems', () => {
 		);
 		expect(items.map((item) => item.id)).toEqual(['b', 'c', 'a']);
 		expect(items[1].capturedAt).toBe('2022-01-01T00:00:00Z');
+	});
+
+	it('badges favourites and Live Photos as their points say', () => {
+		const points = new Map([
+			[
+				'a',
+				{
+					date: '2020-01-01T00:00:00Z',
+					isVideo: false,
+					aspectRatio: 1.5,
+					isFavorite: true,
+					isLivePhoto: false
+				}
+			],
+			[
+				'b',
+				{
+					date: '2024-05-01T00:00:00Z',
+					isVideo: false,
+					aspectRatio: 1,
+					isFavorite: false,
+					isLivePhoto: true
+				}
+			]
+		]);
+		const [b, a] = clusterItems(
+			{ assetIds: ['a', 'b'], latestDate: '2022-01-01T00:00:00Z' },
+			points
+		);
+		expect([a.isFavorite, a.isLivePhoto]).toEqual([true, false]);
+		expect([b.isFavorite, b.isLivePhoto]).toEqual([false, true]);
 	});
 
 	it('gives each photo the shape and kind of its point', () => {

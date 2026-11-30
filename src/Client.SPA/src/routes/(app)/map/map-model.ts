@@ -218,12 +218,18 @@ export function pointsBounds(
 
 /**
  * The photos of a cluster for the side grid, newest first. Each point says
- * where and when its photo is, its shape and whether it is a video; the rest
- * (name, favourite, Live Photo) the viewer fetches with the real asset.
+ * where and when its photo is, its shape and whether it is a video, a
+ * favourite or a Live Photo (the badges of the grid); the rest (name…) the
+ * viewer fetches with the real asset. A point without those two flags
+ * leaves them off.
  */
 export function clusterItems(
 	cluster: Pick<MapCluster, 'assetIds' | 'latestDate'>,
-	points: ReadonlyMap<string, Pick<MapPointResponse, 'date' | 'isVideo' | 'aspectRatio'>>
+	points: ReadonlyMap<
+		string,
+		Pick<MapPointResponse, 'date' | 'isVideo' | 'aspectRatio'> &
+			Partial<Pick<MapPointResponse, 'isFavorite' | 'isLivePhoto'>>
+	>
 ): GridAsset[] {
 	return cluster.assetIds
 		.map((id) => ({ id, point: points.get(id), date: points.get(id)?.date ?? cluster.latestDate }))
@@ -234,8 +240,8 @@ export function clusterItems(
 			fileName: '',
 			capturedAt: date,
 			isVideo: point?.isVideo ?? false,
-			isLivePhoto: false,
-			isFavorite: false,
+			isLivePhoto: point?.isLivePhoto ?? false,
+			isFavorite: point?.isFavorite ?? false,
 			dominantColor: null,
 			thumbnailVersion: null
 		}));
