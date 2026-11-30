@@ -2081,4 +2081,10 @@
     <string name="login_totp_hint">The 6-digit code from your authenticator app, or a recovery code.</string>
     <string name="login_or">or</string>
     <string name="login_oidc">Sign in with %1$s</string>
+    <string name="album_share_sheet_title">Share “%1$s”</string>
+    <string name="album_share_people">People</string>
+    <string name="album_share_links">Links</string>
+    <string name="share_action_qr">Show QR code</string>
+    <string name="share_qr_title">Link QR code</string>
+    <string name="share_qr_hint">Scan it with a phone camera to open the album.</string>
 </resources>

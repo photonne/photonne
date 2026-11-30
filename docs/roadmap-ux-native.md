@@ -297,7 +297,7 @@ afectado: usa `tile.openstreetmap.org`, que no pide clave.
 - [x] (`5c261a1c`) **Cola global "¿Quién es?"** de sugerencias de caras. Hoy: Personas → persona → ⋮ → Sugerencias.
 - [x] (`7b567bfd`) **Selector de fotos desde dentro del álbum o la carpeta.** Resuelve también el álbum vacío.
 - [ ] **Portadas en carpetas** (`coverThumbnailUrl` desde el servidor) y orden, scrubber y fecha en el detalle de carpeta.
-- [ ] **Una sola hoja "Compartir" por álbum**: miembros, enlaces, QR, hoja del sistema al crear; en solicitudes de fotos, subidas por invitado.
+- [x] **Una sola hoja "Compartir" por álbum**: miembros, enlaces, QR, hoja del sistema al crear; en solicitudes de fotos, subidas por invitado. *`AlbumShareSheet`: «Compartir» y «Miembros» del detalle abren la misma hoja con Personas (invitar, rol, quitar) y Enlaces (copiar, compartir, QR con `qrose`, editar, revocar), cada sección según lo que el usuario puede hacer. Crear un enlace abre la hoja del sistema con él. Las solicitudes de fotos dicen cuántas fotos han mandado los invitados; listarlas aparte necesitaría que el servidor guarde qué enlace subió cada foto (hoy solo cuenta). La selección de la lista de álbumes sigue con su hoja de miembros. Sin verificar en dispositivo.*
 - [x] (`da4658ad`) **Álbumes inteligentes de primera**: distintivo, chip "Reglas" que abre el editor, "Convertir en álbum normal".
 - [x] **"Reproducir recuerdo"** con el pase automático existente y "Guardar como álbum". *Parcial (`a5328fa0`): "Guardar como álbum".*
 - [x] (`3932dce9`) **Metadatos tocables en el panel de info** (etiqueta, cámara, carpeta, fecha → "ver en el timeline"); el minimapa abre el mapa de la app con el nombre del lugar (GeoNames ya está en el servidor).

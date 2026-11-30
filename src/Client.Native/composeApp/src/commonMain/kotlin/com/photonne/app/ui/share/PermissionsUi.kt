@@ -141,7 +141,7 @@ fun ManageMembersSheet(
 }
 
 @Composable
-private fun MemberRow(
+internal fun MemberRow(
     member: AlbumPermission,
     onChangeRole: (AlbumMemberRole) -> Unit,
     onRevoke: () -> Unit

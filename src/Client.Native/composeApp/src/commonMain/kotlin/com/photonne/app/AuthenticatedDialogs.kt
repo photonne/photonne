@@ -73,7 +73,6 @@ import com.photonne.app.ui.album.DeleteAlbumDialog
 import com.photonne.app.ui.album.InviteMemberDialog
 import com.photonne.app.ui.album.LeaveAlbumDialog
 import com.photonne.app.ui.album.ManagePermissionsDialog
-import com.photonne.app.ui.album.ManageSharesDialog
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import com.photonne.app.ui.folder.DeleteFolderDialog
 import com.photonne.app.ui.folder.FolderFormDialog
@@ -211,6 +210,7 @@ internal fun AuthenticatedDialogs(host: AuthenticatedDialogsHost) {
 /** Fecha, álbumes (alta, edición, borrado, salida), enlaces y miembros de álbum y carpeta, y añadir la selección del timeline a un álbum. */
 @Composable
 private fun AlbumDialogs(host: AuthenticatedDialogsHost) {
+    val linkSharing: com.photonne.app.ui.actions.AssetSharing = koinInject()
     with(host) {
         if (appState.showJumpToDate) {
             com.photonne.app.ui.timeline.JumpToDateDialog(
@@ -505,17 +505,26 @@ private fun AlbumDialogs(host: AuthenticatedDialogsHost) {
         }
 
         if (appState.showShares && openedAlbum != null) {
-            ManageSharesDialog(
-                state = albumSharesState,
+            // Una sola hoja "Compartir" por álbum: personas y enlaces juntos.
+            com.photonne.app.ui.album.AlbumShareSheet(
+                albumName = openedAlbum.name,
+                showMembers = openedAlbum.isOwner || openedAlbum.canManagePermissions,
+                members = albumPermissionsState,
+                showLinks = openedAlbum.canWrite || openedAlbum.isOwner,
+                links = albumSharesState,
                 onDismiss = {
                     appState.showShares = false
                     albumSharesViewModel.clearError()
+                    albumPermissionsViewModel.clearError()
                 },
-                onCreate = { appState.showCreateShare = true },
-                onEdit = { link -> appState.editingShareLink = link },
+                onInvite = { appState.showInviteMember = true },
+                onChangeRole = { member, role -> albumPermissionsViewModel.changeRole(member, role) },
+                onRevokeMember = { member -> appState.revokingAlbumMember = member },
+                onCreateLink = { appState.showCreateShare = true },
+                onEditLink = { link -> appState.editingShareLink = link },
                 // Revocar mata el enlace para todo el mundo: confirma, como en
                 // "Mis enlaces".
-                onRevoke = { token -> appState.revokingShareToken = token }
+                onRevokeLink = { token -> appState.revokingShareToken = token }
             )
         }
 
@@ -674,6 +683,13 @@ private fun AlbumDialogs(host: AuthenticatedDialogsHost) {
                         allowUpload = allowUpload
                     ) {
                         appState.showCreateShare = false
+                        // Un enlace se crea para mandarlo: la hoja del sistema
+                        // se abre ya con él (WhatsApp, correo…).
+                        albumSharesViewModel.state.value.createdLink?.shareUrl
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { url ->
+                                coroutineScope.launch { runCatching { linkSharing.shareText(url) } }
+                            }
                     }
                 }
             )
