@@ -127,7 +127,7 @@ internal fun packUniformRows(
                 repeat(rowCount) { i ->
                     out += TimelineRowEntry.SkeletonRow(
                         bucketKey = entry.bucketKey,
-                        rowIndex = i,
+                        rowIndex = entry.rowIndexBase + i,
                         cellCount = minOf(columns, entry.count - i * columns),
                         cellsPerRow = columns,
                         rowHeightDp = cellSize

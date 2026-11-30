@@ -288,6 +288,10 @@ data class PendingEnrichmentPage(
     val failedAssets: Int? = null
 )
 
+/** "Retry all my failed" (server 2.18+): tasks queued again and their photos. */
+@Serializable
+data class RetryMyFailedResponse(val retried: Int = 0, val assets: Int = 0)
+
 @Serializable
 data class RetryTaskResponse(
     val assetId: String,
@@ -680,6 +684,13 @@ interface PhotonneApi {
 
     /** Resets all Failed enrichment tasks of an asset and re-enqueues them. */
     suspend fun retryAllEnrichmentTasks(assetId: String): RetryAllTasksResponse
+
+    /**
+     * Queues again, in one request, every task of mine out of attempts, the
+     * ones the status screen counts as failed. Null on a server older than
+     * 2.18, which has no such endpoint.
+     */
+    suspend fun retryMyFailedEnrichment(): RetryMyFailedResponse?
 
     /** Admin-wide registry of Failed/Suppressed enrichment tasks across all users. */
     suspend fun adminEnrichmentFailures(
@@ -1228,7 +1239,10 @@ class PhotonneApiClient(
     }
 
     override suspend fun getTimelineBuckets(): List<TimelineBucket> {
-        val response: HttpResponse = client.get("$baseUrl/api/assets/timeline/buckets")
+        // Days too: a server older than 2.18 ignores the parameter.
+        val response: HttpResponse = client.get("$baseUrl/api/assets/timeline/buckets") {
+            parameter("includeDays", true)
+        }
         if (response.status != HttpStatusCode.OK) {
             throw response.apiException("Timeline buckets fetch failed (${response.status.value})")
         }
@@ -3842,6 +3856,15 @@ class PhotonneApiClient(
         if (response.status != HttpStatusCode.OK) {
             throw response.apiException("Retry all enrichment tasks failed (${response.status.value})")
         }
+        return response.body()
+    }
+
+    override suspend fun retryMyFailedEnrichment(): RetryMyFailedResponse? {
+        val response: HttpResponse = client.post("$baseUrl/api/assets/enrichment/retry-failed")
+        if (response.status == HttpStatusCode.NotFound ||
+            response.status == HttpStatusCode.MethodNotAllowed
+        ) return null
+        response.ensureSuccess { "Retry failed enrichment failed ($it)" }
         return response.body()
     }
 

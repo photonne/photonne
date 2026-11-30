@@ -16,5 +16,7 @@ data class MapPoint(
     val latitude: Double,
     val longitude: Double,
     @SerialName("hasThumbnail") val hasThumbnail: Boolean = false,
-    @Serializable(with = FlexibleInstantSerializer::class) val date: Instant
+    @Serializable(with = FlexibleInstantSerializer::class) val date: Instant,
+    /** The asset is a video (server 2.18+; an older one leaves it false). */
+    val isVideo: Boolean = false
 )

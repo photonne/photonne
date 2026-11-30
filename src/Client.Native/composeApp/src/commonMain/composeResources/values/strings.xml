@@ -1584,6 +1584,7 @@
     <string name="enrichment_empty">Todos los assets están enriquecidos.</string>
     <string name="enrichment_load_error">No se pudo cargar el estado: %1$s</string>
     <string name="enrichment_retry_all">Reintentar fallidas</string>
+    <string name="enrichment_retry_all_failed">Reintentar todas las fallidas</string>
     <string name="enrichment_retrying_all">Reintentando…</string>
     <string name="enrichment_card_counts">%1$d pendiente(s), %2$d en curso, %3$d fallida(s)</string>
     <string name="enrichment_task_exif">EXIF</string>

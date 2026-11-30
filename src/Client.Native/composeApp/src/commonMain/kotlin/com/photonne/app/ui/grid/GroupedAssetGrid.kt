@@ -89,7 +89,16 @@ internal sealed interface TimelineEntry {
      * [count]-many square skeleton cells so the month's scroll height is
      * reserved deterministically before its content arrives.
      */
-    data class SkeletonBucket(val bucketKey: String, val count: Int) : TimelineEntry
+    data class SkeletonBucket(
+        val bucketKey: String,
+        val count: Int,
+        /**
+         * First row index of this piece. A month split into days is several
+         * pieces of the same bucket; each starts past the previous ones'
+         * cells, so their rows' keys never collide.
+         */
+        val rowIndexBase: Int = 0
+    ) : TimelineEntry
 }
 
 internal fun monthKeyOf(instant: Instant): String {

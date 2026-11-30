@@ -29,4 +29,8 @@ class EnrichmentRepository(
 
     suspend fun retryAll(assetId: String): RetryAllTasksResponse =
         api.retryAllEnrichmentTasks(assetId)
+
+    /** Every failed task of mine, in one request; null on a server older than 2.18. */
+    suspend fun retryAllFailed(): com.photonne.app.data.api.RetryMyFailedResponse? =
+        api.retryMyFailedEnrichment()
 }
