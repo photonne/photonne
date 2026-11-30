@@ -80,8 +80,18 @@ data class TimelinePage(
 data class TimelineBucket(
     /** Calendar month key, "yyyy-MM" (e.g. "2026-06"). */
     val key: String,
-    val count: Int
+    val count: Int,
+    /**
+     * The month's days with photos, newest first, adding up to [count]
+     * (server 2.18+ with `includeDays`; null from an older one). Grouping by
+     * day, they size a month not loaded yet as it will look.
+     */
+    val days: List<TimelineDayCount>? = null
 )
+
+/** One day of a timeline month: its day of the month (1–31) and its photos. */
+@Serializable
+data class TimelineDayCount(val day: Int, val count: Int)
 
 /**
  * One year of the compressed yearly view (`GET /api/assets/timeline/years`):

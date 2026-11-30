@@ -133,6 +133,19 @@ internal fun buildBucketEntries(
             if (local.isEmpty()) {
                 if (server.count == 0) continue
                 order += bucketKey
+                val days = if (grouping == TimelineGrouping.Day) server.dayPieces() else null
+                if (days != null) {
+                    // Grouping by day, the month is sized as it will look:
+                    // each day under its own heading, starting its own row.
+                    var base = 0
+                    days.forEach { (date, count) ->
+                        emitGroupHeader(key = dayKeyOf(date), title = formatDayHeader(date))
+                        entries += TimelineEntry.SkeletonBucket(bucketKey, count, rowIndexBase = base)
+                        base += count
+                    }
+                    runId++
+                    continue
+                }
                 emitGroupHeader(
                     key = monthOrYearKey(bucketKey, grouping),
                     title = monthOrYearLabel(bucketKey, grouping)
@@ -174,6 +187,25 @@ internal fun buildBucketEntries(
         bucketOrder = order
     )
 }
+
+/**
+ * The month's days as dates with their counts, newest first, or null when
+ * the server sent none or they don't add up to the month (then the month
+ * stays one block, as with an older server).
+ */
+private fun TimelineBucketState.dayPieces(): List<Pair<LocalDate, Int>>? {
+    val days = days?.takeIf { it.isNotEmpty() } ?: return null
+    if (days.sumOf { it.count } != count || days.any { it.count <= 0 }) return null
+    val year = key.substringBefore('-').toIntOrNull() ?: return null
+    val month = key.substringAfter('-').toIntOrNull() ?: return null
+    return days.sortedByDescending { it.day }.map { day ->
+        val date = runCatching { LocalDate(year, month, day.day) }.getOrNull() ?: return null
+        date to day.count
+    }
+}
+
+private fun dayKeyOf(date: LocalDate): String =
+    "${date.year}-${date.monthNumber.toString().padStart(2, '0')}-${date.dayOfMonth.toString().padStart(2, '0')}"
 
 /**
  * Builds the compressed Year-view entry list from per-year summaries: one

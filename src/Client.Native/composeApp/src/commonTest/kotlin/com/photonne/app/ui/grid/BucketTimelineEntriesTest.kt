@@ -330,4 +330,55 @@ class BucketTimelineEntriesTest {
             columns = 1
         )
     )
+
+    @Test
+    fun grouping_by_day_sizes_an_unloaded_month_day_by_day_from_its_counts() {
+        val month = TimelineBucketState(
+            key = "2026-01", count = 7,
+            days = listOf(
+                com.photonne.app.data.models.TimelineDayCount(20, 5),
+                com.photonne.app.data.models.TimelineDayCount(3, 2)
+            )
+        )
+        val result = buildBucketEntries(listOf(month), emptyList(), TimelineGrouping.Day)
+
+        val headers = result.entries.filterIsInstance<TimelineEntry.Header>().map { it.key }
+        assertEquals(listOf("2026-01-20", "2026-01-03"), headers)
+        val pieces = result.entries.filterIsInstance<TimelineEntry.SkeletonBucket>()
+        assertEquals(listOf(5, 2), pieces.map { it.count })
+        assertTrue(pieces.all { it.bucketKey == "2026-01" })
+        assertEquals(listOf("2026-01"), result.bucketOrder)
+
+        // Each day starts its own row, and no two skeleton rows share a key.
+        val rows = packUniformRows(result.entries, containerWidthDp = 400f, minCellSizeDp = 100f, spacingDp = 0f)
+            .filterIsInstance<TimelineRowEntry.SkeletonRow>()
+        assertEquals(listOf(4, 1, 2), rows.map { it.cellCount })
+        assertEquals(rows.size, rows.map { it.rowIndex }.distinct().size)
+    }
+
+    @Test
+    fun day_counts_that_dont_add_up_leave_the_month_as_one_block() {
+        val month = TimelineBucketState(
+            key = "2026-01", count = 9,
+            days = listOf(com.photonne.app.data.models.TimelineDayCount(20, 5))
+        )
+        val result = buildBucketEntries(listOf(month), emptyList(), TimelineGrouping.Day)
+
+        assertEquals(listOf("Header", "SkeletonBucket"), result.entries.map { it::class.simpleName })
+        assertEquals(9, result.entries.filterIsInstance<TimelineEntry.SkeletonBucket>().single().count)
+    }
+
+    @Test
+    fun grouping_by_month_ignores_the_day_counts() {
+        val month = TimelineBucketState(
+            key = "2026-01", count = 7,
+            days = listOf(
+                com.photonne.app.data.models.TimelineDayCount(20, 5),
+                com.photonne.app.data.models.TimelineDayCount(3, 2)
+            )
+        )
+        val result = buildBucketEntries(listOf(month), emptyList(), TimelineGrouping.Month)
+
+        assertEquals(listOf("Header", "SkeletonBucket"), result.entries.map { it::class.simpleName })
+    }
 }

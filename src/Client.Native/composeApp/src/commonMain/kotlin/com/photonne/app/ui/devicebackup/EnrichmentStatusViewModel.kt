@@ -31,7 +31,10 @@ data class EnrichmentStatusUiState(
     /** Assets with a task out of attempts: only a manual retry moves them. */
     val failedAssets: Int = 0,
     val nextCursor: String? = null,
-    val loadError: String? = null
+    val loadError: String? = null,
+    /** "Retry all failed" is on its way. */
+    val isRetryingFailed: Boolean = false,
+    val retryFailedError: String? = null
 )
 
 /**
@@ -111,6 +114,31 @@ class EnrichmentStatusViewModel(
                         })
                     }
                 }
+        }
+    }
+
+    /**
+     * Queues again every failed task of mine: in one request on a server
+     * 2.18+, which reaches the photos not loaded yet too; on an older one,
+     * photo by photo over the loaded ones that failed, as each card's button.
+     */
+    fun retryAllFailed() {
+        if (_state.value.isRetryingFailed) return
+        _state.update { it.copy(isRetryingFailed = true, retryFailedError = null) }
+        viewModelScope.launch {
+            val error = try {
+                if (repository.retryAllFailed() == null) {
+                    val failed = _state.value.items.filter { it.asset.failed > 0 }.map { it.asset.assetId }
+                    val outcome = com.photonne.app.ui.selection.runBulk(failed) { repository.retryAll(it) }
+                    if (outcome.failed.isNotEmpty()) "No se pudieron reintentar ${outcome.failed.size}" else null
+                } else null
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                e.message ?: "No se pudo reintentar"
+            }
+            _state.update { it.copy(isRetryingFailed = false, retryFailedError = error) }
+            refreshAfterMutation()
         }
     }
 

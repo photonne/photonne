@@ -44,6 +44,7 @@ import com.photonne.app.resources.enrichment_card_counts
 import com.photonne.app.resources.enrichment_empty
 import com.photonne.app.resources.enrichment_load_error
 import com.photonne.app.resources.enrichment_retry_all
+import com.photonne.app.resources.enrichment_retry_all_failed
 import com.photonne.app.resources.enrichment_retrying_all
 import com.photonne.app.resources.enrichment_summary
 import com.photonne.app.resources.enrichment_task_exif
@@ -122,6 +123,7 @@ fun EnrichmentStatusScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     item("summary") {
+                      Column {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -135,9 +137,31 @@ fun EnrichmentStatusScreen(
                                     state.failedAssets
                                 ),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (state.failedAssets > 0) {
+                                androidx.compose.material3.TextButton(
+                                    onClick = viewModel::retryAllFailed,
+                                    enabled = !state.isRetryingFailed
+                                ) {
+                                    Text(
+                                        stringResource(
+                                            if (state.isRetryingFailed) Res.string.enrichment_retrying_all
+                                            else Res.string.enrichment_retry_all_failed
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                        state.retryFailedError?.let { error ->
+                            Text(
+                                text = error,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
                             )
                         }
+                      }
                     }
                     items(items = state.items, key = { it.asset.assetId }) { item ->
                         EnrichmentAssetCard(

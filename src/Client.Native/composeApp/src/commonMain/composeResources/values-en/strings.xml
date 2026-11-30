@@ -1542,6 +1542,7 @@
     <string name="enrichment_empty">All assets are enriched.</string>
     <string name="enrichment_load_error">Couldn\'t load status: %1$s</string>
     <string name="enrichment_retry_all">Retry failed</string>
+    <string name="enrichment_retry_all_failed">Retry all failed</string>
     <string name="enrichment_retrying_all">Retrying…</string>
     <string name="enrichment_card_counts">%1$d pending, %2$d in progress, %3$d failed</string>
     <string name="enrichment_task_exif">EXIF</string>

@@ -473,6 +473,6 @@ internal fun MapPoint.toSyntheticItem(): TimelineItem = TimelineItem(
     fileModifiedAt = date,
     extension = "",
     scannedAt = date,
-    type = "Image",
+    type = if (isVideo) "Video" else "Image",
     hasThumbnails = hasThumbnail
 )

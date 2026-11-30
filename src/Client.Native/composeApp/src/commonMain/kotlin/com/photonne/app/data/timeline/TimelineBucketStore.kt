@@ -29,7 +29,9 @@ data class TimelineBucketState(
     val key: String,
     val count: Int,
     val items: List<TimelineItem>? = null,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    /** Its days and their counts, when the server sends them (see [TimelineBucket.days]). */
+    val days: List<com.photonne.app.data.models.TimelineDayCount>? = null
 ) {
     val isLoaded: Boolean get() = items != null
 }
@@ -97,7 +99,7 @@ class TimelineBucketStore(
         mutex.withLock {
             generation++
             lastTouched.clear()
-            _buckets.value = skeleton.map { TimelineBucketState(key = it.key, count = it.count) }
+            _buckets.value = skeleton.map { TimelineBucketState(key = it.key, count = it.count, days = it.days) }
             // Year summaries are a snapshot of the same library — refetch on
             // demand after a refresh.
             _yearSummaries.value = null
@@ -220,11 +222,11 @@ class TimelineBucketStore(
             _buckets.value = skeleton.map { entry ->
                 val prev = previous[entry.key]
                 when {
-                    prev == null -> TimelineBucketState(key = entry.key, count = entry.count)
+                    prev == null -> TimelineBucketState(key = entry.key, count = entry.count, days = entry.days)
                     entry.key !in keys -> prev
                     // Stale but on screen: keep it until the forced fetch lands.
                     prev.isLoaded -> prev
-                    else -> TimelineBucketState(key = entry.key, count = entry.count)
+                    else -> TimelineBucketState(key = entry.key, count = entry.count, days = entry.days)
                 }
             }
             // La vista por años es una muestra de la misma biblioteca: se
