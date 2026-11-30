@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.18.0](https://github.com/photonne/photonne/compare/server-v2.17.0...server-v2.18.0) (2026-11-30)
+
+
+### Novedades
+
+* **server:** borrar, salir y mover en lote álbumes, carpetas y fotos de una persona ([5b7f80e](https://github.com/photonne/photonne/commit/5b7f80e209b22e9d0490688fc5e2f4ed0445721c))
+* **server:** compartir fotos con un enlace en una sola petición ([a9806ff](https://github.com/photonne/photonne/commit/a9806ffeb4a67a1c8cdbbde4904cb182461ac704))
+* **server:** el contrato dice qué valores admite format en las descargas ([092d874](https://github.com/photonne/photonne/commit/092d874b9ce63f5804a4dbc4b533d85d4d53f54c))
+* **server:** la papelera compartida trae la fecha de captura y lo que pinta la rejilla ([678e27f](https://github.com/photonne/photonne/commit/678e27f2a194846751f7b7cc970b4ed05d1702b8))
+* **server:** los meses del timeline pueden traer sus días ([cec3fdf](https://github.com/photonne/photonne/commit/cec3fdf4a51ced1a499d8c0e93b650a5bcdf97b2))
+* **server:** nombres de operación en los endpoints de caras ([ad1ee4c](https://github.com/photonne/photonne/commit/ad1ee4c29acd0adc61d89a9599d8a14a7d504fba))
+* **server:** subida reanudable por trozos ([14ab59d](https://github.com/photonne/photonne/commit/14ab59d1355f2a5cd1bf780026d145268255b386))
+* **spa:** «Mis enlaces» enseña los caducados y agotados, y los borra de una vez ([e46ae8e](https://github.com/photonne/photonne/commit/e46ae8e8b1367d767851f349153a486120bb1421))
+* **spa:** compartir fotos con un enlace hace una sola petición ([b1a0306](https://github.com/photonne/photonne/commit/b1a03064f557d4a13ec732a6e3452167c09ca77a))
+* **spa:** la papelera compartida con la forma y el color de cada foto ([e92cdf0](https://github.com/photonne/photonne/commit/e92cdf069db7c0a313fc8f4ee0a6ead42637450b))
+* **spa:** las acciones de selección de álbumes, carpetas y personas van en una sola petición ([e61cdc0](https://github.com/photonne/photonne/commit/e61cdc00160a6a127838a8bd4d297839b51fbb24))
+* **spa:** los archivos grandes se suben por trozos y sobreviven a un corte ([d8dd6ab](https://github.com/photonne/photonne/commit/d8dd6ab6226bea686e61be1d47811e13efeded98))
+
+
+### Correcciones
+
+* **server:** descargar una selección de la papelera ya no da un ZIP vacío ([dd7b674](https://github.com/photonne/photonne/commit/dd7b6741082db46cb3a7b4c5ca59f1d3e4c54266))
+* **spa:** agrupando por días, los meses sin cargar ya no hacen saltar la página ([1a6447e](https://github.com/photonne/photonne/commit/1a6447e076bf1c0681c0fa26ec2175c79c7605eb))
+* **spa:** un menú ya no se cierra solo justo después de abrirlo ([6e051df](https://github.com/photonne/photonne/commit/6e051df1be0dec566fa1a46d4546cfd27504bd69))
+
+
+### Otros cambios
+
+* **spa:** usa los nombres nuevos de las operaciones de caras ([539e8d3](https://github.com/photonne/photonne/commit/539e8d3025b116463ad3aa14e07253f307da04e5))
+
 ## [2.17.0](https://github.com/photonne/photonne/compare/server-v2.16.1...server-v2.17.0) (2026-11-29)
 
 
