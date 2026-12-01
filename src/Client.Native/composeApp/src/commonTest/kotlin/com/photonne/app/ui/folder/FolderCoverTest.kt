@@ -54,7 +54,7 @@ class FolderCoverTest {
             val path = request.url.encodedPath
             when {
                 path == "/api/folders/f/cover" && request.method == HttpMethod.Put -> {
-                    calls += "PUT " + String(request.body.toByteArray())
+                    calls += "PUT " + request.body.toByteArray().decodeToString()
                     json("""{"folderId":"f","firstAssetId":"a","hasCustomCover":true}""")
                 }
                 path == "/api/folders/f/cover" && request.method == HttpMethod.Delete -> {
