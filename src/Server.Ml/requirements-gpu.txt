@@ -13,9 +13,9 @@
 # subir la base de Dockerfile.gpu y dejar fuera a esos hosts.
 #
 # El resto de pines sí van en paralelo con requirements.txt — actualízalos juntos.
-fastapi==0.162.2
-uvicorn[standard]==0.54.0
-pydantic==2.14.3
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
 insightface==2.1
 onnxruntime-gpu==1.26.0
 # rapidocr-onnxruntime depende en duro de `onnxruntime>=1.7.0`, así que la rueda de
@@ -26,8 +26,8 @@ onnxruntime-gpu==1.26.0
 # Que coincidan NO basta para tener CUDA: el orden de instalación decide qué
 # pybind queda, por eso Dockerfile.gpu reinstala la rueda -gpu al final.
 onnxruntime==1.26.0
-numpy==2.5.4
+numpy==2.5.5
 pillow==13.0.0
-opencv-python-headless==5.0.0.93
+opencv-python-headless==5.1.0.95
 rapidocr-onnxruntime==1.4.4
 tokenizers==0.23.3
