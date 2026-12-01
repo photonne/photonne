@@ -822,6 +822,9 @@
     <string name="selection_label_leave">Leave</string>
     <!-- Wider than the timeline: the folder also drops out of Memories, search
          and smart albums, while staying browsable and administrable in Folders. -->
+    <string name="folder_cover_set">Cover updated</string>
+    <string name="folder_cover_reset">Use the automatic cover</string>
+    <string name="folder_cover_reset_done">The cover is the newest photo again</string>
     <string name="folder_discovery_remove">Remove from my photos</string>
     <string name="folder_discovery_add">Add to my photos</string>
     <string name="folder_discovery_excluded_badge">Admin only</string>

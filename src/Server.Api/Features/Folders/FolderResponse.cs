@@ -8,7 +8,11 @@ public class FolderResponse
     public Guid? ParentFolderId { get; set; }
     public DateTime CreatedAt { get; set; }
     public int AssetCount { get; set; }
+    // La portada: la foto elegida a mano (HasCustomCover) o, si no hay, la más
+    // reciente de la carpeta. Los clientes pintan la portada con este id.
     public Guid? FirstAssetId { get; set; }
+    // True cuando FirstAssetId es una portada elegida a mano y no la automática.
+    public bool HasCustomCover { get; set; }
     public List<Guid> PreviewAssetIds { get; set; } = new();
     public bool IsShared { get; set; }
     public bool IsOwner { get; set; }
@@ -42,6 +46,19 @@ public class FolderResponse
     public int? PinPosition { get; set; }
 
     public List<FolderResponse> SubFolders { get; set; } = new();
+}
+
+public class SetFolderCoverRequest
+{
+    public Guid AssetId { get; set; }
+}
+
+public class FolderCoverResponse
+{
+    public Guid FolderId { get; set; }
+    // La portada que se ve ahora: la elegida o, tras quitarla, la automática.
+    public Guid? FirstAssetId { get; set; }
+    public bool HasCustomCover { get; set; }
 }
 
 public class FolderPinResponse

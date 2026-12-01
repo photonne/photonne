@@ -118,6 +118,7 @@ import com.photonne.app.resources.selection_action_select_loaded
 import com.photonne.app.resources.folder_action_actions
 import com.photonne.app.resources.folder_action_move
 import com.photonne.app.resources.folder_action_new
+import com.photonne.app.resources.folder_cover_reset
 import com.photonne.app.resources.folder_photo_sort_newest
 import com.photonne.app.resources.folder_photo_sort_oldest
 import com.photonne.app.resources.folder_photo_sort_recently_added
@@ -1848,11 +1849,13 @@ fun RowScope.FolderDetailChromeActions(
     onBringPhotos: (() -> Unit)? = null,
     photoSort: com.photonne.app.ui.folder.FolderPhotoSort = com.photonne.app.ui.folder.FolderPhotoSort.Newest,
     /** Changes the order of the photos; null hides the choice. */
-    onPhotoSortChange: ((com.photonne.app.ui.folder.FolderPhotoSort) -> Unit)? = null
+    onPhotoSortChange: ((com.photonne.app.ui.folder.FolderPhotoSort) -> Unit)? = null,
+    /** Goes back to the automatic cover; null while there is no chosen one. */
+    onResetCover: (() -> Unit)? = null
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     val hasMenu = onTogglePin != null || canEdit || canDelete || canManageMembers || canMove ||
-        canToggleTimeline || onBringPhotos != null || onPhotoSortChange != null
+        canToggleTimeline || onBringPhotos != null || onPhotoSortChange != null || onResetCover != null
     if (onCreateSubfolder != null) {
         CreateAction(
             icon = PhotonneIcons.NewFolder,
@@ -1935,6 +1938,13 @@ fun RowScope.FolderDetailChromeActions(
                             )
                         },
                         onClick = { menuOpen = false; onToggleTimeline() }
+                    )
+                }
+                if (onResetCover != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.folder_cover_reset)) },
+                        leadingIcon = { Icon(PhotonneIcons.SetCover, contentDescription = null) },
+                        onClick = { menuOpen = false; onResetCover() }
                     )
                 }
                 if (canEdit) {

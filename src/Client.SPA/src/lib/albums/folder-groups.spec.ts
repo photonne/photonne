@@ -15,6 +15,7 @@ const folder = (
 	assetCount: 0,
 	firstAssetId: null,
 	previewAssetIds: [],
+	hasCustomCover: false,
 	isShared: path.startsWith('/assets/shared'),
 	isOwner: true,
 	canWrite: true,

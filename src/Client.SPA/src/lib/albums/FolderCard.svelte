@@ -41,7 +41,8 @@
 	let dropTarget = $state(false);
 
 	const src = $derived.by(() => {
-		const id = folder.previewAssetIds[0] ?? folder.firstAssetId;
+		// firstAssetId is the cover: the chosen one, else the newest photo.
+		const id = folder.firstAssetId ?? folder.previewAssetIds[0];
 		return id ? thumbnailUrl(id, view === 'grid' ? 'Medium' : 'Small') : null;
 	});
 

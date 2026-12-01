@@ -926,6 +926,9 @@ namespace Photonne.Server.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CoverAssetId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp without time zone");
 
@@ -946,6 +949,8 @@ namespace Photonne.Server.Api.Migrations
                         .HasColumnType("character varying(1000)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CoverAssetId");
 
                     b.HasIndex("ExternalLibraryId");
 
@@ -2106,6 +2111,11 @@ namespace Photonne.Server.Api.Migrations
 
             modelBuilder.Entity("Photonne.Server.Api.Shared.Models.Folder", b =>
                 {
+                    b.HasOne("Photonne.Server.Api.Shared.Models.Asset", "CoverAsset")
+                        .WithMany()
+                        .HasForeignKey("CoverAssetId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Photonne.Server.Api.Shared.Models.ExternalLibrary", "ExternalLibrary")
                         .WithMany()
                         .HasForeignKey("ExternalLibraryId")
@@ -2115,6 +2125,8 @@ namespace Photonne.Server.Api.Migrations
                         .WithMany("SubFolders")
                         .HasForeignKey("ParentFolderId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CoverAsset");
 
                     b.Navigation("ExternalLibrary");
 

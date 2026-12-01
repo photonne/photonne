@@ -11,7 +11,10 @@ data class FolderSummary(
     val parentFolderId: String? = null,
     @Serializable(with = FlexibleInstantSerializer::class) val createdAt: Instant,
     val assetCount: Int = 0,
+    /** The cover: the photo chosen by hand, else the newest one. */
     val firstAssetId: String? = null,
+    /** [firstAssetId] was chosen by hand (server 2.20+; false from an older one). */
+    val hasCustomCover: Boolean = false,
     val previewAssetIds: List<String> = emptyList(),
     val isShared: Boolean = false,
     val isOwner: Boolean = true,
@@ -34,4 +37,12 @@ data class FolderSummary(
     // Servidores antiguos no lo envían → null, y se ordena por pinnedAt.
     val pinPosition: Int? = null,
     val subFolders: List<FolderSummary> = emptyList()
+)
+
+/** A folder's cover after choosing or clearing it. */
+@Serializable
+data class FolderCoverResult(
+    val folderId: String,
+    val firstAssetId: String? = null,
+    val hasCustomCover: Boolean = false
 )

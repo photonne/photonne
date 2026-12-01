@@ -35,6 +35,7 @@ const folder = (overrides: Partial<FolderResponse>): FolderResponse => ({
 	assetCount: 0,
 	firstAssetId: null,
 	previewAssetIds: [],
+	hasCustomCover: false,
 	isShared: false,
 	isOwner: true,
 	canWrite: true,

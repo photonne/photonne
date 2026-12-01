@@ -128,6 +128,12 @@ public class ApplicationDbContext : DbContext
                 .HasForeignKey(e => e.ParentFolderId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            entity.HasOne(e => e.CoverAsset)
+                .WithMany()
+                .HasForeignKey(e => e.CoverAssetId)
+                .OnDelete(DeleteBehavior.SetNull);
+            entity.HasIndex(e => e.CoverAssetId);
+
             entity.HasOne(e => e.ExternalLibrary)
                 .WithMany()
                 .HasForeignKey(e => e.ExternalLibraryId)

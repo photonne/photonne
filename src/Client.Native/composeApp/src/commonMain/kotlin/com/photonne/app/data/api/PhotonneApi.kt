@@ -821,6 +821,12 @@ interface PhotonneApi {
     suspend fun deleteFolder(folderId: String)
     suspend fun setFolderDiscoveryIncluded(folderId: String, included: Boolean)
     suspend fun setFolderPinned(folderId: String, pinned: Boolean)
+
+    /** Chooses one of the folder's own photos as its cover. */
+    suspend fun setFolderCover(folderId: String, assetId: String): com.photonne.app.data.models.FolderCoverResult
+
+    /** Goes back to the automatic cover (the folder's newest photo). */
+    suspend fun clearFolderCover(folderId: String): com.photonne.app.data.models.FolderCoverResult
     suspend fun listFolderPermissions(folderId: String): List<AlbumPermission>
     suspend fun setFolderPermission(
         folderId: String,
@@ -2632,6 +2638,24 @@ class PhotonneApiClient(
         if (response.status != HttpStatusCode.OK) {
             throw response.apiException("Folder timeline visibility update failed (${response.status.value})")
         }
+    }
+
+    override suspend fun setFolderCover(
+        folderId: String,
+        assetId: String
+    ): com.photonne.app.data.models.FolderCoverResult {
+        val response: HttpResponse = client.put("$baseUrl/api/folders/$folderId/cover") {
+            contentType(ContentType.Application.Json)
+            setBody(SetCoverRequest(assetId = assetId))
+        }
+        response.ensureSuccess { "Set folder cover failed ($it)" }
+        return response.body()
+    }
+
+    override suspend fun clearFolderCover(folderId: String): com.photonne.app.data.models.FolderCoverResult {
+        val response: HttpResponse = client.delete("$baseUrl/api/folders/$folderId/cover")
+        response.ensureSuccess { "Clear folder cover failed ($it)" }
+        return response.body()
     }
 
     override suspend fun setFolderPinned(folderId: String, pinned: Boolean) {

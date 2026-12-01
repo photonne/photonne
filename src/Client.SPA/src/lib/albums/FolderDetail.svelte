@@ -8,9 +8,11 @@
 	import LibraryPickerDialog from '#lib/actions/LibraryPickerDialog.svelte';
 	import {
 		apiErrorCode,
+		clearFolderCover,
 		deleteFolder,
 		getFolderAssets,
 		removeFolderAssets,
+		setFolderCover,
 		setFolderDiscoveryVisibility
 	} from '#lib/api/index.js';
 	import {
@@ -117,11 +119,37 @@
 		);
 	}
 
+	// The cover is the folder's newest photo unless one was chosen; going back
+	// to the automatic one is in the menu while there is a chosen one.
+	async function setCover(assetId: string | undefined, selection?: Selection) {
+		if (!assetId) return;
+		const { error } = await setFolderCover({ path: { folderId }, body: { assetId } });
+		if (error) {
+			toasts.error(m.action_failed());
+			return;
+		}
+		selection?.clear();
+		invalidateFolders(queryClient, folderId);
+		toasts.show(m.albums_cover_set());
+	}
+
+	async function resetCover() {
+		const { error } = await clearFolderCover({ path: { folderId } });
+		if (error) {
+			toasts.error(m.action_failed());
+			return;
+		}
+		invalidateFolders(queryClient, folderId);
+		toasts.show(m.folders_cover_reset_done());
+	}
+
 	const menu = $derived.by(() => {
 		if (!folder) return [];
 		const items: MenuEntry[] = [];
 		if (canWrite && !isLibrary)
 			items.push({ label: m.folders_edit(), icon: 'edit', run: () => (editing = true) });
+		if (canWrite && folder.hasCustomCover)
+			items.push({ label: m.folders_cover_reset(), icon: { path: icons.cover }, run: resetCover });
 		if (folder.isOwner)
 			items.push({
 				label: m.albums_share_people(),
@@ -367,7 +395,32 @@
 			{/if}
 		{/snippet}
 
+		{#snippet viewerExtra(assetId: string)}
+			{#if canWrite}
+				<button
+					type="button"
+					class="icon-btn viewer-action"
+					title={m.albums_set_cover()}
+					aria-label={m.albums_set_cover()}
+					onclick={() => setCover(assetId)}
+				>
+					<Icon path={icons.cover} />
+				</button>
+			{/if}
+		{/snippet}
+
 		{#snippet selectionActions(selection: Selection, batch: BatchActions)}
+			{#if canWrite && selection.size === 1}
+				<button
+					type="button"
+					class="icon-btn"
+					title={m.albums_set_cover()}
+					aria-label={m.albums_set_cover()}
+					onclick={() => setCover([...selection.ids][0], selection)}
+				>
+					<Icon path={icons.cover} />
+				</button>
+			{/if}
 			{#if canWrite && !isLibrary}
 				<button
 					type="button"

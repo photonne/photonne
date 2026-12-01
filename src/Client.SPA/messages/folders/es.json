@@ -4,6 +4,8 @@
 	"folders_breadcrumb": "Ruta de la carpeta",
 	"folders_create": "Crear",
 	"folders_created": "Carpeta «{name}» creada",
+	"folders_cover_reset": "Volver a la portada automática",
+	"folders_cover_reset_done": "La portada vuelve a ser la foto más reciente",
 	"folders_delete": "Eliminar carpeta",
 	"folders_delete_message": [
 		{
