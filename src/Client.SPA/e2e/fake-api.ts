@@ -315,6 +315,7 @@ const folders = [
 		assetCount: 40,
 		firstAssetId: null,
 		previewAssetIds: [],
+		hasCustomCover: false,
 		isShared: false,
 		isOwner: true,
 		canWrite: true,

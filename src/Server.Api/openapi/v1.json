@@ -9190,6 +9190,124 @@
         ]
       }
     },
+    "/api/folders/{folderId}/cover": {
+      "put": {
+        "tags": [
+          "Folders"
+        ],
+        "description": "Chooses one of the folder\u0027s photos as its cover, instead of the newest one",
+        "operationId": "SetFolderCover",
+        "parameters": [
+          {
+            "name": "folderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetFolderCoverRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderCoverResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Folders"
+        ],
+        "description": "Goes back to the automatic cover (the folder\u0027s newest photo)",
+        "operationId": "ClearFolderCover",
+        "parameters": [
+          {
+            "name": "folderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderCoverResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/folders/{folderId}/pin": {
       "put": {
         "tags": [
@@ -15117,6 +15235,30 @@
           }
         }
       },
+      "FolderCoverResponse": {
+        "required": [
+          "folderId",
+          "firstAssetId",
+          "hasCustomCover"
+        ],
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstAssetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "hasCustomCover": {
+            "type": "boolean"
+          }
+        }
+      },
       "FolderDiscoveryVisibilityResponse": {
         "required": [
           "folderId",
@@ -15235,6 +15377,7 @@
           "createdAt",
           "assetCount",
           "firstAssetId",
+          "hasCustomCover",
           "previewAssetIds",
           "isShared",
           "isOwner",
@@ -15281,6 +15424,9 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "hasCustomCover": {
+            "type": "boolean"
           },
           "previewAssetIds": {
             "type": "array",
@@ -18252,6 +18398,15 @@
           },
           "isFavorite": {
             "type": "boolean"
+          }
+        }
+      },
+      "SetFolderCoverRequest": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },

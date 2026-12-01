@@ -98,6 +98,14 @@ public class FoldersEndpoint : IEndpoint
             .WithName("MoveFoldersBatch")
             .WithDescription("Moves several folders under one parent (or to the root) in one request, each keeping its name; a folder inside another of the batch travels with it");
 
+        group.MapPut("{folderId}/cover", SetFolderCover)
+            .WithName("SetFolderCover")
+            .WithDescription("Chooses one of the folder's photos as its cover, instead of the newest one");
+
+        group.MapDelete("{folderId}/cover", ClearFolderCover)
+            .WithName("ClearFolderCover")
+            .WithDescription("Goes back to the automatic cover (the folder's newest photo)");
+
         group.MapPut("{folderId}/pin", PinFolder)
             .WithName("PinFolder")
             .WithDescription("Pins a folder for the current user only (idempotent)");
@@ -216,6 +224,7 @@ public class FoldersEndpoint : IEndpoint
             CreatedAt = rootFolder.CreatedAt,
             AssetCount = SummaryOf(librarySummaries, rootFolder.Id).Count,
             FirstAssetId = SummaryOf(librarySummaries, rootFolder.Id).FirstId,
+            HasCustomCover = SummaryOf(librarySummaries, rootFolder.Id).HasCustomCover,
             PreviewAssetIds = SummaryOf(librarySummaries, rootFolder.Id).PreviewIds,
             IsOwner = false,
             CanWrite = libAccess[rootFolder.Id].CanWrite,
@@ -234,6 +243,7 @@ public class FoldersEndpoint : IEndpoint
                 CreatedAt = sf.CreatedAt,
                 AssetCount = libRecursiveCounts.GetValueOrDefault(sf.Id, SummaryOf(librarySummaries, sf.Id).Count),
                 FirstAssetId = SummaryOf(librarySummaries, sf.Id).FirstId,
+                HasCustomCover = SummaryOf(librarySummaries, sf.Id).HasCustomCover,
                 PreviewAssetIds = SummaryOf(librarySummaries, sf.Id).PreviewIds,
                 IsOwner = false,
                 CanWrite = libAccess.GetValueOrDefault(sf.Id).CanWrite,
@@ -318,6 +328,7 @@ public class FoldersEndpoint : IEndpoint
                 CreatedAt = f.CreatedAt,
                 AssetCount = SummaryOf(summaries, f.Id).Count,
                 FirstAssetId = SummaryOf(summaries, f.Id).FirstId,
+                HasCustomCover = SummaryOf(summaries, f.Id).HasCustomCover,
                 PreviewAssetIds = SummaryOf(summaries, f.Id).PreviewIds,
                 IsOwner = OwnsByPath(f.Path, usernameToIdMap, userId)
                     || (isAdmin && IsInSharedSpace(f.Path))
@@ -445,6 +456,7 @@ public class FoldersEndpoint : IEndpoint
             CreatedAt = folder.CreatedAt,
             AssetCount = SummaryOf(summaries, folder.Id).Count,
             FirstAssetId = SummaryOf(summaries, folder.Id).FirstId,
+            HasCustomCover = SummaryOf(summaries, folder.Id).HasCustomCover,
             PreviewAssetIds = SummaryOf(summaries, folder.Id).PreviewIds,
             IsOwner = ownerIdFromPath == userId
                 || (isAdmin && IsInSharedSpace(folder.Path))
@@ -467,6 +479,7 @@ public class FoldersEndpoint : IEndpoint
                 CreatedAt = sf.CreatedAt,
                 AssetCount = recursiveCounts.GetValueOrDefault(sf.Id, SummaryOf(summaries, sf.Id).Count),
                 FirstAssetId = SummaryOf(summaries, sf.Id).FirstId,
+                HasCustomCover = SummaryOf(summaries, sf.Id).HasCustomCover,
                 PreviewAssetIds = SummaryOf(summaries, sf.Id).PreviewIds,
                 IsOwner = OwnsByPath(sf.Path, usernameToIdMap, userId)
                     || (isAdmin && IsInSharedSpace(sf.Path))
@@ -639,6 +652,7 @@ public class FoldersEndpoint : IEndpoint
                 CreatedAt = f.CreatedAt,
                 AssetCount = SummaryOf(summaries, f.Id).Count,
                 FirstAssetId = SummaryOf(summaries, f.Id).FirstId,
+                HasCustomCover = SummaryOf(summaries, f.Id).HasCustomCover,
                 PreviewAssetIds = SummaryOf(summaries, f.Id).PreviewIds,
                 IsOwner = OwnsByPath(f.Path, usernameToIdMap, userId)
                     || (isAdmin && IsInSharedSpace(f.Path))
@@ -1140,6 +1154,86 @@ public class FoldersEndpoint : IEndpoint
         }
 
         return TypedResults.NoContent();
+    }
+
+    /// <summary>
+    /// The cover is folder metadata, so it takes the same right as renaming:
+    /// writing in the folder. The photo has to be one of the folder's own live
+    /// photos (not one of a subfolder's).
+    /// </summary>
+    private async Task<Results<Ok<FolderCoverResponse>, UnauthorizedHttpResult, NotFound<ApiError>, ForbidHttpResult, BadRequest<ApiError>>> SetFolderCover(
+        [FromServices] ApplicationDbContext dbContext,
+        [FromServices] IMemoryCache cache,
+        [FromRoute] Guid folderId,
+        [FromBody] SetFolderCoverRequest? request,
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(user, out var userId))
+            return TypedResults.Unauthorized();
+        if (request == null || request.AssetId == Guid.Empty)
+            return TypedResults.BadRequest(new ApiError("Falta la foto de la portada.", "request_body_required"));
+
+        var folder = await dbContext.Folders.FirstOrDefaultAsync(f => f.Id == folderId, cancellationToken);
+        if (folder == null || !await CanReadFolderAsync(dbContext, userId, folderId, user.IsInRole("Admin"), cancellationToken))
+            return TypedResults.NotFound(new ApiError("Carpeta no encontrada.", "folder_not_found"));
+        if (!await CanWriteFolderAsync(dbContext, userId, folderId, user.IsInRole("Admin"), cancellationToken))
+            return TypedResults.Forbid();
+
+        var trashed = IsBinPath(folder.Path);
+        var inFolder = await dbContext.Assets.AnyAsync(
+            a => a.Id == request.AssetId && a.FolderId == folderId &&
+                 (trashed ? a.DeletedAt != null : a.DeletedAt == null),
+            cancellationToken);
+        if (!inFolder)
+            return TypedResults.BadRequest(new ApiError("La foto tiene que estar en esta carpeta.", "cover_not_in_folder"));
+
+        folder.CoverAssetId = request.AssetId;
+        await dbContext.SaveChangesAsync(cancellationToken);
+        cache.Remove($"folders:list:{userId}");
+        cache.Remove($"folders:tree:{userId}");
+
+        return TypedResults.Ok(new FolderCoverResponse
+        {
+            FolderId = folderId,
+            FirstAssetId = request.AssetId,
+            HasCustomCover = true
+        });
+    }
+
+    private async Task<Results<Ok<FolderCoverResponse>, UnauthorizedHttpResult, NotFound<ApiError>, ForbidHttpResult>> ClearFolderCover(
+        [FromServices] ApplicationDbContext dbContext,
+        [FromServices] IMemoryCache cache,
+        [FromRoute] Guid folderId,
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(user, out var userId))
+            return TypedResults.Unauthorized();
+
+        var folder = await dbContext.Folders.FirstOrDefaultAsync(f => f.Id == folderId, cancellationToken);
+        if (folder == null || !await CanReadFolderAsync(dbContext, userId, folderId, user.IsInRole("Admin"), cancellationToken))
+            return TypedResults.NotFound(new ApiError("Carpeta no encontrada.", "folder_not_found"));
+        if (!await CanWriteFolderAsync(dbContext, userId, folderId, user.IsInRole("Admin"), cancellationToken))
+            return TypedResults.Forbid();
+
+        if (folder.CoverAssetId != null)
+        {
+            folder.CoverAssetId = null;
+            await dbContext.SaveChangesAsync(cancellationToken);
+            cache.Remove($"folders:list:{userId}");
+            cache.Remove($"folders:tree:{userId}");
+        }
+
+        // The automatic cover it goes back to, so the client updates in place.
+        var summary = SummaryOf(
+            await GetFolderAssetSummariesAsync(dbContext, [folder], binAware: true, cancellationToken), folderId);
+        return TypedResults.Ok(new FolderCoverResponse
+        {
+            FolderId = folderId,
+            FirstAssetId = summary.FirstId,
+            HasCustomCover = false
+        });
     }
 
     private async Task<Results<Ok<FolderPinResponse>, UnauthorizedHttpResult, NotFound<ApiError>>> PinFolder(
@@ -1697,10 +1791,15 @@ public class FoldersEndpoint : IEndpoint
         return allFolders.Where(f => allowedIds.Contains(f.Id)).ToList();
     }
 
-    /// <summary>What a folder card shows of its own photos: how many and the newest few.</summary>
-    internal sealed record FolderAssetSummary(int Count, List<Guid> PreviewIds)
+    /// <summary>
+    /// What a folder card shows of its own photos: how many, the newest few
+    /// and, when one was chosen and is still in the folder, its cover.
+    /// </summary>
+    internal sealed record FolderAssetSummary(int Count, List<Guid> PreviewIds, Guid? CoverId = null)
     {
-        public Guid? FirstId => PreviewIds.Count > 0 ? PreviewIds[0] : null;
+        /// <summary>The cover: the chosen one, else the newest photo.</summary>
+        public Guid? FirstId => CoverId ?? (PreviewIds.Count > 0 ? PreviewIds[0] : null);
+        public bool HasCustomCover => CoverId != null;
     }
 
     private const int FolderPreviewCount = 4;
@@ -1741,11 +1840,17 @@ public class FoldersEndpoint : IEndpoint
                         .OrderByDescending(a => a.ScannedAt).ThenByDescending(a => a.FileModifiedAt)
                         .Select(a => a.Id)
                         .Take(FolderPreviewCount)
-                        .ToList()
+                        .ToList(),
+                    // The chosen cover only while it is still one of the
+                    // folder's live photos; otherwise the automatic one.
+                    CoverId = f.Assets
+                        .Where(a => a.Id == f.CoverAssetId && (trashed ? a.DeletedAt != null : a.DeletedAt == null))
+                        .Select(a => (Guid?)a.Id)
+                        .FirstOrDefault()
                 })
                 .ToListAsync(ct);
             foreach (var row in rows)
-                summaries[row.Id] = new FolderAssetSummary(row.Count, row.PreviewIds);
+                summaries[row.Id] = new FolderAssetSummary(row.Count, row.PreviewIds, row.CoverId);
         }
         return summaries;
     }

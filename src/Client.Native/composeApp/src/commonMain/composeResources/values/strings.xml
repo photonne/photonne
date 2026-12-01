@@ -829,6 +829,9 @@
     <!-- El ámbito real no es solo el timeline: la carpeta desaparece también de
          Recuerdos, del buscador y de los álbumes inteligentes, pero se sigue
          pudiendo abrir y administrar en Carpetas. -->
+    <string name="folder_cover_set">Portada actualizada</string>
+    <string name="folder_cover_reset">Volver a la portada automática</string>
+    <string name="folder_cover_reset_done">La portada vuelve a ser la foto más reciente</string>
     <string name="folder_discovery_remove">Quitar de mis fotos</string>
     <string name="folder_discovery_add">Añadir a mis fotos</string>
     <string name="folder_discovery_excluded_badge">Solo administración</string>

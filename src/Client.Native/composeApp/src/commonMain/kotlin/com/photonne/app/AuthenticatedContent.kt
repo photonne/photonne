@@ -17,6 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.photonne.app.resources.upload_title
+import com.photonne.app.resources.folder_cover_reset_done
+import com.photonne.app.data.models.withCover
 import com.photonne.app.resources.album_converted
 import com.photonne.app.resources.folder_bring_photos_confirm
 import com.photonne.app.resources.folder_bring_photos_title
@@ -440,6 +442,9 @@ internal fun AuthenticatedOverlayDestination(host: AuthenticatedContentHost) {
             }
             appState.selectedTab == MainTab.Folders && appState.moreSubscreen == null -> {
                 val openedFolder = appState.selectedFolder
+                val coverResetMessage = org.jetbrains.compose.resources.stringResource(
+                    com.photonne.app.resources.Res.string.folder_cover_reset_done
+                )
                 if (openedFolder != null) {
                     // "Traer fotos": el selector de la biblioteca mueve lo elegido a esta carpeta.
                     var bringingPhotos by androidx.compose.runtime.saveable.rememberSaveable(openedFolder.id) {
@@ -547,7 +552,16 @@ internal fun AuthenticatedOverlayDestination(host: AuthenticatedContentHost) {
                                 } else null,
                                 onBringPhotos = bringPhotos,
                                 photoSort = folderDetailState.photoSort,
-                                onPhotoSortChange = folderDetailViewModel::setPhotoSort
+                                onPhotoSortChange = folderDetailViewModel::setPhotoSort,
+                                onResetCover = if (openedFolder.hasCustomCover && openedFolder.canWrite) {
+                                    {
+                                        folderDetailViewModel.setCover(null) { cover ->
+                                            appState.selectedFolder = appState.selectedFolder?.withCover(cover)
+                                            appState.selectedFolder?.let(foldersViewModel::applyUpdate)
+                                            snackbarController.show(coverResetMessage)
+                                        }
+                                    }
+                                } else null
                             )
                         },
                         onBringPhotos = bringPhotos,

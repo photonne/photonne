@@ -9,6 +9,7 @@ import com.photonne.app.data.error.ErrorMessages
 import com.photonne.app.data.error.UiError
 import com.photonne.app.data.error.UiErrorFactory
 import com.photonne.app.data.folder.FoldersRepository
+import com.photonne.app.data.models.FolderCoverResult
 import com.photonne.app.data.models.FolderSummary
 import com.photonne.app.data.models.TimelineItem
 import com.photonne.app.ui.selection.SelectionPatch
@@ -190,6 +191,34 @@ class FolderDetailViewModel(
                         else it.copy(
                             isLoading = false,
                             error = errorFactory.from(error, "No se pudo cargar la carpeta")
+                        )
+                    }
+                }
+        }
+    }
+
+    /**
+     * Makes [assetId] the folder's cover, or with null goes back to the
+     * automatic one. [onDone] gets the cover now in place, to update the
+     * folder in the lists without reloading them.
+     */
+    fun setCover(assetId: String?, onDone: (FolderCoverResult) -> Unit = {}) {
+        val folderId = _state.value.folderId ?: return
+        if (_state.value.isBulkMutating) return
+        _state.update { it.copy(isBulkMutating = true, error = null) }
+        viewModelScope.launch {
+            runCatching {
+                if (assetId != null) repository.setCover(folderId, assetId) else repository.clearCover(folderId)
+            }
+                .onSuccess { cover ->
+                    _state.update { it.copy(isBulkMutating = false, selection = emptySet()) }
+                    onDone(cover)
+                }
+                .onFailure { error ->
+                    _state.update {
+                        it.copy(
+                            isBulkMutating = false,
+                            error = errorFactory.from(error, "No se pudo cambiar la portada")
                         )
                     }
                 }

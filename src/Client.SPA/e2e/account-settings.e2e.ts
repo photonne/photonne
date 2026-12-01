@@ -202,6 +202,7 @@ test('hides a shared folder from the timeline, with undo', async ({ page }) => {
 		assetCount: 120,
 		firstAssetId: null,
 		previewAssetIds: [],
+		hasCustomCover: false,
 		isShared: true,
 		isOwner: false,
 		canWrite: false,

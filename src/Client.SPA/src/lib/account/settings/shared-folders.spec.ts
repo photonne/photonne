@@ -12,6 +12,7 @@ function folder(id: string, path: string, extra: Partial<FolderResponse> = {}): 
 		assetCount: 3,
 		firstAssetId: null,
 		previewAssetIds: [],
+		hasCustomCover: false,
 		isShared: true,
 		isOwner: false,
 		canWrite: false,

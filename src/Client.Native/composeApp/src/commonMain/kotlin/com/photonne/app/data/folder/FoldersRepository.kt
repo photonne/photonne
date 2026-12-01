@@ -35,6 +35,10 @@ class FoldersRepository(
         api.setFolderDiscoveryIncluded(folderId, included)
     }
 
+    suspend fun setCover(folderId: String, assetId: String) = api.setFolderCover(folderId, assetId)
+
+    suspend fun clearCover(folderId: String) = api.clearFolderCover(folderId)
+
     suspend fun setPinned(folderId: String, pinned: Boolean) {
         api.setFolderPinned(folderId = folderId, pinned = pinned)
     }

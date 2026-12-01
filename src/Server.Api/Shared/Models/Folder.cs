@@ -23,6 +23,12 @@ public class Folder
     public Guid? ExternalLibraryId { get; set; }
     public ExternalLibrary? ExternalLibrary { get; set; }
 
+    // Portada elegida a mano. Solo cuenta mientras la foto siga viva en esta
+    // carpeta: si se mueve o va a la papelera, la portada vuelve a ser la
+    // automática (la foto más reciente) sin tocar esta columna.
+    public Guid? CoverAssetId { get; set; }
+    public Asset? CoverAsset { get; set; }
+
     // Navigation properties
     public ICollection<FolderPermission> Permissions { get; set; } = new List<FolderPermission>();
     public ICollection<Asset> Assets { get; set; } = new List<Asset>();

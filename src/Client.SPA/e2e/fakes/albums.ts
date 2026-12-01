@@ -72,6 +72,7 @@ function folder(
 		assetCount: 0,
 		firstAssetId: null,
 		previewAssetIds: [],
+		hasCustomCover: false,
 		isShared: false,
 		isOwner: true,
 		canWrite: true,
@@ -185,7 +186,8 @@ function seed(): AlbumsState {
 				name: 'Camera',
 				path: '/assets/users/ana/Camera',
 				assetCount: 20,
-				previewAssetIds: june.slice(0, 1)
+				previewAssetIds: june.slice(0, 1),
+				hasCustomCover: false
 			}),
 			folder({
 				id: 'folder-2',

@@ -21,6 +21,8 @@ import org.jetbrains.compose.resources.stringResource
 import com.photonne.app.ui.actions.AssetActionWorking
 import com.photonne.app.ui.main.ArchiveMode
 import com.photonne.app.ui.main.LocalSnackbarController
+import com.photonne.app.data.models.withCover
+import com.photonne.app.resources.folder_cover_set
 import com.photonne.app.ui.main.AssetSelectionBottomBar
 import com.photonne.app.ui.main.MainTab
 import kotlinx.coroutines.launch
@@ -276,6 +278,22 @@ internal fun buildBottomBar(host: AuthenticatedChromeHost): (@Composable () -> U
                             appState.selectedFolder?.externalLibraryId == null
                         ) {
                             { appState.showMoveSelectedAssets = true }
+                        } else null,
+                        // La portada de la carpeta, como la de un álbum: con una
+                        // sola foto y permiso de escritura (es un dato de la carpeta).
+                        onSetAsCover = if (folderDetailState.selection.size == 1 &&
+                            appState.selectedFolder?.canWrite == true
+                        ) {
+                            val coverSnackbar = LocalSnackbarController.current
+                            val coverSetMessage = stringResource(Res.string.folder_cover_set)
+                            val setCover: () -> Unit = {
+                                folderDetailViewModel.setCover(folderDetailState.selection.first()) { cover ->
+                                    appState.selectedFolder = appState.selectedFolder?.withCover(cover)
+                                    appState.selectedFolder?.let(foldersViewModel::applyUpdate)
+                                    coverSnackbar?.show(coverSetMessage)
+                                }
+                            }
+                            setCover
                         } else null
                     )
                 }
