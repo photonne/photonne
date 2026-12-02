@@ -30,10 +30,12 @@ Lo que más merece la pena repasar:
 
 ## Funciones que necesitan un cambio en el servidor
 
-- [ ] **Ver las fotos que ha subido cada invitado** de una solicitud de
-  fotos. Hoy el enlace solo lleva la cuenta (`uploadCount`); haría falta
-  guardar con qué enlace se subió cada foto y un endpoint que las liste. La
-  hoja «Compartir» del álbum ya enseña el número.
+- [x] ~~**Ver las fotos que ha subido cada invitado** de una solicitud de
+  fotos.~~ *Hecho (servidor 2.20, app 2.10): cada foto guarda el enlace por
+  el que llegó (`Asset.UploadedViaShareLinkId`) y
+  `GET /api/share/sent/{token}/uploads` las lista; «Ver las fotos» en la hoja
+  Compartir del álbum, en la web y en la app. Las subidas anteriores no
+  tienen la marca y solo cuentan como «no se pueden mostrar».*
 - [x] ~~**Insignias de Live Photo y favorito en el mapa.**~~ *Hecho (servidor
   2.19, app 2.9): `MapPointResponse` trae `isFavorite` e `isLivePhoto`.*
 - [x] ~~**Elegir a mano la portada de una carpeta.**~~ *Hecho (servidor 2.20,
