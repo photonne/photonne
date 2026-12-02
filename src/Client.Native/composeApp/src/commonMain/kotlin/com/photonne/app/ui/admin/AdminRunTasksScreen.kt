@@ -1625,7 +1625,7 @@ private fun SectionHeader(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = onToggle)
+            .clickable(role = Role.Button, onClick = onToggle)
             .semantics { heading() }
             .padding(horizontal = Spacing.xs)
             .padding(top = Spacing.lg, bottom = Spacing.sm),
@@ -1752,7 +1752,7 @@ private fun TaskRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .let { mod -> if (onOpen != null) mod.clickable(onClick = onOpen) else mod },
+            .let { mod -> if (onOpen != null) mod.clickable(role = Role.Button, onClick = onOpen) else mod },
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
             contentColor = contentColor

@@ -57,8 +57,10 @@ más allá de que compila.
 
 ## Deuda técnica pequeña (opcional)
 
-- [ ] **Accesibilidad**: `Role.Button` en los 119 `clickable` sin rol
-  (punto 47).
+- [x] ~~**Accesibilidad**: `Role.Button` en los `clickable` sin rol.~~ *Hecho:
+  los 80 que quedaban dicen qué son (botón; casilla o botón de opción en las
+  filas que alternan algo, ahora con `toggleable`/`selectable` y su estado),
+  y `ClickableRolesTest` falla si se añade uno sin rol.*
 - [ ] **Tokens**: `IconSize.` en los `.size(N.dp)` que son iconos; los
   valores fuera de escala (6, 10, 14, 20 dp) son decisión de diseño
   (punto 46).

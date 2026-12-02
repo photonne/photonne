@@ -1,5 +1,6 @@
 package com.photonne.app.ui.main
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.clickable
@@ -492,7 +493,7 @@ private fun MoreHeaderCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(
+                .clickable(role = Role.Button, 
                     onClickLabel = stringResource(Res.string.account_section_profile),
                     onClick = onOpenProfile
                 )

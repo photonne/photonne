@@ -1886,7 +1886,7 @@ private fun LivePhotoBadge(
     // difuminar de verdad; cae al gris sólido de reserva. Es un badge, no un
     // menú, así que basta con unificar el color y va sin sombra.
     ChromePill(
-        modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
+        modifier = if (onClick != null) modifier.clickable(role = Role.Button, onClick = onClick) else modifier,
         elevation = 0.dp,
         baseColor = ViewerChromeColor,
         contentColor = PhotonneColors.onScrim
@@ -2049,7 +2049,7 @@ private fun AssetMetadataPanel(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     modifier = if (onPlace != null && placeId != null) {
-                        Modifier.clickable(onClickLabel = placePhotos) { onPlace(placeId, exif.placeName ?: place) }
+                        Modifier.clickable(role = Role.Button, onClickLabel = placePhotos) { onPlace(placeId, exif.placeName ?: place) }
                     } else Modifier
                 ) {
                     Icon(
@@ -2313,7 +2313,7 @@ private fun FacesSection(
                             .size(56.dp)
                             .clip(androidx.compose.foundation.shape.CircleShape)
                             .background(MaterialTheme.colorScheme.surface)
-                            .clickable {
+                            .clickable (role = Role.Button) {
                                 if (personId != null) onOpenPerson(personId) else onOpenFaces()
                             }
                     )
@@ -2470,7 +2470,7 @@ private fun TagChip(label: String, onRemove: (() -> Unit)?, onClick: (() -> Unit
         color = MaterialTheme.colorScheme.surfaceVariant,
         // El nombre lleva a sus fotos; la ✕, si la hay, sigue siendo su propio botón.
         modifier = if (onClick != null) {
-            Modifier.clip(PillShape).clickable(onClickLabel = tagPhotos, onClick = onClick)
+            Modifier.clip(PillShape).clickable(role = Role.Button, onClickLabel = tagPhotos, onClick = onClick)
         } else Modifier
     ) {
         Row(
@@ -2492,7 +2492,7 @@ private fun TagChip(label: String, onRemove: (() -> Unit)?, onClick: (() -> Unit
                         // Zona táctil de 28 dp; el glifo se queda en 16 con el padding.
                         .size(28.dp)
                         .clip(androidx.compose.foundation.shape.CircleShape)
-                        .clickable { onRemove() }
+                        .clickable (role = Role.Button) { onRemove() }
                         .padding(6.dp)
                 )
             }
@@ -2664,7 +2664,7 @@ private fun RelatedAssetsRow(
                         .size(84.dp)
                         .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable { onOpenAsset(item) }
+                        .clickable (role = Role.Button) { onOpenAsset(item) }
                 )
             }
         }
@@ -2731,7 +2731,7 @@ private fun MetadataInfoRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .let { if (onClick != null) it.clickable(onClickLabel = clickLabel, onClick = onClick) else it },
+            .let { if (onClick != null) it.clickable(role = Role.Button, onClickLabel = clickLabel, onClick = onClick) else it },
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
@@ -2853,7 +2853,7 @@ private fun LocationMap(
                         else -> MapBackgroundLight
                     }
                 )
-                .clickable { if (onOpenMap != null) onOpenMap() else openExternalUrl(mapsUrl) }
+                .clickable (role = Role.Button) { if (onOpenMap != null) onOpenMap() else openExternalUrl(mapsUrl) }
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val tilePx = with(density) { MAP_TILE_DP.toPx() }
@@ -2943,7 +2943,7 @@ private fun LocationMap(
                         .heightIn(min = 36.dp)
                         .clip(MaterialTheme.shapes.extraSmall)
                         .background(PhotonneColors.scrimMedium)
-                        .clickable { openExternalUrl(mapsUrl) }
+                        .clickable (role = Role.Button) { openExternalUrl(mapsUrl) }
                         .padding(horizontal = 10.dp, vertical = Spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
@@ -3230,7 +3230,7 @@ private fun AssetThumbnailStrip(
                         }
                         .clip(MaterialTheme.shapes.extraSmall)
                         .background(PhotonneColors.scrimLight)
-                        .clickable { onThumbnailClick(index) }
+                        .clickable (role = Role.Button) { onThumbnailClick(index) }
                 ) {
                     AssetThumbnailImage(
                         item = item,

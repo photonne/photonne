@@ -1,5 +1,6 @@
 package com.photonne.app.ui.memories
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.photonne.app.ui.theme.PhotonneColors
 import androidx.compose.animation.core.LinearEasing
@@ -248,7 +249,7 @@ internal fun BigMemoryCard(
         },
         modifier = modifier
             .aspectRatio(BigCardAspect)
-            .clickable(enabled = !isOpening, onClick = onClick),
+            .clickable(role = Role.Button, enabled = !isOpening, onClick = onClick),
     ) {
         if (isOpening) OpeningScrim()
     }
@@ -433,7 +434,7 @@ internal fun MemoryRowCard(
         title = memory.cardLabel ?: memory.title,
         subtitle = null,
         compact = true,
-        modifier = modifier.clickable(enabled = !isOpening, onClick = onClick),
+        modifier = modifier.clickable(role = Role.Button, enabled = !isOpening, onClick = onClick),
     ) {
         // The feed carries a cover, not the photos — opening one is a
         // round-trip, so say so rather than looking dead under the finger.

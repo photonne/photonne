@@ -1,5 +1,7 @@
 package com.photonne.app.ui.folder
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,12 +101,18 @@ fun FolderFormDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(enabled = !isSubmitting) { isSharedSpace = !isSharedSpace },
+                        .toggleable(
+                            value = isSharedSpace,
+                            enabled = !isSubmitting,
+                            role = Role.Checkbox,
+                            onValueChange = { isSharedSpace = it }
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Checkbox(
                         checked = isSharedSpace,
-                        onCheckedChange = { isSharedSpace = it },
+                        // La fila entera es el control: una sola parada para el lector.
+                        onCheckedChange = null,
                         enabled = !isSubmitting
                     )
                     Spacer(Modifier.width(Spacing.xs))

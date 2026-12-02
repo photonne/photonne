@@ -1,5 +1,6 @@
 package com.photonne.app.ui.people
 
+import androidx.compose.ui.semantics.Role
 import com.photonne.app.resources.person_memories_together
 import com.photonne.app.ui.theme.Spacing
 import androidx.compose.ui.semantics.semantics
@@ -281,7 +282,7 @@ private fun PersonMemoriesHeader(
                         compact = true,
                         modifier = Modifier
                             .size(PairCardSize)
-                            .clickable(enabled = openingId != pair.id) { onOpen(pair) }
+                            .clickable(role = Role.Button, enabled = openingId != pair.id) { onOpen(pair) }
                     )
                 }
             }

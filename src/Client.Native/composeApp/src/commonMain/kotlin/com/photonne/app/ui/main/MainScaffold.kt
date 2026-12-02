@@ -879,7 +879,7 @@ fun TimelineTopBar(
                         Box(
                             modifier = Modifier
                                 .size(48.dp)
-                                .clickable { scope.launch { tooltipState.show() } },
+                                .clickable (role = Role.Button) { scope.launch { tooltipState.show() } },
                             contentAlignment = Alignment.Center
                         ) {
                             CircularProgressIndicator(

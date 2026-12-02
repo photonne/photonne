@@ -1,5 +1,6 @@
 package com.photonne.app.ui.utilities
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -180,7 +181,7 @@ private fun FolderRow(
             .fillMaxWidth()
             .padding(start = indent)
             // Tocar la fila abre la carpeta; solo el chevron despliega.
-            .clickable(onClick = onOpen),
+            .clickable(role = Role.Button, onClick = onOpen),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
@@ -196,7 +197,7 @@ private fun FolderRow(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(CircleShape)
-                    .clickable(enabled = hasChildren, onClick = onToggle),
+                    .clickable(role = Role.Button, enabled = hasChildren, onClick = onToggle),
                 contentAlignment = Alignment.Center
             ) {
                 if (hasChildren) {

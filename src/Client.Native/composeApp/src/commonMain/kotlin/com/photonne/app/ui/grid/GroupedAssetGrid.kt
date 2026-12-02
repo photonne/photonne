@@ -588,7 +588,7 @@ private fun SkeletonCellsRow(
         modifier = modifier
             .fillMaxWidth()
             .height(entry.rowHeightDp.dp)
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
     ) {
         repeat(entry.cellCount) { i ->
             if (i > 0) Spacer(Modifier.width(spacing))

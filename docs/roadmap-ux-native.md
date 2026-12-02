@@ -243,7 +243,9 @@ Cerrada en la rama `claude/roadmap-ux-pendientes` (2026-09-20): 52 (`7946f0a`),
 
 - **46**: `IconSize.` en los `.size(N.dp)` que sean iconos, y los valores fuera
   de escala (6, 10, 14, 20 dp), que ya son decisión de diseño.
-- **47**: `Role.Button` en los 119 `clickable` sin rol.
+- ~~**47**: `Role.Button` en los 119 `clickable` sin rol.~~ *Hecho: los 80
+  que quedaban llevan rol (botón, casilla o botón de opción con su estado) y
+  `ClickableRolesTest` (androidUnitTest) lo vigila.*
 - **50**: `WindowSizeClass` (dependencia nueva) si algún día hace falta más que
   `GridCells.Adaptive` y `contentWidth()`.
 - ~~**44**: el cromo acoplado de DeviceAssetPreview y Subida.~~ *Hecho: Subir

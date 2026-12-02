@@ -1,5 +1,7 @@
 package com.photonne.app.ui.login
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -326,13 +328,16 @@ private fun CredentialsStep(state: LoginUiState, viewModel: LoginViewModel) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = !state.isSubmitting) {
-                viewModel.onRememberMeChange(!state.rememberMe)
-            }
+            .toggleable(
+                value = state.rememberMe,
+                enabled = !state.isSubmitting,
+                role = Role.Checkbox,
+                onValueChange = { viewModel.onRememberMeChange(it) }
+            )
     ) {
         Checkbox(
             checked = state.rememberMe,
-            onCheckedChange = { viewModel.onRememberMeChange(it) },
+            onCheckedChange = null,
             enabled = !state.isSubmitting
         )
         Text(

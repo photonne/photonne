@@ -1,5 +1,6 @@
 package com.photonne.app.ui.admin
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -360,7 +361,7 @@ private fun FailureCard(
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenAsset)
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenAsset)
             )
             Spacer(Modifier.height(Spacing.xs))
             Text(

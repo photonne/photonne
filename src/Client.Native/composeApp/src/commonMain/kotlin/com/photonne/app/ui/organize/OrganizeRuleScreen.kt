@@ -1,5 +1,7 @@
 package com.photonne.app.ui.organize
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -247,7 +249,7 @@ private fun DestinationRow(path: String?, onClick: () -> Unit) {
     Surface(
         tonalElevation = 2.dp,
         shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = Spacing.md, vertical = 14.dp),
@@ -275,10 +277,10 @@ private fun OrganizeByYearRow(checked: Boolean, onToggle: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onToggle(!checked) },
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onToggle),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = checked, onCheckedChange = onToggle)
+        Checkbox(checked = checked, onCheckedChange = null)
         Spacer(Modifier.size(4.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.organize_move_by_year_label), style = MaterialTheme.typography.bodyLarge)

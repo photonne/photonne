@@ -1,5 +1,6 @@
 package com.photonne.app.ui.utilities
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
@@ -324,7 +325,7 @@ private fun LargeFileRow(
                 color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                 shape = CardDefaults.shape
             )
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer
             else MaterialTheme.colorScheme.surfaceVariant

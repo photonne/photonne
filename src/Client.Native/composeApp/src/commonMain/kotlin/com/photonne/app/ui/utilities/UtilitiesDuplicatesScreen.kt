@@ -1,5 +1,6 @@
 package com.photonne.app.ui.utilities
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
@@ -352,7 +353,7 @@ private fun DuplicateAssetRow(
                 } else Color.Transparent,
                 shape = MaterialTheme.shapes.small
             )
-            .clickable(onClick = onToggle)
+            .clickable(role = Role.Button, onClick = onToggle)
             .padding(6.dp)
     ) {
         Box(

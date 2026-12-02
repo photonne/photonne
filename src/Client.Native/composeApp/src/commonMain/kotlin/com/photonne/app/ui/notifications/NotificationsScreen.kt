@@ -1,5 +1,6 @@
 package com.photonne.app.ui.notifications
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -342,7 +343,7 @@ private fun NotificationRow(
             .fillMaxWidth()
             .background(rowBackground)
             .then(
-                if (onClick != null) Modifier.clickable(onClick = onClick)
+                if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick)
                 else Modifier
             )
             .padding(horizontal = Spacing.md, vertical = 14.dp),
