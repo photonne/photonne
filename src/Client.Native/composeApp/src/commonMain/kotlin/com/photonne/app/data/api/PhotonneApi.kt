@@ -771,6 +771,12 @@ interface PhotonneApi {
      */
     suspend fun getSentShares(includeInactive: Boolean = false): List<SentShareLink>
 
+    /**
+     * The photos guests uploaded through my request link [token]. Null on a
+     * server that doesn't record them yet (no such route).
+     */
+    suspend fun getShareUploads(token: String): com.photonne.app.data.models.ShareUploadsResult?
+
     /** Deletes the user's expired and used-up links; how many went (server 2.17+). */
     suspend fun deleteInactiveSentShares(): Int
     suspend fun createAlbumShare(
@@ -2417,6 +2423,15 @@ class PhotonneApiClient(
         if (response.status != HttpStatusCode.OK) {
             throw response.apiException("Listing share links failed (${response.status.value})")
         }
+        return response.body()
+    }
+
+    override suspend fun getShareUploads(token: String): com.photonne.app.data.models.ShareUploadsResult? {
+        val response: HttpResponse = client.get("$baseUrl/api/share/sent/$token/uploads")
+        if (response.status == HttpStatusCode.NotFound || response.status == HttpStatusCode.MethodNotAllowed) {
+            return null
+        }
+        response.ensureSuccess { "Listing guest uploads failed ($it)" }
         return response.body()
     }
 

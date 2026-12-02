@@ -114,6 +114,11 @@ public class Asset
     public Guid? FolderId { get; set; }
     public Folder? Folder { get; set; }
 
+    // El enlace de solicitud de fotos por el que lo subió un invitado; null si no
+    // vino de uno. Si el enlace se revoca (se borra), la marca se pierde.
+    public Guid? UploadedViaShareLinkId { get; set; }
+    public SharedLink? UploadedViaShareLink { get; set; }
+
     // External library support. Null = asset uploaded normally (managed by Photonne).
     public Guid? ExternalLibraryId { get; set; }
     public ExternalLibrary? ExternalLibrary { get; set; }

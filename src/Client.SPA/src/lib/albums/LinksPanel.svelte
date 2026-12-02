@@ -17,6 +17,7 @@
 	import { toasts } from '#lib/components/toasts.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
+	import GuestUploads from './GuestUploads.svelte';
 	import LinkForm from './LinkForm.svelte';
 	import {
 		absoluteShareUrl,
@@ -30,9 +31,11 @@
 	interface Props {
 		albumId: string;
 		onchanged: () => void;
+		/** Opens one of the photos guests sent; without it they aren't offered. */
+		onopenphoto?: (assetId: string) => void;
 	}
 
-	let { albumId, onchanged }: Props = $props();
+	let { albumId, onchanged, onopenphoto }: Props = $props();
 
 	const queryClient = useQueryClient();
 	const links = createQuery(() => listShareLinksOptions({ query: { albumId } }));
@@ -44,6 +47,8 @@
 	let busy = $state(false);
 	/** Token of the link waiting for a revoke confirmation. */
 	let revoking = $state<string | null>(null);
+	/** Token of the request link whose guest photos are unfolded. */
+	let showingUploads = $state<string | null>(null);
 
 	const dateFormat = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' });
 
@@ -189,6 +194,20 @@
 								<button type="button" class="btn sm" onclick={() => edit(link)}>
 									<Icon name="edit" size={16} />{m.albums_link_edit()}
 								</button>
+								{#if onopenphoto && link.allowUpload && link.uploadCount > 0}
+									<button
+										type="button"
+										class="btn sm"
+										aria-expanded={showingUploads === link.token}
+										onclick={() =>
+											(showingUploads = showingUploads === link.token ? null : link.token)}
+									>
+										<Icon name="photos" size={16} />
+										{showingUploads === link.token
+											? m.albums_link_guest_photos_hide()
+											: m.albums_link_guest_photos()}
+									</button>
+								{/if}
 								<button
 									type="button"
 									class="btn sm ghost revoke"
@@ -197,6 +216,9 @@
 									<Icon name="delete" size={16} />{m.albums_link_revoke()}
 								</button>
 							</div>
+							{#if onopenphoto && showingUploads === link.token}
+								<GuestUploads token={link.token} onopen={onopenphoto} />
+							{/if}
 						{/if}
 					{/if}
 				</li>

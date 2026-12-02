@@ -1776,6 +1776,52 @@
         ]
       }
     },
+    "/api/share/sent/{token}/uploads": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "description": "Lists the photos guests uploaded through one of the caller\u0027s photo request links, newest first",
+        "operationId": "GetShareLinkUploads",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareUploadsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/share/assets": {
       "post": {
         "tags": [
@@ -18941,6 +18987,30 @@
                 "$ref": "#/components/schemas/SharedAssetDto"
               }
             ]
+          }
+        }
+      },
+      "ShareUploadsResponse": {
+        "required": [
+          "uploadCount",
+          "notShown",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "uploadCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notShown": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineResponse"
+            }
           }
         }
       },

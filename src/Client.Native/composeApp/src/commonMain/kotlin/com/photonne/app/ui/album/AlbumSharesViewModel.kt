@@ -143,6 +143,33 @@ class AlbumSharesViewModel(
         }
     }
 
+    /**
+     * Loads the photos guests sent through the request link [token]; [onLoaded]
+     * gets null when the server doesn't record them (older than this feature).
+     */
+    fun guestUploads(
+        token: String,
+        onLoaded: (com.photonne.app.data.models.ShareUploadsResult?) -> Unit
+    ) {
+        if (_state.value.isMutating) return
+        _state.update { it.copy(isMutating = true, error = null) }
+        viewModelScope.launch {
+            runCatching { repository.shareUploads(token) }
+                .onSuccess { result ->
+                    _state.update { it.copy(isMutating = false) }
+                    onLoaded(result)
+                }
+                .onFailure { error ->
+                    _state.update {
+                        it.copy(
+                            isMutating = false,
+                            error = errorFactory.from(error, "No se pudieron cargar las fotos")
+                        )
+                    }
+                }
+        }
+    }
+
     fun revoke(token: String, onSuccess: () -> Unit = {}) {
         if (_state.value.isMutating) return
         _state.update { it.copy(isMutating = true, error = null) }

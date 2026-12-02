@@ -213,6 +213,9 @@
     <string name="album_share_sheet_title">Compartir «%1$s»</string>
     <string name="album_share_people">Personas</string>
     <string name="album_share_links">Enlaces</string>
+    <string name="share_guest_photos">Ver las fotos</string>
+    <string name="share_guest_photos_none">Ninguna foto de este enlace se puede mostrar: son anteriores a esta versión o están en la papelera.</string>
+    <string name="share_guest_photos_unsupported">Actualiza el servidor para ver las fotos de cada enlace.</string>
     <string name="share_action_qr">Ver código QR</string>
     <string name="share_qr_title">Código QR del enlace</string>
     <string name="share_qr_hint">Que lo escaneen con la cámara del móvil para abrir el álbum.</string>

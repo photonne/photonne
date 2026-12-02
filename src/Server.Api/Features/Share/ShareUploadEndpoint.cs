@@ -190,7 +190,8 @@ public class ShareUploadEndpoint : IEndpoint
                     createdUtc ?? modifiedUtc ?? fileInfo.CreationTimeUtc, seedTz),
                 ScannedAt = DateTime.UtcNow,
                 FolderId = folder?.Id,
-                OwnerId = owner.Id
+                OwnerId = owner.Id,
+                UploadedViaShareLinkId = link.Id
             };
 
             dbContext.Assets.Add(asset);

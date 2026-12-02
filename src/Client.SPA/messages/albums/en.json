@@ -79,6 +79,23 @@
 	"albums_link_allow_upload": "Allow uploads",
 	"albums_link_allow_upload_hint": "Anyone with the link can add photos to this album.",
 	"albums_link_copied": "Link copied",
+	"albums_link_guest_not_shown": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural",
+				"local countFormatted = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countFormatted} upload can’t be shown: it predates this version or is in the trash.",
+				"countPlural=other": "{countFormatted} uploads can’t be shown: they predate this version or are in the trash."
+			}
+		}
+	],
+	"albums_link_guest_photos": "See the photos",
+	"albums_link_guest_photos_empty": "No photo from this link is left.",
+	"albums_link_guest_photos_hide": "Hide the photos",
 	"albums_link_copy": "Copy",
 	"albums_link_copy_failed": "Couldn’t copy. Select the link and copy it yourself.",
 	"albums_link_create": "Create link",

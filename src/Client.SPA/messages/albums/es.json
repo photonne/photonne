@@ -79,6 +79,23 @@
 	"albums_link_allow_upload": "Permitir subir fotos",
 	"albums_link_allow_upload_hint": "Quien tenga el enlace podrá añadir fotos a este álbum.",
 	"albums_link_copied": "Enlace copiado",
+	"albums_link_guest_not_shown": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural",
+				"local countFormatted = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countFormatted} subida no se puede mostrar: es anterior a esta versión o está en la papelera.",
+				"countPlural=other": "{countFormatted} subidas no se pueden mostrar: son anteriores a esta versión o están en la papelera."
+			}
+		}
+	],
+	"albums_link_guest_photos": "Ver las fotos",
+	"albums_link_guest_photos_empty": "No queda ninguna foto de este enlace.",
+	"albums_link_guest_photos_hide": "Ocultar las fotos",
 	"albums_link_copy": "Copiar",
 	"albums_link_copy_failed": "No se ha podido copiar. Selecciona el enlace y cópialo a mano.",
 	"albums_link_create": "Crear enlace",

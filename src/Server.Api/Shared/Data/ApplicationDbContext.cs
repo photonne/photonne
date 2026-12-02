@@ -172,6 +172,11 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Asset>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity.HasOne(e => e.UploadedViaShareLink)
+                .WithMany()
+                .HasForeignKey(e => e.UploadedViaShareLinkId)
+                .OnDelete(DeleteBehavior.SetNull);
+            entity.HasIndex(e => e.UploadedViaShareLinkId);
             entity.Property(e => e.FileName).IsRequired().HasMaxLength(500);
             entity.Property(e => e.FullPath).IsRequired().HasMaxLength(1000);
             entity.Property(e => e.Checksum).IsRequired().HasMaxLength(64);

@@ -23,6 +23,8 @@ import com.photonne.app.resources.member_remove_confirm_action
 import com.photonne.app.resources.member_remove_confirm_message
 import com.photonne.app.resources.member_remove_confirm_title
 import com.photonne.app.resources.share_action_revoke
+import com.photonne.app.resources.share_guest_photos_none
+import com.photonne.app.resources.share_guest_photos_unsupported
 import com.photonne.app.resources.share_revoke_confirm_message
 import com.photonne.app.resources.share_revoke_confirm_title
 import com.photonne.app.resources.logout_confirm_pending_backup
@@ -525,7 +527,33 @@ private fun AlbumDialogs(host: AuthenticatedDialogsHost) {
                 onEditLink = { link -> appState.editingShareLink = link },
                 // Revocar mata el enlace para todo el mundo: confirma, como en
                 // "Mis enlaces".
-                onRevokeLink = { token -> appState.revokingShareToken = token }
+                onRevokeLink = { token -> appState.revokingShareToken = token },
+                // Las fotos de los invitados se abren en el visor, como las del álbum.
+                onOpenGuestPhotos = { link ->
+                    albumSharesViewModel.guestUploads(link.token) { uploads ->
+                        val items = uploads?.items.orEmpty()
+                        if (items.isNotEmpty()) {
+                            appState.showShares = false
+                            appState.assetDetail = AssetDetailContext(
+                                items = items,
+                                startIndex = 0,
+                                source = AssetDetailContext.Source.Album,
+                                hasMore = false,
+                                onLoadMore = {},
+                                onFavoriteChanged = { _, _ -> }
+                            )
+                        } else {
+                            coroutineScope.launch {
+                                snackbarController.show(
+                                    org.jetbrains.compose.resources.getString(
+                                        if (uploads == null) Res.string.share_guest_photos_unsupported
+                                        else Res.string.share_guest_photos_none
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
             )
         }
 

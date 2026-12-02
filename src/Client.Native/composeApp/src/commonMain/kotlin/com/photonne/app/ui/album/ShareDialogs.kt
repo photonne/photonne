@@ -28,6 +28,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -80,6 +81,7 @@ import com.photonne.app.resources.share_password_change
 import com.photonne.app.resources.share_password_keep
 import com.photonne.app.resources.share_password_remove
 import com.photonne.app.resources.share_title
+import com.photonne.app.resources.share_guest_photos
 import com.photonne.app.resources.share_action_qr
 import androidx.compose.material.icons.outlined.QrCode2
 import com.photonne.app.ui.main.LocalSnackbarController
@@ -113,7 +115,9 @@ internal fun ShareLinkRow(
     onEdit: () -> Unit,
     onRevoke: () -> Unit,
     /** Shows the link as a QR to scan; null hides the button. */
-    onQr: (() -> Unit)? = null
+    onQr: (() -> Unit)? = null,
+    /** Opens the photos guests sent through this request link; null hides it. */
+    onGuestPhotos: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -151,6 +155,14 @@ internal fun ShareLinkRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (onGuestPhotos != null) {
+                TextButton(
+                    onClick = onGuestPhotos,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                ) {
+                    Text(stringResource(Res.string.share_guest_photos), style = MaterialTheme.typography.labelLarge)
+                }
+            }
         }
         IconButton(onClick = onCopy) {
             Icon(

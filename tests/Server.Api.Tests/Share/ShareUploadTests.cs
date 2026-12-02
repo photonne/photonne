@@ -290,4 +290,78 @@ public sealed class ShareUploadTests : IntegrationTestBase
         Assert.Equal(1, await WithDbContextAsync(db =>
             db.AlbumAssets.AsNoTracking().CountAsync(aa => aa.AlbumId == albumId)));
     }
+
+    private sealed record UploadsBody(int UploadCount, int NotShown, List<UploadItem> Items);
+    private sealed record UploadItem(Guid Id);
+
+    [Fact]
+    public async Task TheLinksCreator_SeesWhatGuestsUploadedThroughIt()
+    {
+        var (owner, albumId, token) = await CreateUploadLinkAsync();
+        // A second request link of the same owner on the same album.
+        var otherToken = Guid.NewGuid().ToString("N");
+        await WithDbContextAsync(async db =>
+        {
+            db.SharedLinks.Add(new SharedLink
+            {
+                Token = otherToken, AlbumId = albumId, CreatedById = owner.Id, AllowUpload = true
+            });
+            await db.SaveChangesAsync();
+        });
+        var guest = CreateClient();
+        using (var form = BuildMultipart(FixturePaths.WithExif))
+            (await guest.PostAsync($"/api/share/{token}/upload", form)).EnsureSuccessStatusCode();
+        using (var form = BuildMultipart(FixturePaths.NoMetadata, uploaderName: "Ana"))
+            (await guest.PostAsync($"/api/share/{token}/upload", form)).EnsureSuccessStatusCode();
+        var ownerClient = await LoginAsClientAsync(owner);
+
+        var body = await ownerClient.GetFromJsonAsync<UploadsBody>($"/api/share/sent/{token}/uploads");
+
+        Assert.Equal(2, body!.UploadCount);
+        Assert.Equal(0, body.NotShown);
+        var ids = await WithDbContextAsync(db => db.Assets.AsNoTracking()
+            .Where(a => a.UploadedViaShareLink!.Token == token).Select(a => a.Id).ToListAsync());
+        Assert.Equal(ids.OrderBy(i => i), body.Items.Select(i => i.Id).OrderBy(i => i));
+
+        // Another link of the same owner has nothing of these.
+        var other = await ownerClient.GetFromJsonAsync<UploadsBody>($"/api/share/sent/{otherToken}/uploads");
+        Assert.Empty(other!.Items);
+    }
+
+    [Fact]
+    public async Task UploadsNotRecordedOrTrashed_AreCountedAsNotShown()
+    {
+        var (owner, _, token) = await CreateUploadLinkAsync();
+        using (var form = BuildMultipart(FixturePaths.WithExif))
+            (await CreateClient().PostAsync($"/api/share/{token}/upload", form)).EnsureSuccessStatusCode();
+        using (var form = BuildMultipart(FixturePaths.NoMetadata))
+            (await CreateClient().PostAsync($"/api/share/{token}/upload", form)).EnsureSuccessStatusCode();
+        await WithDbContextAsync(async db =>
+        {
+            // One trashed since, and one from before the server recorded the link.
+            var trashed = await db.Assets.FirstAsync();
+            trashed.DeletedAt = DateTime.UtcNow;
+            var link = await db.SharedLinks.SingleAsync(l => l.Token == token);
+            link.UploadCount++;
+            await db.SaveChangesAsync();
+        });
+        var ownerClient = await LoginAsClientAsync(owner);
+
+        var body = await ownerClient.GetFromJsonAsync<UploadsBody>($"/api/share/sent/{token}/uploads");
+
+        Assert.Equal(3, body!.UploadCount);
+        Assert.Single(body.Items);
+        Assert.Equal(2, body.NotShown);
+    }
+
+    [Fact]
+    public async Task SomeoneElse_CantSeeALinksUploads()
+    {
+        var (_, _, token) = await CreateUploadLinkAsync();
+        var (_, stranger) = await CreateAuthenticatedUserAsync();
+
+        var response = await stranger.GetAsync($"/api/share/sent/{token}/uploads");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

@@ -121,3 +121,15 @@ data class PublicSharedAsset(
 ) {
     val isVideo: Boolean get() = type.equals("Video", ignoreCase = true)
 }
+
+/**
+ * The photos guests sent through one of my photo request links, newest first.
+ * [notShown] of the link's [uploadCount] can't be listed: uploaded before the
+ * server recorded the link, or trashed since.
+ */
+@Serializable
+data class ShareUploadsResult(
+    val uploadCount: Int = 0,
+    val notShown: Int = 0,
+    val items: List<TimelineItem> = emptyList()
+)

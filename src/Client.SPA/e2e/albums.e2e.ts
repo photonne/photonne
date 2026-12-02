@@ -448,6 +448,37 @@ test.describe('sharing', () => {
 		);
 	});
 
+	test('shows the photos guests sent through a request link and opens one', async ({ page }) => {
+		const state = await open(page, '/albums/album-1');
+		state.links.push({
+			token: 'tok-guests',
+			albumId: 'album-1',
+			createdAt: '2026-10-08T00:00:00Z',
+			expiresAt: null,
+			hasPassword: false,
+			allowDownload: true,
+			maxViews: null,
+			viewCount: 3,
+			allowUpload: true,
+			uploadCount: 2,
+			shareUrl: '/share/tok-guests'
+		});
+		const [first] = state.members['album-1'];
+
+		await page.getByRole('button', { name: 'Compartir', exact: true }).click();
+		const dialog = page.getByRole('dialog', { name: 'Compartir «Vacaciones»' });
+		await dialog.getByRole('tab', { name: 'Enlaces públicos' }).click();
+		await expect(dialog).toContainText('2 subidas');
+		await dialog.getByRole('button', { name: 'Ver las fotos' }).click();
+
+		const thumbs = dialog.locator('.uploads .thumb');
+		await expect(thumbs).toHaveCount(2);
+		await thumbs.first().click();
+
+		await expect(dialog).toBeHidden();
+		await expect(page).toHaveURL(new RegExp(`[?&]asset=${first}`));
+	});
+
 	test('creates, edits and revokes a public link', async ({ page, context }) => {
 		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 		const state = await open(page, '/albums/album-1');
