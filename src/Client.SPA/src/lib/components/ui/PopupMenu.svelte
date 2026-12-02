@@ -219,9 +219,9 @@
 		{:else if text}
 			{#if icon}{@render glyph(icon, 18)}{/if}
 			<span>{text}</span>
-			<svg class="caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
-				><path d="M7 10l5 5 5-5z" fill="currentColor" /></svg
-			>
+			<svg class="caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+				<path d="M7 10l5 5 5-5z" fill="currentColor" />
+			</svg>
 		{:else}
 			{@render glyph(icon ?? 'moreVert', 20)}
 		{/if}

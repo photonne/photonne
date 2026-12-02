@@ -163,9 +163,9 @@
 			{:else if tasks.isError && !tasks.data}
 				<p class="empty" role="alert">
 					{m.ops_load_failed()}
-					<button type="button" class="btn sm" onclick={() => tasks.refetch()}
-						>{m.ops_retry()}</button
-					>
+					<button type="button" class="btn sm" onclick={() => tasks.refetch()}>
+						{m.ops_retry()}
+					</button>
 				</p>
 			{:else if rows.length === 0}
 				<EmptyState compact iconPath={icons.queue} title={m.ops_tasks_empty()} />
@@ -209,16 +209,16 @@
 									{/if}
 								</td>
 								<td class="nowrap wide">
-									<time datetime={task.startedAt} title={localDateTime(task.startedAt)}
-										>{timeAgo(task.startedAt, clock.now)}</time
-									>
+									<time datetime={task.startedAt} title={localDateTime(task.startedAt)}>
+										{timeAgo(task.startedAt, clock.now)}
+									</time>
 								</td>
 								<td class="duration narrow">
 									{duration(elapsedMs(task, clock.now))}
 									{#if left !== null}
-										<span class="muted small"
-											>{m.ops_tasks_remaining({ time: duration(left) })}</span
-										>
+										<span class="muted small">
+											{m.ops_tasks_remaining({ time: duration(left) })}
+										</span>
 									{/if}
 								</td>
 								<td class="actions">
@@ -354,8 +354,10 @@
 		class:accent={running}
 		class:success={task.status === 'Completed'}
 		class:danger={task.status === 'Failed'}
-		class:warning={task.status === 'Cancelled'}>{statusLabel(task.status)}</span
+		class:warning={task.status === 'Cancelled'}
 	>
+		{statusLabel(task.status)}
+	</span>
 {/snippet}
 
 <style>

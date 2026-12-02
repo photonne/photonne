@@ -267,8 +267,10 @@
 							onclick={() => {
 								view.setRange(null);
 								view.setOrder('newest');
-							}}>{m.filters_clear()}</button
+							}}
 						>
+							{m.filters_clear()}
+						</button>
 					{/snippet}
 				</EmptyState>
 			{:else}

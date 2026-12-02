@@ -23,9 +23,9 @@
 		<li class:ok={checks[key]}>
 			<Icon path={checks[key] ? adminIcons.checkCircle : adminIcons.error} size={14} />
 			<span>{label()}</span>
-			<span class="visually-hidden"
-				>{checks[key] ? m.admin_core_rule_met() : m.admin_core_rule_unmet()}</span
-			>
+			<span class="visually-hidden">
+				{checks[key] ? m.admin_core_rule_met() : m.admin_core_rule_unmet()}
+			</span>
 		</li>
 	{/each}
 </ul>

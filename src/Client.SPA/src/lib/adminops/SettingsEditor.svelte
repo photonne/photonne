@@ -188,14 +188,18 @@
 				type="button"
 				class="btn"
 				disabled={!form.dirty || form.saving}
-				onclick={() => form.reset()}>{m.ops_set_discard()}</button
+				onclick={() => form.reset()}
 			>
+				{m.ops_set_discard()}
+			</button>
 			<button
 				type="submit"
 				form="settings-form"
 				class="btn primary"
-				disabled={!form.canSave || readOnly}>{m.ops_set_save()}</button
+				disabled={!form.canSave || readOnly}
 			>
+				{m.ops_set_save()}
+			</button>
 		</div>
 	{/if}
 </div>

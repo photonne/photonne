@@ -222,9 +222,9 @@
 						{#if scan}
 							<div class="scan" role="status" aria-live="polite">
 								<div class="scan-head">
-									<strong
-										>{scan.resumed ? m.admin_libs_scan_resumed() : m.admin_libs_scanning()}</strong
-									>
+									<strong>
+										{scan.resumed ? m.admin_libs_scan_resumed() : m.admin_libs_scanning()}
+									</strong>
 									<span class="num">{percentOfHundred(scan.percentage)}</span>
 								</div>
 								<div
@@ -239,21 +239,22 @@
 								</div>
 								{#if scan.message}<p class="muted small">{scan.message}</p>{/if}
 								<p class="small counts">
-									<span>{m.admin_libs_scan_found({ count: scan.found, n: count(scan.found) })}</span
-									>
-									<span
-										>{m.admin_libs_scan_indexed({
+									<span>
+										{m.admin_libs_scan_found({ count: scan.found, n: count(scan.found) })}
+									</span>
+									<span>
+										{m.admin_libs_scan_indexed({
 											count: scan.indexed,
 											n: count(scan.indexed)
-										})}</span
-									>
+										})}
+									</span>
 									{#if scan.missing}
-										<span class="warn"
-											>{m.admin_libs_scan_missing({
+										<span class="warn">
+											{m.admin_libs_scan_missing({
 												count: scan.missing,
 												n: count(scan.missing)
-											})}</span
-										>
+											})}
+										</span>
 									{/if}
 								</p>
 							</div>
@@ -271,8 +272,9 @@
 										<time
 											datetime={library.lastScannedAt}
 											title={localDateTime(library.lastScannedAt)}
-											>{relativeTime(library.lastScannedAt)}</time
 										>
+											{relativeTime(library.lastScannedAt)}
+										</time>
 									</span>
 									{#if library.lastScanAssetsFound !== null}
 										<span class="muted">

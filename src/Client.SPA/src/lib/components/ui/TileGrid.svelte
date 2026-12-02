@@ -25,11 +25,10 @@
 		{#each tiles as tile (tile.href)}
 			<li>
 				<a href={tile.href}>
-					<span class="glyph"
-						><Icon name={tile.icon} path={tile.iconPath} size={22} />
-						{#if tile.badge}<span class="badge">{tile.badge > 99 ? '99+' : tile.badge}</span
-							>{/if}</span
-					>
+					<span class="glyph">
+						<Icon name={tile.icon} path={tile.iconPath} size={22} />
+						{#if tile.badge}<span class="badge">{tile.badge > 99 ? '99+' : tile.badge}</span>{/if}
+					</span>
 					<span class="label">{tile.label}</span>
 				</a>
 			</li>

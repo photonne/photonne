@@ -99,9 +99,9 @@
 						<th scope="col" class="ext">{m.utilities_col_extension()}</th>
 						<th scope="col" class="num">{m.utilities_col_size()}</th>
 						<th scope="col" class="date">{m.utilities_col_found()}</th>
-						<th scope="col" class="actions"
-							><span class="visually-hidden">{m.utilities_col_actions()}</span></th
-						>
+						<th scope="col" class="actions">
+							<span class="visually-hidden">{m.utilities_col_actions()}</span>
+						</th>
 					</tr>
 				</thead>
 				<tbody>

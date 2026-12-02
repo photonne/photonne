@@ -289,12 +289,14 @@
 					{#if exif?.placeName && exif.placeId}
 						<a
 							href={searchHref({ place: exif.placeId, placeName: exif.placeName })}
-							title={m.viewer_place_photos({ place: exif.placeName })}>{exif.placeName}</a
+							title={m.viewer_place_photos({ place: exif.placeName })}
 						>
+							{exif.placeName}
+						</a>
 					{:else}
-						<a href={osmHref(position)} target="_blank" rel="noopener noreferrer"
-							>{exif?.placeName ?? `${position.lat}, ${position.lng}`}</a
-						>
+						<a href={osmHref(position)} target="_blank" rel="noopener noreferrer">
+							{exif?.placeName ?? `${position.lat}, ${position.lng}`}
+						</a>
 					{/if}
 					<span class="place-links">
 						<a class="map-link" href={mapHref(position)}>
@@ -308,16 +310,18 @@
 								href={osmHref(position)}
 								target="_blank"
 								rel="noopener noreferrer"
-								title={m.viewer_open_osm()}>OSM</a
+								title={m.viewer_open_osm()}
 							>
+								OSM
+							</a>
 						{/if}
 					</span>
 				</div>
 			{:else if exif?.placeId}
 				<p>
-					<a href={searchHref({ place: exif.placeId, placeName: exif.placeName ?? '' })}
-						>{exif?.placeName}</a
-					>
+					<a href={searchHref({ place: exif.placeId, placeName: exif.placeName ?? '' })}>
+						{exif?.placeName}
+					</a>
 				</p>
 			{:else}
 				<p>{exif?.placeName}</p>
@@ -348,8 +352,10 @@
 					<dd>
 						<a
 							href={searchHref({ camera: exif.cameraModel, make: exif.cameraMake ?? '' })}
-							title={m.viewer_camera_photos({ camera })}>{camera}</a
+							title={m.viewer_camera_photos({ camera })}
 						>
+							{camera}
+						</a>
 					</dd>
 				{:else if camera}<dd>{camera}</dd>{/if}
 				{#if exposure}<dd class="muted">{exposure}</dd>{/if}

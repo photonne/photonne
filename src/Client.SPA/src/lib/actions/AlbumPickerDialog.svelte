@@ -68,9 +68,9 @@
 		{:else if albums.isError}
 			<p class="status" role="alert">
 				{m.error_loading()}
-				<button type="button" class="btn sm" onclick={() => albums.refetch()}
-					>{m.session_retry()}</button
-				>
+				<button type="button" class="btn sm" onclick={() => albums.refetch()}>
+					{m.session_retry()}
+				</button>
 			</p>
 		{:else}
 			<!-- Choosing an album adds to it at once: a plain list of buttons. -->
@@ -94,8 +94,9 @@
 				placeholder={m.album_picker_new_name()}
 				bind:value={newName}
 			/>
-			<button type="submit" disabled={!newName.trim() || creating}>{m.album_picker_create()}</button
-			>
+			<button type="submit" disabled={!newName.trim() || creating}>
+				{m.album_picker_create()}
+			</button>
 		</form>
 	</div>
 </Dialog>

@@ -187,16 +187,19 @@
 					type="button"
 					class="chip"
 					aria-pressed={type === null}
-					onclick={() => setFilter('type', null)}>{m.ops_all()}</button
+					onclick={() => setFilter('type', null)}
 				>
+					{m.ops_all()}
+				</button>
 				{#each typeChips as chip (chip.value)}
 					<button
 						type="button"
 						class="chip"
 						aria-pressed={type === chip.value}
 						onclick={() => setFilter('type', chip.value)}
-						>{enrichmentLabel(chip.value)} <span class="n num">{count(chip.count)}</span></button
 					>
+						{enrichmentLabel(chip.value)} <span class="n num">{count(chip.count)}</span>
+					</button>
 				{/each}
 			</div>
 			<div class="chips" role="group" aria-label={m.ops_failures_filter_kind()}>
@@ -205,8 +208,10 @@
 					type="button"
 					class="chip"
 					aria-pressed={kind === null}
-					onclick={() => setFilter('kind', null)}>{m.ops_all()}</button
+					onclick={() => setFilter('kind', null)}
 				>
+					{m.ops_all()}
+				</button>
 				{#each kindChips as chip (chip.value)}
 					<button
 						type="button"
@@ -214,8 +219,9 @@
 						aria-pressed={kind === chip.value}
 						title={failureKindHint(chip.value)}
 						onclick={() => setFilter('kind', chip.value)}
-						>{failureKindLabel(chip.value)} <span class="n num">{count(chip.count)}</span></button
 					>
+						{failureKindLabel(chip.value)} <span class="n num">{count(chip.count)}</span>
+					</button>
 				{/each}
 			</div>
 		</div>
@@ -251,9 +257,9 @@
 						<Icon path={icons.block} size={16} />
 						{m.ops_failures_suppress()}
 					</button>
-					<button type="button" class="btn ghost sm" onclick={() => (selected = [])}
-						>{m.ops_clear_selection()}</button
-					>
+					<button type="button" class="btn ghost sm" onclick={() => (selected = [])}>
+						{m.ops_clear_selection()}
+					</button>
 				</div>
 			{/if}
 		</header>
@@ -264,9 +270,9 @@
 			{:else if failures.isError && !failures.data}
 				<p class="empty" role="alert">
 					{describeError(failures.error, m.ops_load_failed())}
-					<button type="button" class="btn sm" onclick={() => failures.refetch()}
-						>{m.ops_retry()}</button
-					>
+					<button type="button" class="btn sm" onclick={() => failures.refetch()}>
+						{m.ops_retry()}
+					</button>
 				</p>
 			{:else if items.length === 0}
 				<EmptyState compact icon="check" title={m.ops_failures_empty()} />
@@ -320,18 +326,18 @@
 											<!-- On a phone the task and cause columns are hidden: they show here. -->
 											<span class="inline small">
 												{enrichmentLabel(item.taskType)} ·
-												<span title={failureKindHint(item.failureKind)}
-													>{failureKindLabel(item.failureKind)}</span
-												>
+												<span title={failureKindHint(item.failureKind)}>
+													{failureKindLabel(item.failureKind)}
+												</span>
 											</span>
 										</div>
 									</div>
 								</td>
 								<td class="nowrap narrow">{enrichmentLabel(item.taskType)}</td>
 								<td class="narrow">
-									<span class="chip tag" title={failureKindHint(item.failureKind)}
-										>{failureKindLabel(item.failureKind)}</span
-									>
+									<span class="chip tag" title={failureKindHint(item.failureKind)}>
+										{failureKindLabel(item.failureKind)}
+									</span>
 									{#if item.status === 'Suppressed'}
 										<span class="chip tag">{m.ops_failures_badge_suppressed()}</span>
 									{:else if item.isPermanent}
@@ -353,8 +359,10 @@
 											onclick={() =>
 												(expanded = open
 													? expanded.filter((id) => id !== item.taskId)
-													: [...expanded, item.taskId])}>{item.errorMessage}</button
+													: [...expanded, item.taskId])}
 										>
+											{item.errorMessage}
+										</button>
 									{:else}
 										<span class="muted">—</span>
 									{/if}
@@ -362,9 +370,9 @@
 								<td class="num wide">{count(item.attemptCount)}</td>
 								<td class="nowrap wider">
 									{#if item.lastAttemptAt}
-										<time datetime={item.lastAttemptAt} title={localDateTime(item.lastAttemptAt)}
-											>{timeAgo(item.lastAttemptAt, clock.now)}</time
-										>
+										<time datetime={item.lastAttemptAt} title={localDateTime(item.lastAttemptAt)}>
+											{timeAgo(item.lastAttemptAt, clock.now)}
+										</time>
 									{:else}
 										—
 									{/if}
@@ -406,8 +414,10 @@
 					type="button"
 					class="btn"
 					disabled={failures.isFetchingNextPage}
-					onclick={() => failures.fetchNextPage()}>{m.ops_load_more()}</button
+					onclick={() => failures.fetchNextPage()}
 				>
+					{m.ops_load_more()}
+				</button>
 			</div>
 		{/if}
 	</section>

@@ -280,11 +280,11 @@
 										<div class="coverage">
 											<p class="small">
 												{#if result.verifiedAtUtc}
-													<span class="muted" title={localDateTime(result.verifiedAtUtc)}
-														>{m.ops_mt_coverage_verified({
+													<span class="muted" title={localDateTime(result.verifiedAtUtc)}>
+														{m.ops_mt_coverage_verified({
 															time: timeAgo(result.verifiedAtUtc, clock.now)
-														})}</span
-													>
+														})}
+													</span>
 												{/if}
 												{m.ops_mt_coverage_result({
 													total: count(result.totalFiles),
@@ -292,9 +292,9 @@
 													unsupported: count(result.unsupported)
 												})}
 												{#if result.unindexed > 0}
-													<span class="chip tag warning"
-														>{m.ops_mt_coverage_unindexed({ count: result.unindexed })}</span
-													>
+													<span class="chip tag warning">
+														{m.ops_mt_coverage_unindexed({ count: result.unindexed })}
+													</span>
 												{:else}
 													<span class="chip tag success">{m.ops_mt_coverage_ok()}</span>
 												{/if}

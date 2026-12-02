@@ -299,9 +299,9 @@
 		<EmptyState compact icon="search" title={filtered ? m.folders_no_match() : m.folders_none()}>
 			{#snippet action()}
 				{#if filtered}
-					<button type="button" class="btn" onclick={clearFilters}
-						>{m.albums_clear_filters()}</button
-					>
+					<button type="button" class="btn" onclick={clearFilters}>
+						{m.albums_clear_filters()}
+					</button>
 				{/if}
 			{/snippet}
 		</EmptyState>

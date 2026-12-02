@@ -99,9 +99,9 @@
 			onjump();
 		}}
 	>
-		<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
-			><path d={EVENT} fill="currentColor" /></svg
-		>
+		<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+			<path d={EVENT} fill="currentColor" />
+		</svg>
 		{m.filters_jump()}
 		<kbd>G</kbd>
 	</button>

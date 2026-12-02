@@ -64,9 +64,9 @@
 							checked={gridLayout.value === layout.value}
 							onchange={() => gridLayout.set(layout.value)}
 						/>
-						<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
-							><path d={layout.icon} fill="currentColor" /></svg
-						>
+						<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+							<path d={layout.icon} fill="currentColor" />
+						</svg>
 						{layout.label()}
 					</label>
 				{/each}

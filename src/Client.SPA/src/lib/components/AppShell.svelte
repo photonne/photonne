@@ -323,9 +323,9 @@
 			>
 				<Icon name="menu" />
 			</button>
-			<a class="brand" href={href('/')} aria-label={m.app_name()}
-				><Logo size={28} markOnly={rail} /></a
-			>
+			<a class="brand" href={href('/')} aria-label={m.app_name()}>
+				<Logo size={28} markOnly={rail} />
+			</a>
 		</div>
 
 		<nav id="sidebar" class="sidebar" aria-label={m.nav_main()}>
@@ -423,9 +423,9 @@
 		     takes the search's place and the search is a button. -->
 		<header class="topbar">
 			{#if mobile}
-				<a class="brand-pill glass" href={href('/')} aria-label={m.app_name()}
-					><Logo size={26} markOnly /></a
-				>
+				<a class="brand-pill glass" href={href('/')} aria-label={m.app_name()}>
+					<Logo size={26} markOnly />
+				</a>
 			{:else if !onSearchPage}
 				<form class="search glass" role="search" onsubmit={submitSearch}>
 					<Icon name="search" size={20} />
@@ -442,8 +442,10 @@
 						title={m.palette_open()}
 						aria-label={m.palette_open()}
 						aria-keyshortcuts="Control+K Meta+K"
-						onclick={() => palette?.open()}>{paletteKeys}</button
+						onclick={() => palette?.open()}
 					>
+						{paletteKeys}
+					</button>
 				</form>
 			{/if}
 
@@ -470,12 +472,12 @@
 					>
 						<Icon name="upload" size={18} />
 						<span class="visually-hidden">{m.upload_indicator()}</span>
-						<span class="upload-count"
-							>{uploads.counts.total - uploads.counts.pending}/{uploads.counts.total}</span
-						>
-						<span class="upload-bar" aria-hidden="true"
-							><span style:width="{uploads.progress * 100}%"></span></span
-						>
+						<span class="upload-count">
+							{uploads.counts.total - uploads.counts.pending}/{uploads.counts.total}
+						</span>
+						<span class="upload-bar" aria-hidden="true">
+							<span style:width="{uploads.progress * 100}%"></span>
+						</span>
 					</a>
 				{/if}
 				<a
@@ -486,9 +488,9 @@
 						: m.nav_notifications()}
 				>
 					<Icon name="notifications" />
-					{#if unreadCount}<span class="badge" aria-hidden="true"
-							>{unreadCount > 99 ? '99+' : unreadCount}</span
-						>{/if}
+					{#if unreadCount}<span class="badge" aria-hidden="true">
+							{unreadCount > 99 ? '99+' : unreadCount}
+						</span>{/if}
 				</a>
 				<PopupMenu
 					label={m.account_menu_label({ name: session.user?.username ?? '' })}
@@ -496,9 +498,9 @@
 					triggerClass="account"
 				>
 					{#snippet trigger()}
-						<span class="avatar" aria-hidden="true"
-							>{(session.user?.firstName || session.user?.username || '?').charAt(0)}</span
-						>
+						<span class="avatar" aria-hidden="true">
+							{(session.user?.firstName || session.user?.username || '?').charAt(0)}
+						</span>
 					{/snippet}
 					{#snippet header()}
 						<div class="identity">

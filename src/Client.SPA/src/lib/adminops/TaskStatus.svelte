@@ -31,8 +31,9 @@
 		</div>
 		<p class="meta">
 			<strong>{active}</strong>
-			{#if task.lastMessage}· <span class="msg" title={task.lastMessage}>{task.lastMessage}</span
-				>{/if}
+			{#if task.lastMessage}· <span class="msg" title={task.lastMessage}>
+					{task.lastMessage}
+				</span>{/if}
 		</p>
 		<p class="meta muted">
 			{m.ops_elapsed({ time: duration(elapsedMs(task, now)) })}
@@ -47,14 +48,16 @@
 				class="chip tag"
 				class:success={task.status === 'Completed'}
 				class:danger={task.status === 'Failed'}
-				class:warning={task.status === 'Cancelled'}>{statusLabel(task.status)}</span
+				class:warning={task.status === 'Cancelled'}
 			>
+				{statusLabel(task.status)}
+			</span>
 			<span class="muted">
 				{m.ops_last_run({ time: timeAgo(task.finishedAt ?? task.startedAt, now) })}
 			</span>
-			<span class="muted" title={localDateTime(task.startedAt)}
-				>· {duration(elapsedMs(task, now))}</span
-			>
+			<span class="muted" title={localDateTime(task.startedAt)}>
+				· {duration(elapsedMs(task, now))}
+			</span>
 		</p>
 		{#if task.lastMessage}
 			<p class="meta result" title={task.lastMessage}>{task.lastMessage}</p>

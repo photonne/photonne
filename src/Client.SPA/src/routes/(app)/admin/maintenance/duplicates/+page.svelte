@@ -272,9 +272,9 @@
 						<div class="group-head">
 							<h3>{m.ops_dup_group_title({ count: review.files.length })}</h3>
 							{#if removing > 0}
-								<span class="chip tag warning"
-									>{m.ops_dup_group_plan({ remove: removing, keep: review.keep.length })}</span
-								>
+								<span class="chip tag warning">
+									{m.ops_dup_group_plan({ remove: removing, keep: review.keep.length })}
+								</span>
 							{/if}
 							<code class="hash" title={review.hash}>SHA-256 {review.hash.slice(0, 12)}…</code>
 							<button
@@ -311,13 +311,13 @@
 											<span class="path">{file.virtualPath}</span>
 											<span class="facts">
 												<span>{formatBytes(file.fileSize)}</span>
-												<span title={localDateTime(file.fileModifiedAt)}
-													>{localDateTime(file.fileModifiedAt)}</span
-												>
+												<span title={localDateTime(file.fileModifiedAt)}>
+													{localDateTime(file.fileModifiedAt)}
+												</span>
 												{#if file.ownerUsername}<span>{file.ownerUsername}</span>{/if}
-												<span class="chip tag {file.isIndexed ? 'success' : 'warning'}"
-													>{file.isIndexed ? m.ops_dup_indexed() : m.ops_dup_not_indexed()}</span
-												>
+												<span class="chip tag {file.isIndexed ? 'success' : 'warning'}">
+													{file.isIndexed ? m.ops_dup_indexed() : m.ops_dup_not_indexed()}
+												</span>
 											</span>
 										</span>
 										<span class="verdict" class:keep>

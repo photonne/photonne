@@ -36,12 +36,12 @@
 		<label class="year">
 			<span>{m.timeline_jump_year()}</span>
 			<select bind:value={year}>
-				{#each years as option (option)}<option value={option}
-						>{m.timeline_jump_year_option({
+				{#each years as option (option)}<option value={option}>
+						{m.timeline_jump_year_option({
 							year: option,
 							count: count.format(yearTotal(months, option))
-						})}</option
-					>{/each}
+						})}
+					</option>{/each}
 			</select>
 		</label>
 

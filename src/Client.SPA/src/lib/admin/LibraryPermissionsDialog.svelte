@@ -127,9 +127,9 @@
 							<strong>{permission.username}</strong>
 							<span class="muted small">{permission.email}</span>
 						</span>
-						<span class="muted small"
-							>{m.admin_libs_access_since({ date: localDate(permission.grantedAt) })}</span
-						>
+						<span class="muted small">
+							{m.admin_libs_access_since({ date: localDate(permission.grantedAt) })}
+						</span>
 						<button
 							type="button"
 							class="icon-btn danger"
@@ -154,19 +154,17 @@
 			<label class="field">
 				<span>{m.admin_libs_access_add()}</span>
 				<select bind:value={selected} disabled={!candidates.length || readOnly}>
-					<option value="" disabled
-						>{candidates.length
-							? m.admin_libs_access_pick()
-							: m.admin_libs_access_everyone()}</option
-					>
+					<option value="" disabled>
+						{candidates.length ? m.admin_libs_access_pick() : m.admin_libs_access_everyone()}
+					</option>
 					{#each candidates as user (user.id)}
 						<option value={user.id}>{user.username} ({user.email})</option>
 					{/each}
 				</select>
 			</label>
-			<button type="submit" class="btn primary" disabled={!selected || busy || readOnly}
-				>{m.admin_libs_access_grant()}</button
-			>
+			<button type="submit" class="btn primary" disabled={!selected || busy || readOnly}>
+				{m.admin_libs_access_grant()}
+			</button>
 		</form>
 	</div>
 	{#snippet actions()}

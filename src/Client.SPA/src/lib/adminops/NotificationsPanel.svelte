@@ -58,8 +58,10 @@
 				type="button"
 				class="btn danger"
 				disabled={readOnly || stats.data.total === 0 || purging}
-				onclick={() => (confirm = true)}>{m.ops_notif_purge()}</button
+				onclick={() => (confirm = true)}
 			>
+				{m.ops_notif_purge()}
+			</button>
 		</div>
 	{/if}
 </section>

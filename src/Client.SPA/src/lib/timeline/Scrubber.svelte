@@ -88,12 +88,12 @@
 
 	<!-- A glass handle with its two chevrons, as the native TimelineScrubber. -->
 	<span class="thumb glass" class:dragging style:top="{fraction * railHeight}px">
-		<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"
-			><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z" /></svg
-		>
-		<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"
-			><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" /></svg
-		>
+		<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
+		</svg>
+		<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
+		</svg>
 	</span>
 
 	{#if bubble && bubble.text}

@@ -107,8 +107,9 @@
 				{/each}
 			</ul>
 			<div class="actions">
-				<button type="button" class="btn" onclick={copyCodes}>{m.settings_totp_codes_copy()}</button
-				>
+				<button type="button" class="btn" onclick={copyCodes}>
+					{m.settings_totp_codes_copy()}
+				</button>
 				<button type="button" class="btn primary" onclick={() => (recoveryCodes = null)}>
 					{m.settings_totp_codes_done()}
 				</button>
@@ -126,8 +127,10 @@
 				onclick={() => {
 					error = null;
 					disabling = true;
-				}}>{m.settings_totp_disable()}</button
+				}}
 			>
+				{m.settings_totp_disable()}
+			</button>
 		</div>
 	{:else if setup}
 		<form class="setup" onsubmit={confirm}>
@@ -187,9 +190,9 @@
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
 	</form>
 	{#snippet actions()}
-		<button type="button" disabled={busy} onclick={() => (disabling = false)}
-			>{m.dialog_cancel()}</button
-		>
+		<button type="button" disabled={busy} onclick={() => (disabling = false)}>
+			{m.dialog_cancel()}
+		</button>
 		<button type="submit" form="totp-off" class="danger" disabled={!password || busy}>
 			{m.settings_totp_disable()}
 		</button>

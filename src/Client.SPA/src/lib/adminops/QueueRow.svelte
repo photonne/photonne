@@ -138,26 +138,27 @@
 		{:else if pending.isError && !pending.data}
 			<span class="muted">{m.ops_load_failed()}</span>
 		{:else}
-			<span class:strong={counts.unprocessed > 0}
-				>{m.ops_queue_unprocessed({ count: counts.unprocessed })}</span
-			>
+			<span class:strong={counts.unprocessed > 0}>
+				{m.ops_queue_unprocessed({ count: counts.unprocessed })}
+			</span>
 			<span>· {m.ops_queue_in_queue_count({ count: counts.inQueue })}</span>
 			{#if counts.processing > 0}
-				<span class="chip tag accent"
-					>{m.ops_queue_processing_count({ count: counts.processing })}</span
-				>
+				<span class="chip tag accent">
+					{m.ops_queue_processing_count({ count: counts.processing })}
+				</span>
 			{/if}
 			{#if counts.retrying > 0}
-				<span class="chip tag warning"
-					>{m.ops_queue_retrying_count({ count: counts.retrying })}</span
-				>
+				<span class="chip tag warning">
+					{m.ops_queue_retrying_count({ count: counts.retrying })}
+				</span>
 			{/if}
 			{#if counts.failed > 0 && task.enrichmentType}
 				<a
 					class="chip tag danger"
 					href="{appHref('/admin/tasks/failures')}?type={encodeURIComponent(task.enrichmentType)}"
-					>{m.ops_queue_failed_count({ count: counts.failed })}</a
 				>
+					{m.ops_queue_failed_count({ count: counts.failed })}
+				</a>
 			{/if}
 		{/if}
 	</div>

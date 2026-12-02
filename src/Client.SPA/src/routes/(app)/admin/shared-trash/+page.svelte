@@ -172,8 +172,10 @@
 								type="button"
 								class="chip"
 								aria-pressed={who === null}
-								onclick={() => (who = null)}>{m.admin_strash_everyone()}</button
+								onclick={() => (who = null)}
 							>
+								{m.admin_strash_everyone()}
+							</button>
 							{#each people as person (person.name)}
 								<button
 									type="button"

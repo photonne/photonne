@@ -207,8 +207,8 @@
 							<span class="chip tag accent">{levelText[summary.level].title()}</span>
 							{#if summary.createdAt}
 								<span class="muted">
-									{m.admin_backup_created_at({ date: localDateTime(summary.createdAt) })}</span
-								>
+									{m.admin_backup_created_at({ date: localDateTime(summary.createdAt) })}
+								</span>
 							{/if}
 							<span class="muted">· v{summary.version}</span>
 						</p>

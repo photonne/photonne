@@ -77,9 +77,9 @@
 					{/if}
 					{#if album.hasActiveShareLink}
 						<span class="pill" title={m.albums_link_active()}>
-							<Icon name="link" size={14} /><span class="visually-hidden"
-								>{m.albums_link_active()}</span
-							>
+							<Icon name="link" size={14} /><span class="visually-hidden">
+								{m.albums_link_active()}
+							</span>
 						</span>
 					{/if}
 				</span>

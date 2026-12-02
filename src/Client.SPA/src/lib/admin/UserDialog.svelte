@@ -366,12 +366,12 @@
 
 	{#snippet actions()}
 		{#if step === 'rename'}
-			<button type="button" onclick={() => (step = 'form')} disabled={saving}
-				>{m.admin_core_back()}</button
-			>
-			<button type="button" class="primary" onclick={save} disabled={saving}
-				>{m.admin_user_rename_confirm()}</button
-			>
+			<button type="button" onclick={() => (step = 'form')} disabled={saving}>
+				{m.admin_core_back()}
+			</button>
+			<button type="button" class="primary" onclick={save} disabled={saving}>
+				{m.admin_user_rename_confirm()}
+			</button>
 		{:else}
 			<button type="button" onclick={onclose} disabled={saving}>{m.admin_core_cancel()}</button>
 			<button type="submit" form="user-form" class="primary" disabled={saving}>

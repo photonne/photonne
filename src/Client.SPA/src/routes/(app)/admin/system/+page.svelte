@@ -115,9 +115,9 @@
 					<div class="notes">
 						{#each notes as block, i (i)}
 							{#if block.kind === 'heading'}
-								<svelte:element this={`h${block.level}`}
-									>{@render inline(block.content)}</svelte:element
-								>
+								<svelte:element this={`h${block.level}`}>
+									{@render inline(block.content)}
+								</svelte:element>
 							{:else if block.kind === 'list'}
 								<svelte:element this={block.ordered ? 'ol' : 'ul'}>
 									{#each block.items as item, j (j)}
@@ -194,9 +194,9 @@
 					{#if demoQuery.data.nextResetAt}
 						<dt>{m.admin_sys_demo_next()}</dt>
 						<dd>
-							<time datetime={demoQuery.data.nextResetAt}
-								>{localDateTime(demoQuery.data.nextResetAt)}</time
-							>
+							<time datetime={demoQuery.data.nextResetAt}>
+								{localDateTime(demoQuery.data.nextResetAt)}
+							</time>
 						</dd>
 					{/if}
 				</dl>
@@ -221,18 +221,20 @@
 								href={attribution.licenseUrl}
 								target="_blank"
 								rel="noreferrer noopener"
-								class="chip tag">{attribution.license}</a
+								class="chip tag"
 							>
+								{attribution.license}
+							</a>
 							{#if attribution.datasetDate}
-								<span class="muted small"
-									>{m.admin_sys_credits_dataset({ date: localDate(attribution.datasetDate) })}</span
-								>
+								<span class="muted small">
+									{m.admin_sys_credits_dataset({ date: localDate(attribution.datasetDate) })}
+								</span>
 							{/if}
 						</div>
 						<p class="small">{attribution.notice}</p>
-						<a class="small" href={attribution.sourceUrl} target="_blank" rel="noreferrer noopener"
-							>{attribution.sourceUrl}</a
-						>
+						<a class="small" href={attribution.sourceUrl} target="_blank" rel="noreferrer noopener">
+							{attribution.sourceUrl}
+						</a>
 					</li>
 				{/each}
 			</ul>
@@ -247,8 +249,10 @@
 		{#if piece.kind === 'bold'}<strong>{piece.text}</strong>{:else if piece.kind === 'link'}<a
 				href={piece.href}
 				target="_blank"
-				rel="noreferrer noopener">{piece.text}</a
-			>{:else}{piece.text}{/if}
+				rel="noreferrer noopener"
+			>
+				{piece.text}
+			</a>{:else}{piece.text}{/if}
 	{/each}
 {/snippet}
 

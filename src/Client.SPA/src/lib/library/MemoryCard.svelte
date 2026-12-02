@@ -25,9 +25,9 @@
 	{#if cover}
 		<img src={cover} alt="" loading="lazy" decoding="async" />
 	{:else}
-		<span class="mark" aria-hidden="true"
-			><Icon name="history" size={size === 'large' ? 36 : 28} /></span
-		>
+		<span class="mark" aria-hidden="true">
+			<Icon name="history" size={size === 'large' ? 36 : 28} />
+		</span>
 	{/if}
 	<span class="text">
 		<span class="title">{title}</span>

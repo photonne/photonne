@@ -52,9 +52,9 @@
 <section class="suggestions" aria-labelledby="organize-suggestions">
 	<h2 id="organize-suggestions">
 		<button type="button" aria-expanded={open} aria-controls={listId} onclick={toggle}>
-			<span class="chevron" class:open aria-hidden="true"
-				><Icon name="chevronRight" size={18} /></span
-			>
+			<span class="chevron" class:open aria-hidden="true">
+				<Icon name="chevronRight" size={18} />
+			</span>
 			{m.organize_suggestions()}
 			<span class="count">{formatCount(suggestions.length)}</span>
 		</button>

@@ -22,9 +22,9 @@
 
 <div class="section-title">
 	<h2 {id}>{title}</h2>
-	{#if count !== null && count !== undefined}<span class="count"
-			>{typeof count === 'number' ? formatCount(count) : count}</span
-		>{/if}
+	{#if count !== null && count !== undefined}<span class="count">
+			{typeof count === 'number' ? formatCount(count) : count}
+		</span>{/if}
 	{#if more}
 		<a class="more" href={more.href}>
 			{more.label ?? m.explore_see_all()}
