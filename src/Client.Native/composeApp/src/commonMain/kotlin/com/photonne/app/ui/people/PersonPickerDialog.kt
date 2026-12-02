@@ -1,5 +1,6 @@
 package com.photonne.app.ui.people
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -126,7 +127,7 @@ fun PersonPickerDialog(
                             ) {
                                 CircularProgressIndicator(
                                     strokeWidth = 2.dp,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(IconSize.lg)
                                 )
                             }
                         }

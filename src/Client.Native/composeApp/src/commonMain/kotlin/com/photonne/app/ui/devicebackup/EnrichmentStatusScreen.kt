@@ -231,7 +231,7 @@ private fun EnrichmentAssetCard(
                     ) {
                         if (item.isRetryingAll) {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(IconSize.badge),
                                 strokeWidth = 2.dp,
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
@@ -288,7 +288,7 @@ private fun FailedTaskChips(
                 leadingIcon = {
                     if (isRetrying) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(IconSize.badge),
                             strokeWidth = 2.dp
                         )
                     } else {

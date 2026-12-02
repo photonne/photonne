@@ -152,7 +152,7 @@ fun AdminEnrichmentFailuresScreen(
                             Text(stringResource(Res.string.admin_enrichment_failures_load_more))
                         }
                     } else {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(modifier = Modifier.size(IconSize.lg), strokeWidth = 2.dp)
                     }
                 }
             }
@@ -435,7 +435,7 @@ private fun FailureCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (item.isBusy) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(IconSize.chip), strokeWidth = 2.dp)
                     Spacer(Modifier.width(Spacing.md))
                 } else {
                     if (!isSuppressed) {

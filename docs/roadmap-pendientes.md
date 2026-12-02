@@ -61,13 +61,17 @@ más allá de que compila.
   los 80 que quedaban dicen qué son (botón; casilla o botón de opción en las
   filas que alternan algo, ahora con `toggleable`/`selectable` y su estado),
   y `ClickableRolesTest` falla si se añade uno sin rol.*
-- [ ] **Tokens**: `IconSize.` en los `.size(N.dp)` que son iconos; los
-  valores fuera de escala (6, 10, 14, 20 dp) son decisión de diseño
-  (punto 46).
+- [x] ~~**Tokens**: `IconSize.` en los `.size(N.dp)` que son iconos.~~
+  *Hecho: el último icono y los 24 indicadores de progreso que ocupan el
+  sitio de un icono usan `IconSize`; los valores fuera de escala siguen
+  siendo decisión de diseño (punto 46).*
 - [x] ~~**Cromo**: el cromo acoplado de la vista previa del dispositivo y de
   Subir (punto 44).~~ *Hecho: cromo flotante en las dos.*
-- [ ] **Diseño adaptable**: `WindowSizeClass` (dependencia nueva) si hace
-  falta más que `GridCells.Adaptive` y `contentWidth()` (punto 50).
+- [x] ~~**Diseño adaptable**: `WindowSizeClass` (dependencia nueva).~~
+  *Hecho: `rememberWindowWidth()` (Material 3 adaptive) da la clase de
+  ancho de la ventana en un solo sitio y la barra lateral la usa en lugar
+  de su corte propio de 600 dp. Las pantallas que quieran otro diseño en
+  tableta parten de ahí; sin tableta no se ha cambiado ninguna (punto 50).*
 
 ## Servidor (opcional)
 

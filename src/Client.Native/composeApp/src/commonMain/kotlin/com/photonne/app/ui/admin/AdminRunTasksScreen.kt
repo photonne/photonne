@@ -2213,7 +2213,7 @@ private fun TaskActionRow(
             if (icon != null) {
                 Icon(imageVector = icon, contentDescription = null, tint = color)
             } else {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                CircularProgressIndicator(modifier = Modifier.size(IconSize.chip), strokeWidth = 2.dp)
             }
         }
         Text(

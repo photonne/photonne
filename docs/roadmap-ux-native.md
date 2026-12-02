@@ -241,13 +241,15 @@ Cerrada en la rama `claude/roadmap-ux-pendientes` (2026-09-20): 52 (`7946f0a`),
 (`ef06b1c`), 46 ImmersiveChrome (`41c3594`) y Spacing (`23e4065`), 38
 (`e7564d1`), 37 (`f9dbf7b`). Queda, todo pequeño y opcional:
 
-- **46**: `IconSize.` en los `.size(N.dp)` que sean iconos, y los valores fuera
-  de escala (6, 10, 14, 20 dp), que ya son decisión de diseño.
+- ~~**46**: `IconSize.` en los `.size(N.dp)` que sean iconos~~ *Hecho: los que
+  quedaban (un icono y los indicadores de progreso en el sitio de un icono).*
+  Los valores fuera de escala (6, 10, 14, 20 dp) ya son decisión de diseño.
 - ~~**47**: `Role.Button` en los 119 `clickable` sin rol.~~ *Hecho: los 80
   que quedaban llevan rol (botón, casilla o botón de opción con su estado) y
   `ClickableRolesTest` (androidUnitTest) lo vigila.*
-- **50**: `WindowSizeClass` (dependencia nueva) si algún día hace falta más que
-  `GridCells.Adaptive` y `contentWidth()`.
+- ~~**50**: `WindowSizeClass` (dependencia nueva)~~ *Hecho: `rememberWindowWidth()`
+  sobre `currentWindowAdaptiveInfo()` (Material 3 adaptive); la barra lateral
+  ya decide con él. Rediseños para tableta, cuando se puedan probar en una.*
 - ~~**44**: el cromo acoplado de DeviceAssetPreview y Subida.~~ *Hecho: Subir
   pinta el cromo flotante de las demás subpantallas (la cola pasa por debajo
   y la cápsula se esconde al bajar) y la vista previa del dispositivo usa las

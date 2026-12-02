@@ -38,7 +38,7 @@ fun Modifier.actionButtonHeight(): Modifier = heightIn(min = ActionButtonHeight)
 @Composable
 fun ButtonLoadingIndicator() {
     CircularProgressIndicator(
-        modifier = Modifier.size(24.dp),
+        modifier = Modifier.size(IconSize.lg),
         strokeWidth = 2.5.dp
     )
 }

@@ -1,5 +1,6 @@
 package com.photonne.app.ui.main
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -256,7 +257,7 @@ fun MainScaffold(
     // a una cápsula vertical en el lateral y deja la parte de abajo libre. Las
     // barras de selección siguen abajo, como en el móvil.
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-    val useRail = maxWidth >= NavRailMinWindowWidth
+    val useRail = com.photonne.app.ui.theme.rememberWindowWidth().usesNavRail
     val navigationBar: @Composable () -> Unit = {
         MainNavigationBar(selectedTab, onTabSelected, moreTabUnreadCount)
     }
@@ -510,10 +511,6 @@ private fun MainNavigationBar(
     }
 }
 
-// Barra lateral (ventana ancha). A partir de este ancho la nav sale de abajo: es
-// el corte de la clase de ancho "medium" de Material (tablet en vertical,
-// plegable abierto, móvil en horizontal).
-internal val NavRailMinWindowWidth = 600.dp
 // Cada pestaña de la barra lateral: ancho fijo (las etiquetas largas se cortan
 // con puntos suspensivos) y el mismo alto que la barra de abajo.
 private val NavRailItemWidth = 80.dp
@@ -885,7 +882,7 @@ fun TimelineTopBar(
                             CircularProgressIndicator(
                                 strokeWidth = 2.dp,
                                 modifier = Modifier
-                                    .size(18.dp)
+                                    .size(IconSize.chip)
                                     .semantics { contentDescription = scanLabel }
                             )
                         }

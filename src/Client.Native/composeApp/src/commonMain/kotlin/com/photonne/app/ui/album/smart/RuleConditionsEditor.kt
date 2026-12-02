@@ -421,7 +421,7 @@ private fun SmartPreviewSection(
             )
             if (isPreviewing) {
                 Spacer(Modifier.width(10.dp))
-                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                CircularProgressIndicator(modifier = Modifier.size(IconSize.sm), strokeWidth = 2.dp)
             }
         }
         if (sampleIds.isNotEmpty()) {

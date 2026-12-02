@@ -1,5 +1,6 @@
 package com.photonne.app.ui.search
 
+import com.photonne.app.ui.theme.IconSize
 import com.photonne.app.data.search.PinnedSearchFilter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.animateFloatAsState
@@ -382,7 +383,7 @@ private fun ActiveFiltersRow(
                     onClick = onClearPinned,
                     label = { Text(pinned.label) },
                     trailingIcon = {
-                        Icon(PhotonneIcons.Close, contentDescription = removeLabel, modifier = Modifier.size(18.dp))
+                        Icon(PhotonneIcons.Close, contentDescription = removeLabel, modifier = Modifier.size(IconSize.chip))
                     }
                 )
             }

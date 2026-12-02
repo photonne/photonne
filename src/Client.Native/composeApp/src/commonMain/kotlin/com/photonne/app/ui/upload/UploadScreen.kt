@@ -212,7 +212,7 @@ private fun Header(
             }
             if (state.isUploading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(IconSize.md),
                     strokeWidth = 2.dp
                 )
             }
@@ -485,7 +485,7 @@ private fun RowAction(
 ) {
     when (item.status) {
         UploadStatus.Uploading -> CircularProgressIndicator(
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(IconSize.md),
             strokeWidth = 2.dp
         )
         UploadStatus.Queued -> IconButton(onClick = onRemove) {

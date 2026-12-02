@@ -1,5 +1,6 @@
 package com.photonne.app.ui.asset
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -252,7 +253,7 @@ private fun AiAnalysisRowView(
         }
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp)) {
             when {
-                row.isBusy || launching -> CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                row.isBusy || launching -> CircularProgressIndicator(modifier = Modifier.size(IconSize.md), strokeWidth = 2.dp)
                 status == AiAnalysisStatus.Never -> IconButton(onClick = onRun) {
                     Icon(Icons.Outlined.PlayArrow, contentDescription = stringResource(Res.string.asset_ai_run),
                         tint = MaterialTheme.colorScheme.primary)
