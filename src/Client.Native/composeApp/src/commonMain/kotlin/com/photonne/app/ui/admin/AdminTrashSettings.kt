@@ -1,5 +1,6 @@
 package com.photonne.app.ui.admin
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.photonne.app.ui.theme.SecondaryActionButton
 import com.photonne.app.ui.main.ResultSnackbar
@@ -234,7 +235,7 @@ private fun TrashUsageSection(stats: AdminTrashSideState, onCleanup: () -> Unit)
         )
     } else if (stats.isLoading) {
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp))
+            CircularProgressIndicator(modifier = Modifier.size(IconSize.md))
         }
     }
 }

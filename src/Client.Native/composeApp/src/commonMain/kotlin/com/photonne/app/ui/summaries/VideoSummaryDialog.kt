@@ -1,5 +1,6 @@
 package com.photonne.app.ui.summaries
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -140,7 +141,7 @@ fun VideoSummaryDialog(
 
                 if (state.isLoading) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(Modifier.size(IconSize.lg), strokeWidth = 2.dp)
                     }
                     return@Column
                 }

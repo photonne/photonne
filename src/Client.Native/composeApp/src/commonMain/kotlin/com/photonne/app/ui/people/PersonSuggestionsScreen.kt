@@ -1,5 +1,6 @@
 package com.photonne.app.ui.people
 
+import com.photonne.app.ui.theme.IconSize
 import com.photonne.app.resources.people_queue_accept
 import com.photonne.app.resources.people_queue_dismiss
 import com.photonne.app.resources.people_queue_question
@@ -260,7 +261,7 @@ private fun SuggestionCard(
                 ) {
                     CircularProgressIndicator(
                         strokeWidth = 2.dp,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(IconSize.md)
                     )
                 }
             }

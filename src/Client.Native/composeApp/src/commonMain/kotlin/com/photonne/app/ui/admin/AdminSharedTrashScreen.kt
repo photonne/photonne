@@ -357,7 +357,7 @@ fun AdminSharedTrashScreen(viewModel: AdminSharedTrashViewModel) {
                                         Text(stringResource(Res.string.admin_shared_trash_load_more))
                                     }
                                 } else {
-                                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                                    CircularProgressIndicator(modifier = Modifier.size(IconSize.lg))
                                 }
                             }
                         }
@@ -390,7 +390,7 @@ private fun SelectionActionBar(
             modifier = Modifier.weight(1f)
         )
         if (isMutating) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp))
+            CircularProgressIndicator(modifier = Modifier.size(IconSize.md))
         }
         OutlinedButton(onClick = onRestore, enabled = !isMutating) {
             Text(stringResource(Res.string.admin_shared_trash_action_restore))

@@ -1,5 +1,6 @@
 package com.photonne.app.ui.folder
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -475,7 +476,7 @@ private fun NewFolderRow(
                 singleLine = true,
             )
             if (creating) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                CircularProgressIndicator(modifier = Modifier.size(IconSize.lg), strokeWidth = 2.dp)
             } else {
                 TextButton(onClick = onCreate, enabled = canCreate) {
                     Text(stringResource(Res.string.action_create))

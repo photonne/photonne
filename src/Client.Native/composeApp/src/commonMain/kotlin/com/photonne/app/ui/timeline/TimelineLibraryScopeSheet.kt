@@ -1,5 +1,6 @@
 package com.photonne.app.ui.timeline
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -147,7 +148,7 @@ fun TimelineLibraryScopeSheet(
                         ) {
                             CircularProgressIndicator(
                                 strokeWidth = 2.dp,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(IconSize.md)
                             )
                         }
                     }

@@ -1,5 +1,6 @@
 package com.photonne.app.ui.search
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -182,7 +183,7 @@ fun SearchFiltersSheet(
                 placeholder = { Text(stringResource(Res.string.people_picker_search_placeholder)) },
                 leadingIcon = { Icon(PhotonneIcons.Search, contentDescription = null) },
                 trailingIcon = if (state.peopleSearching) {
-                    { CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp)) }
+                    { CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(IconSize.chip)) }
                 } else null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

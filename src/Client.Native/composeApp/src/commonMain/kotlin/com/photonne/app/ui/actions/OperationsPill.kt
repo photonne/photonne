@@ -1,5 +1,6 @@
 package com.photonne.app.ui.actions
 
+import com.photonne.app.ui.theme.IconSize
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -104,9 +105,9 @@ private fun OperationRow(
         ) {
             val progress = operation.progress
             if (progress != null) {
-                CircularProgressIndicator(progress = { progress }, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                CircularProgressIndicator(progress = { progress }, strokeWidth = 2.dp, modifier = Modifier.size(IconSize.chip))
             } else {
-                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(IconSize.chip))
             }
             Text(
                 message,
