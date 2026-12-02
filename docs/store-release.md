@@ -45,14 +45,16 @@ de las tiendas, y lo que queda fuera del código.
 
 ### 1. Antes del primer build
 
-- [ ] **Política de privacidad**: escrita en `docs/site/privacy/index.html`
+*Hecho: la app está publicada en las dos tiendas (versión 2.9.0, 2026-12-01).*
+
+- [x] **Política de privacidad**: escrita en `docs/site/privacy/index.html`
   (español e inglés) y publicada por `.github/workflows/pages.yml` en
   `https://photonne.github.io/photonne/privacy/`. Falta activar una vez
   Settings → Pages → Source: "GitHub Actions". Si la app empieza a hablar
   con un servicio nuevo (otro proveedor de mapas, informes de fallos…), hay
   que actualizarla junto con `PrivacyInfo.xcprivacy` y los formularios de
   las tiendas.
-- [ ] **Instancia demo para revisores** (Apple 2.1, Play "App access"):
+- [x] **Instancia demo para revisores** (Apple 2.1, Play "App access"):
   servidor accesible por HTTPS con fotos de ejemplo, en modo demo
   (`DemoModeGuardMiddleware`) y con un usuario y contraseña que no caduquen.
   Los ajustes globales no se pueden tocar desde la demo; los que necesite
@@ -61,7 +63,7 @@ de las tiendas, y lo que queda fuera del código.
   punto: el `sh` del entrypoint descarta las variables con punto), y se
   reaplican tras cada reinicio.
   También les sirve a los testers de la prueba cerrada que no tengan servidor.
-- [ ] **Probar en dispositivo real el build de release** (Android con R8, iOS
+- [x] **Probar en dispositivo real el build de release** (Android con R8, iOS
   archivado): login, timeline, visor, copia en segundo plano, liberar
   espacio, compartir/guardar.
 

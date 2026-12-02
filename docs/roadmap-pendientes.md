@@ -34,8 +34,12 @@ Lo que más merece la pena repasar:
   fotos. Hoy el enlace solo lleva la cuenta (`uploadCount`); haría falta
   guardar con qué enlace se subió cada foto y un endpoint que las liste. La
   hoja «Compartir» del álbum ya enseña el número.
-- [x] ~~**Insignias de Live Photo y favorito en el mapa.**~~ *En la PR #231:
-  `MapPointResponse` trae `isFavorite` e `isLivePhoto`.*
+- [x] ~~**Insignias de Live Photo y favorito en el mapa.**~~ *Hecho (servidor
+  2.19, app 2.9): `MapPointResponse` trae `isFavorite` e `isLivePhoto`.*
+- [x] ~~**Elegir a mano la portada de una carpeta.**~~ *Hecho (servidor 2.20,
+  app 2.10): `PUT/DELETE /api/folders/{id}/cover`; «Usar como portada» con
+  una foto seleccionada y «Volver a la portada automática» en el menú de la
+  carpeta, en la web y en la app.*
 
 ## Trabajo de plataforma (androidMain / iosMain)
 
@@ -71,8 +75,10 @@ más allá de que compila.
 
 ## Publicación en las tiendas (`store-release.md`)
 
-- [ ] **Política de privacidad** en `docs/site/privacy/index.html`.
-- [ ] **Instancia de demo para los revisores** (Apple 2.1, Play «App
+*Hecho: la app está publicada en las dos tiendas desde la versión 2.9.0.*
+
+- [x] **Política de privacidad** en `docs/site/privacy/index.html`.
+- [x] **Instancia de demo para los revisores** (Apple 2.1, Play «App
   access»).
-- [ ] **Probar en un dispositivo real el build de release** (Android con R8,
+- [x] **Probar en un dispositivo real el build de release** (Android con R8,
   iOS en Release).
