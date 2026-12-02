@@ -1,5 +1,6 @@
 package com.photonne.app.ui.explore
 
+import androidx.compose.ui.semantics.Role
 import com.photonne.app.resources.explore_sort_name
 import com.photonne.app.resources.explore_sort_count
 import com.photonne.app.resources.explore_action_sort
@@ -228,7 +229,7 @@ internal fun LabelTileCard(tile: ExploreLabelTile, baseUrl: String, onClick: () 
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),

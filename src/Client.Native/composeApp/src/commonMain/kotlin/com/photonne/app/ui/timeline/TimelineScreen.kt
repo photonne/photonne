@@ -1,5 +1,6 @@
 package com.photonne.app.ui.timeline
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.photonne.app.ui.theme.IconSize
@@ -1585,7 +1586,7 @@ private fun BackupPendingRow(count: Int, onClick: () -> Unit) {
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1624,7 +1625,7 @@ private fun LibraryScopeNoticeRow(byFolders: Boolean, onChange: () -> Unit, onDi
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onChange)
+            .clickable(role = Role.Button, onClick = onChange)
             .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically
     ) {

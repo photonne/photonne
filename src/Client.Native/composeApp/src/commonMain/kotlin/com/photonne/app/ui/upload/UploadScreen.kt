@@ -1,5 +1,6 @@
 package com.photonne.app.ui.upload
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import com.photonne.app.ui.devicebackup.uploadErrorHint
 import com.photonne.app.ui.theme.IconSize
@@ -301,7 +302,7 @@ private fun ClickableEmptyState(onPickFiles: () -> Unit) {
         subtitle = stringResource(Res.string.upload_empty_subtitle),
         modifier = Modifier
             .fillMaxSize()
-            .clickable(
+            .clickable(role = Role.Button, 
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onPickFiles

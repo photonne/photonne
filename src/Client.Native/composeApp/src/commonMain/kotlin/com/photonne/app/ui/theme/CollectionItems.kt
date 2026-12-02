@@ -1,5 +1,6 @@
 package com.photonne.app.ui.theme
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -140,7 +141,7 @@ fun CollectionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -238,7 +239,7 @@ fun CollectionCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
         Box(
@@ -318,7 +319,7 @@ fun EntryCard(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(container)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md)

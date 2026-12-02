@@ -1,5 +1,6 @@
 package com.photonne.app.ui.admin
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.photonne.app.ui.theme.PhotonneIcons
 import com.photonne.app.ui.theme.ProgressHeight
@@ -202,7 +203,7 @@ private fun LibraryCard(
     onPermissions: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onEdit),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
@@ -334,7 +335,7 @@ private fun LibraryPermissionsDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(enabled = !busy, onClick = { onGrant(user.id) })
+                                .clickable(role = Role.Button, enabled = !busy, onClick = { onGrant(user.id) })
                                 .padding(vertical = Spacing.xs),
                             verticalAlignment = Alignment.CenterVertically
                         ) {

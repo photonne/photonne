@@ -1,5 +1,6 @@
 package com.photonne.app.ui.admin
 
+import androidx.compose.ui.semantics.Role
 import com.photonne.app.ui.theme.IconSize
 import com.photonne.app.ui.theme.PhotonneIcons
 import com.photonne.app.ui.theme.PrimaryActionButton
@@ -235,7 +236,7 @@ private fun SettingTile(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .let { mod -> if (onClick != null) mod.clickable(enabled = enabled, onClick = onClick) else mod },
+            .let { mod -> if (onClick != null) mod.clickable(role = Role.Button, enabled = enabled, onClick = onClick) else mod },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )

@@ -1,5 +1,6 @@
 package com.photonne.app.ui.album
 
+import androidx.compose.ui.semantics.Role
 import com.photonne.app.resources.album_empty_subtitle_pick
 import com.photonne.app.resources.album_action_add_photos
 import com.photonne.app.resources.album_add_photos_confirm
@@ -710,7 +711,7 @@ private fun AlbumHero(
                     modifier = Modifier
                         .clip(com.photonne.app.ui.theme.PillShape)
                         .background(PhotonneColors.scrimMedium)
-                        .clickable(onClickLabel = rulesLabel, onClick = onEditRules)
+                        .clickable(role = Role.Button, onClickLabel = rulesLabel, onClick = onEditRules)
                         .padding(horizontal = Spacing.md, vertical = 6.dp)
                 ) {
                     Icon(

@@ -1,5 +1,8 @@
 package com.photonne.app.ui.folder
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -358,13 +361,18 @@ fun FolderPickerDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(enabled = !isSubmitting) { organizeByYear = !organizeByYear }
+                        .toggleable(
+                            value = organizeByYear,
+                            enabled = !isSubmitting,
+                            role = Role.Checkbox,
+                            onValueChange = { organizeByYear = it }
+                        )
                         .padding(vertical = Spacing.xxs),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Checkbox(
                         checked = organizeByYear,
-                        onCheckedChange = { organizeByYear = it },
+                        onCheckedChange = null,
                         enabled = !isSubmitting
                     )
                     Spacer(Modifier.width(Spacing.xs))
@@ -485,7 +493,7 @@ private fun RootPickerRow(label: String, selected: Boolean, onSelect: () -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onSelect)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(top = Spacing.xxs, bottom = Spacing.xxs, end = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -497,7 +505,7 @@ private fun RootPickerRow(label: String, selected: Boolean, onSelect: () -> Unit
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        RadioButton(selected = selected, onClick = onSelect)
+        RadioButton(selected = selected, onClick = null)
     }
 }
 

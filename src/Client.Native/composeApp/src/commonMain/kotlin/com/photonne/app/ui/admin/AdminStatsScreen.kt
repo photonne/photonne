@@ -1,5 +1,6 @@
 package com.photonne.app.ui.admin
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.photonne.app.ui.theme.Spacing
 import androidx.compose.foundation.clickable
@@ -416,7 +417,7 @@ private fun IndexingCoverageCard(coverage: com.photonne.app.data.api.AdminIndexi
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { showPaths = !showPaths }
+                        .clickable (role = Role.Button) { showPaths = !showPaths }
                 )
                 if (showPaths) {
                     Spacer(Modifier.height(Spacing.xs))

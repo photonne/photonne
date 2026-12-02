@@ -1,5 +1,7 @@
 package com.photonne.app.ui.folder
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -135,7 +137,7 @@ fun LazyListScope.renderFolderTree(
 @Composable
 private fun FolderGroupHeaderRow(label: String, expanded: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onToggle).padding(vertical = Spacing.sm),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, enabled = enabled, onClick = onToggle).padding(vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -166,7 +168,7 @@ private fun FolderTreeRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onToggleSelect)
+            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox) { onToggleSelect() }
             .padding(start = (depth * 16).dp, top = 2.dp, bottom = 2.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -1,5 +1,6 @@
 package com.photonne.app.ui.devicebackup
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.photonne.app.data.devicelibrary.rememberDeviceLibraryAccessRequester
 import com.photonne.app.resources.backup_media_access_message
@@ -732,7 +733,7 @@ private fun BackupStatusCard(
             if (state.ignoredCount > 0 && (pendingCount > 0 || state.failedCount > 0)) {
                 Spacer(Modifier.size(12.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenPending),
+                    modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenPending),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -879,7 +880,7 @@ private fun CollapsibleHeader(title: String, expanded: Boolean, onToggle: () -> 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
+            .clickable(role = Role.Button, onClick = onToggle)
             .semantics { heading() }
             .padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.md, bottom = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically
@@ -996,7 +997,7 @@ private fun DeviceBucketPickerSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(enabled = !added) { onAdd(bucket) }
+                        .clickable(role = Role.Button, enabled = !added) { onAdd(bucket) }
                         .padding(horizontal = Spacing.lg, vertical = Spacing.md),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1038,7 +1039,7 @@ private fun DeviceBucketPickerSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(onClick = onPickOther)
+                        .clickable(role = Role.Button, onClick = onPickOther)
                         .padding(horizontal = Spacing.lg, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1178,7 +1179,7 @@ private fun EnrichmentRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

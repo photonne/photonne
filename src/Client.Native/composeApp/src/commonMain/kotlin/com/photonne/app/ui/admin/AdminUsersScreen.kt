@@ -1,5 +1,6 @@
 package com.photonne.app.ui.admin
 
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.photonne.app.ui.theme.PhotonneIcons
 import com.photonne.app.ui.theme.Spacing
@@ -99,7 +100,7 @@ private fun UserRow(user: UserDto, usedBytes: Long?, onClick: () -> Unit) {
     val quotaFraction = usedBytes?.let { storageQuotaFraction(it, quota) }
     val quotaLevel = quotaFraction?.let { storageQuotaLevel(it) }
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )

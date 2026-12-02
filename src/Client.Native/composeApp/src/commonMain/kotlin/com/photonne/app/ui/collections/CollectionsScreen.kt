@@ -390,7 +390,7 @@ private fun LazyListScope.collectionSections(
                                     .size(FavoriteTileSize)
                                     .clip(MaterialTheme.shapes.medium)
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .clickable { actions.onOpenFavorite(index) }
+                                    .clickable (role = Role.Button) { actions.onOpenFavorite(index) }
                             )
                         }
                     }
@@ -405,7 +405,7 @@ private fun LazyListScope.collectionSections(
                         .padding(horizontal = Spacing.lg)
                         .height(MapCardHeight)
                         .clip(MaterialTheme.shapes.large)
-                        .clickable(onClick = actions.onOpenMap)
+                        .clickable(role = Role.Button, onClick = actions.onOpenMap)
                 )
             }
         CollectionSection.Albums -> if (content.albums.isNotEmpty() || content.albumsLoaded) {
@@ -549,7 +549,7 @@ private fun SeeAllTile(width: Dp, height: Dp, onClick: () -> Unit) {
             .size(width = width, height = height)
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -573,7 +573,7 @@ private fun MemoryTile(memory: Memory, baseUrl: String, isOpening: Boolean, onCl
         subtitle = memory.subtitle,
         modifier = Modifier
             .size(width = MemoryCardWidth, height = MemoryCardHeight)
-            .clickable(enabled = !isOpening, onClick = onClick),
+            .clickable(role = Role.Button, enabled = !isOpening, onClick = onClick),
     ) {
         // El feed solo trae la portada: abrir es una petición, así que se dice.
         if (isOpening) {
@@ -593,7 +593,7 @@ private fun PersonTile(person: Person, baseUrl: String, onClick: () -> Unit) {
         modifier = Modifier
             .width(PersonTileWidth)
             .clip(MaterialTheme.shapes.small)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
@@ -674,7 +674,7 @@ private fun OrganizeRow(count: Int, onClick: () -> Unit) {
             .padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.sm)
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.primaryContainer)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -789,6 +789,6 @@ private fun ThemeCard(theme: ExploreTheme, baseUrl: String, onClick: () -> Unit)
         compact = true,
         modifier = Modifier
             .size(ThemeCardSize)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
     )
 }

@@ -1,5 +1,6 @@
 package com.photonne.app.ui.devicebackup
 
+import androidx.compose.ui.semantics.Role
 import com.photonne.app.ui.theme.FieldGroupLabel
 import com.photonne.app.ui.theme.IconSize
 import com.photonne.app.ui.theme.ProgressHeight
@@ -595,7 +596,7 @@ private fun CollapsibleSectionLabel(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
+            .clickable(role = Role.Button, onClick = onToggle)
             .semantics { heading() }
             .padding(start = Spacing.sm, end = Spacing.sm, top = Spacing.md, bottom = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically
@@ -641,7 +642,7 @@ private fun PendingRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Spacing.sm, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -761,7 +762,7 @@ private fun MediaCell(
                 MaterialTheme.colorScheme.surfaceVariant,
                 shape = MaterialTheme.shapes.extraSmall
             )
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
     ) {
         AsyncImage(
             model = thumbnailModel,
@@ -833,7 +834,7 @@ private fun IgnoredCell(
                 shape = MaterialTheme.shapes.extraSmall
             )
             .clip(MaterialTheme.shapes.extraSmall)
-            .clickable(onClick = onUnignore)
+            .clickable(role = Role.Button, onClick = onUnignore)
     ) {
         AsyncImage(
             model = thumbnailModel,

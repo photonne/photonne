@@ -1,5 +1,6 @@
 package com.photonne.app.ui.share
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -288,7 +289,7 @@ private fun UserRow(user: ShareableUser, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = Spacing.sm)
     ) {
         Text(user.username, style = MaterialTheme.typography.bodyMedium)

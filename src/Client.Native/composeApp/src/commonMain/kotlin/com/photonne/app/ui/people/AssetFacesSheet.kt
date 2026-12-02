@@ -225,7 +225,7 @@ private fun FaceRow(
                     modifier = if (onOpenPerson != null) {
                         Modifier
                             .clip(MaterialTheme.shapes.small)
-                            .clickable(onClick = onOpenPerson)
+                            .clickable(role = Role.Button, onClick = onOpenPerson)
                             .padding(vertical = Spacing.xxs)
                     } else Modifier
                 )

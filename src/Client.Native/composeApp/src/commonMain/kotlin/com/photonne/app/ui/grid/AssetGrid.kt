@@ -1,5 +1,6 @@
 package com.photonne.app.ui.grid
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -424,7 +425,7 @@ fun AssetGridCell(
                     }
                 }
             }
-            .combinedClickable(onClick = clickAction, onLongClick = onLongClick)
+            .combinedClickable(role = Role.Button, onClick = clickAction, onLongClick = onLongClick)
             .hoverable(hoverInteraction)
             .pointerHoverIcon(PointerIcon.Hand)
             .let { base -> if (secondaryClick != null) base.onSecondaryClick(secondaryClick) else base }
@@ -525,7 +526,7 @@ fun AssetGridCell(
                     // Zona táctil de 32 dp; el aro visible sigue siendo de 20.
                     .size(32.dp)
                     .clip(CircleShape)
-                    .clickable(onClick = hoverToggle)
+                    .clickable(role = Role.Checkbox, onClick = hoverToggle)
                     .padding(6.dp)
                     .border(2.dp, Color.White, CircleShape)
             )

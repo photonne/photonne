@@ -1,5 +1,8 @@
 package com.photonne.app.ui.timeline
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -154,7 +157,7 @@ fun TimelineLibraryScopeSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .toggleable(value = checked, role = Role.Checkbox) {
                                     val ids = if (checked) scope.bucketIds - bucket.id
                                     else scope.bucketIds + bucket.id
                                     onSelect(DeviceLibraryScope.Buckets(ids))
@@ -216,7 +219,7 @@ private fun ScopeModeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = Spacing.lg, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -1,5 +1,6 @@
 package com.photonne.app.ui.share
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -184,7 +185,7 @@ fun SharedLinkScreen(
                             modifier = Modifier
                                 .aspectRatio(1f)
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .clickable {
+                                .clickable (role = Role.Button) {
                                     if (asset.isVideo) uriHandler.openUri(absolute(asset.contentUrl))
                                     else openedAsset = asset
                                 }
@@ -233,7 +234,7 @@ fun SharedLinkScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.Black)
-                    .clickable { openedAsset = null }
+                    .clickable (role = Role.Button) { openedAsset = null }
             ) {
                 AsyncImage(
                     model = absolute(asset.contentUrl),

@@ -197,7 +197,7 @@ fun SettingsItem(
             role = Role.RadioButton,
             onClick = onClick
         )
-        onClick != null -> Modifier.clickable(enabled = enabled, onClick = onClick)
+        onClick != null -> Modifier.clickable(role = Role.Button, enabled = enabled, onClick = onClick)
         else -> Modifier
     }
     val disabledAlpha = if (enabled) 1f else 0.38f

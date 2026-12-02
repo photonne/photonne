@@ -1,5 +1,6 @@
 package com.photonne.app.ui.people
 
+import androidx.compose.ui.semantics.Role
 import org.jetbrains.compose.resources.pluralStringResource
 import com.photonne.app.ui.theme.EntryCard
 import com.photonne.app.resources.people_queue_subtitle
@@ -330,7 +331,7 @@ private fun PersonCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = Spacing.xxs),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
