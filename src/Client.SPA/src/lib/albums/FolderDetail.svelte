@@ -286,8 +286,9 @@
 						title={m.folders_new_sub()}
 						onclick={() => (creatingSub = true)}
 					>
-						<Icon path={icons.newFolder} size={18} /><span class="label">{m.folders_new_sub()}</span
-						>
+						<Icon path={icons.newFolder} size={18} /><span class="label">
+							{m.folders_new_sub()}
+						</span>
 					</button>
 				{/if}
 				<button
@@ -323,15 +324,15 @@
 							<span class="pill"><Icon path={icons.library} size={14} />{m.folders_library()}</span>
 						{/if}
 						{#if folder.isShared}
-							<span class="pill"
-								><Icon path={icons.folderShared} size={14} />{m.folders_shared_space_badge()}</span
-							>
+							<span class="pill">
+								<Icon path={icons.folderShared} size={14} />{m.folders_shared_space_badge()}
+							</span>
 						{:else if folder.sharedWithCount > 0}
-							<span class="pill"
-								><Icon name="people" size={14} />{m.albums_shared_with({
+							<span class="pill">
+								<Icon name="people" size={14} />{m.albums_shared_with({
 									count: folder.sharedWithCount
-								})}</span
-							>
+								})}
+							</span>
 						{/if}
 						{#if folder.excludedFromDiscovery}
 							<span class="pill" title={m.folders_discovery_hidden_hint()}>

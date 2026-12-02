@@ -96,15 +96,15 @@
 		<span class="badges">
 			{#if folder.externalLibraryId}
 				<span class="badge" title={m.folders_library()}>
-					<Icon path={icons.library} size={14} /><span class:visually-hidden={view === 'grid'}
-						>{m.folders_library()}</span
-					>
+					<Icon path={icons.library} size={14} /><span class:visually-hidden={view === 'grid'}>
+						{m.folders_library()}
+					</span>
 				</span>
 			{:else if folder.isShared}
 				<span class="badge" title={m.folders_shared_space_badge()}>
-					<Icon path={icons.folderShared} size={14} /><span class:visually-hidden={view === 'grid'}
-						>{m.folders_shared_space_badge()}</span
-					>
+					<Icon path={icons.folderShared} size={14} /><span class:visually-hidden={view === 'grid'}>
+						{m.folders_shared_space_badge()}
+					</span>
 				</span>
 			{/if}
 		</span>

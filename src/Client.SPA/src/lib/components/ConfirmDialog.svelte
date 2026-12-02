@@ -61,9 +61,9 @@
 	</div>
 	{#snippet actions()}
 		<!-- svelte-ignore a11y_autofocus -->
-		<button type="button" autofocus={danger} disabled={busy} onclick={onclose}
-			>{m.dialog_cancel()}</button
-		>
+		<button type="button" autofocus={danger} disabled={busy} onclick={onclose}>
+			{m.dialog_cancel()}
+		</button>
 		<!-- svelte-ignore a11y_autofocus -->
 		<button
 			type="button"

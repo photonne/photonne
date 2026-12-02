@@ -53,9 +53,9 @@
 				aria-controls={bodyId}
 				onclick={() => setCollapsed(id, open)}
 			>
-				<span class="chevron" class:open aria-hidden="true"
-					><Icon name="chevronRight" size={18} /></span
-				>
+				<span class="chevron" class:open aria-hidden="true">
+					<Icon name="chevronRight" size={18} />
+				</span>
 				{title}
 			</button>
 		</h3>

@@ -129,9 +129,9 @@
 					<option {value}>{scheduleLabels[value]()}</option>
 				{/each}
 				{#if schedule === 'unknown'}
-					<option value="unknown"
-						>{m.admin_libs_schedule_custom({ cron: library?.cronSchedule ?? '' })}</option
-					>
+					<option value="unknown">
+						{m.admin_libs_schedule_custom({ cron: library?.cronSchedule ?? '' })}
+					</option>
 				{/if}
 			</select>
 			<p class="hint">{m.admin_libs_schedule_hint()}</p>

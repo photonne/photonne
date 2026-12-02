@@ -75,9 +75,9 @@
 		{#each cards as card (card.path)}
 			<li>
 				<a href={appHref(card.path)}>
-					<span class="icon" class:attention={card.attention}
-						><Icon path={card.icon} size={24} /></span
-					>
+					<span class="icon" class:attention={card.attention}>
+						<Icon path={card.icon} size={24} />
+					</span>
 					<span class="text">
 						<span class="title">{card.title}</span>
 						<span class="description">{card.description}</span>

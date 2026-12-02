@@ -157,12 +157,12 @@
 		<p class="summary" aria-live="polite">
 			{m.utilities_duplicates_summary({ count: all.length, size: formatBytes(recoverable) })}
 			{#if marked.size > 0}
-				· <strong
-					>{m.utilities_marked_summary({
+				· <strong>
+					{m.utilities_marked_summary({
 						count: marked.size,
 						size: formatBytes(selectedBytes)
-					})}</strong
-				>
+					})}
+				</strong>
 			{/if}
 		</p>
 		<ol class="groups">
@@ -192,18 +192,18 @@
 											alt=""
 											loading="lazy"
 										/>
-										<span class="badge"
-											>{out ? m.utilities_badge_trash() : m.utilities_badge_keep()}</span
-										>
+										<span class="badge">
+											{out ? m.utilities_badge_trash() : m.utilities_badge_keep()}
+										</span>
 									</button>
 									<div class="meta">
 										<span class="name" title={asset.fileName}>{asset.fileName}</span>
 										<!-- The whole path: what sets this copy apart is in it. -->
-										<span class="folder" title={asset.fullPath}
-											><span class="common">{folders[i].common}</span>{#if folders[i].own}<strong
-													>{folders[i].own}</strong
-												>{/if}</span
-										>
+										<span class="folder" title={asset.fullPath}>
+											<span class="common">{folders[i].common}</span>{#if folders[i].own}<strong>
+													{folders[i].own}
+												</strong>{/if}
+										</span>
 										<span class="details">
 											{#if asset.isFavorite}<Icon name="favorite" size={14} />
 												{m.utilities_favorite()} ·

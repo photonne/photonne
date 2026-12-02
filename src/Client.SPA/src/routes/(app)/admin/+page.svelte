@@ -237,20 +237,20 @@
 					{#each usage.slice(0, 5) as user (user.userId)}
 						<li>
 							<span class="top-name">{user.displayName}</span>
-							<span class="num muted small"
-								>{formatBytes(
+							<span class="num muted small">
+								{formatBytes(
 									user.bytes
-								)}{#if shownBytes}{` · ${percentOfOne(user.bytes / shownBytes)}`}{/if}</span
-							>
-							<span class="bar"
-								><SpaceBar
+								)}{#if shownBytes}{` · ${percentOfOne(user.bytes / shownBytes)}`}{/if}
+							</span>
+							<span class="bar">
+								<SpaceBar
 									bytes={user.spaces}
 									label={user.displayName}
 									scale={maxAll ? user.all / maxAll : 0}
 									height={6}
 									legend={false}
-								/></span
-							>
+								/>
+							</span>
 						</li>
 					{:else}
 						<li class="muted">{m.admin_dash_no_usage()}</li>
@@ -355,9 +355,9 @@
 
 {#snippet metric(card: Metric)}
 	<svelte:element this={card.href ? 'a' : 'div'} class="card metric" href={card.href}>
-		<span class="metric-icon" aria-hidden="true"
-			><Icon name={card.icon} path={card.iconPath} size={22} /></span
-		>
+		<span class="metric-icon" aria-hidden="true">
+			<Icon name={card.icon} path={card.iconPath} size={22} />
+		</span>
 		<span class="metric-body">
 			<span class="metric-label">
 				{card.label}
@@ -388,14 +388,14 @@
 			<span class="videos" style:flex-grow={total ? videos : 0}></span>
 		</div>
 		<div class="split-legend small">
-			<span
-				><i class="photos"></i>{m.admin_dash_photos()}
-				<span class="num muted">{photosText}</span></span
-			>
-			<span
-				><i class="videos"></i>{m.admin_dash_videos()}
-				<span class="num muted">{videosText}</span></span
-			>
+			<span>
+				<i class="photos"></i>{m.admin_dash_photos()}
+				<span class="num muted">{photosText}</span>
+			</span>
+			<span>
+				<i class="videos"></i>{m.admin_dash_videos()}
+				<span class="num muted">{videosText}</span>
+			</span>
 		</div>
 	</div>
 {/snippet}

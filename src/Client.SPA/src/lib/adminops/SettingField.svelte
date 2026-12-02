@@ -90,9 +90,9 @@
 {#if field.kind === 'bool'}
 	<div class="field switch-field">
 		<div class="text">
-			<label for={id}
-				>{field.label()}{#if changed}<span class="dot" aria-hidden="true"></span>{/if}</label
-			>
+			<label for={id}>
+				{field.label()}{#if changed}<span class="dot" aria-hidden="true"></span>{/if}
+			</label>
 			{#if field.hint}<p class="hint" id={hintId}>{field.hint()}</p>{/if}
 		</div>
 		<input

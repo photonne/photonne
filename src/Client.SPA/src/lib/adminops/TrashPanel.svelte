@@ -78,8 +78,9 @@
 						<tr class:over={user.overQuota}>
 							<th scope="row">
 								{user.username}
-								{#if user.overQuota}<span class="chip tag danger">{m.ops_trash_over_quota()}</span
-									>{/if}
+								{#if user.overQuota}<span class="chip tag danger">
+										{m.ops_trash_over_quota()}
+									</span>{/if}
 							</th>
 							<td class="num">{count(user.items)}</td>
 							<td class="num">{formatBytes(user.bytes)}</td>
@@ -94,8 +95,10 @@
 				type="button"
 				class="btn danger"
 				disabled={readOnly || s.expiredItems === 0 || cleaning}
-				onclick={() => (confirm = true)}>{m.ops_trash_cleanup({ count: s.expiredItems })}</button
+				onclick={() => (confirm = true)}
 			>
+				{m.ops_trash_cleanup({ count: s.expiredItems })}
+			</button>
 		</div>
 	{/if}
 </section>

@@ -49,10 +49,9 @@
 	<div class="pill glass">
 		<div class="list" bind:this={list} onscroll={measure}>
 			{#each tabs as tab (tab.href)}
-				<a href={tab.href} aria-current={tab.current ? 'page' : undefined}
-					>{tab.label}{#if tab.count != null}<span class="count">{formatCount(tab.count)}</span
-						>{/if}</a
-				>
+				<a href={tab.href} aria-current={tab.current ? 'page' : undefined}>
+					{tab.label}{#if tab.count != null}<span class="count">{formatCount(tab.count)}</span>{/if}
+				</a>
 			{/each}
 		</div>
 	</div>

@@ -258,9 +258,9 @@
 	{:else if tree.isError}
 		<p class="status" role="alert">
 			{m.error_loading()}
-			<button type="button" class="btn sm" onclick={() => tree.refetch()}
-				>{m.session_retry()}</button
-			>
+			<button type="button" class="btn sm" onclick={() => tree.refetch()}>
+				{m.session_retry()}
+			</button>
 		</p>
 	{:else if rows.length === 0}
 		<p class="status">{m.folder_picker_empty()}</p>

@@ -73,8 +73,9 @@
 								· {m.upload_count_duplicate({
 									count: counts.duplicate
 								})}{/if}{#if counts.failed > 0}
-								· <strong class="failed">{m.upload_count_failed({ count: counts.failed })}</strong
-								>{/if}{#if counts.skipped > 0}
+								· <strong class="failed">
+									{m.upload_count_failed({ count: counts.failed })}
+								</strong>{/if}{#if counts.skipped > 0}
 								· {m.upload_count_skipped({ count: counts.skipped })}{/if}
 						</p>
 					</div>

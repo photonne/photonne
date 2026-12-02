@@ -132,9 +132,9 @@
 									{#if item.coverAssetId}
 										<img src={thumbnailUrl(item.coverAssetId, 'Small')} alt="" loading="lazy" />
 									{:else}
-										<span class="mark" aria-hidden="true"
-											><Icon path={icons.label} size={28} /></span
-										>
+										<span class="mark" aria-hidden="true">
+											<Icon path={icons.label} size={28} />
+										</span>
 									{/if}
 									<span class="caption">
 										<span>{labelText(item.label)}</span>

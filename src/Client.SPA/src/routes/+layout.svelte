@@ -47,9 +47,9 @@
 		<div class="center">
 			<h1>{m.session_unreachable_title()}</h1>
 			<p>{m.session_unreachable_body()}</p>
-			<button type="button" class="btn primary" onclick={() => session.restore()}
-				>{m.session_retry()}</button
-			>
+			<button type="button" class="btn primary" onclick={() => session.restore()}>
+				{m.session_retry()}
+			</button>
 		</div>
 	{:else}
 		{@render children()}

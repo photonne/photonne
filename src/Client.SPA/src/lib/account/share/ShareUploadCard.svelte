@@ -68,9 +68,9 @@
 	{#if counts.failed > 0 && !queue.active}
 		<div class="failed" role="alert">
 			<span>{m.upload_count_failed({ count: counts.failed })}</span>
-			<button type="button" class="btn sm" onclick={() => queue.retryFailed()}
-				>{m.upload_retry_failed()}</button
-			>
+			<button type="button" class="btn sm" onclick={() => queue.retryFailed()}>
+				{m.upload_retry_failed()}
+			</button>
 		</div>
 	{/if}
 	{#if counts.total > 0}

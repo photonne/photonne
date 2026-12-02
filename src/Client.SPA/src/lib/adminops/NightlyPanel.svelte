@@ -44,8 +44,10 @@
 			type="button"
 			class="btn"
 			disabled={readOnly || !lastRun.data?.value || resetting}
-			onclick={reset}>{m.ops_nightly_reset()}</button
+			onclick={reset}
 		>
+			{m.ops_nightly_reset()}
+		</button>
 	</div>
 </section>
 

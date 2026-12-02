@@ -174,9 +174,9 @@
 									{m.albums_link_revoke_message()}
 								</span>
 								<!-- svelte-ignore a11y_autofocus -->
-								<button type="button" class="btn sm" autofocus onclick={() => (revoking = null)}
-									>{m.dialog_cancel()}</button
-								>
+								<button type="button" class="btn sm" autofocus onclick={() => (revoking = null)}>
+									{m.dialog_cancel()}
+								</button>
 								<button type="button" class="btn sm danger" disabled={busy} onclick={revoke}>
 									{m.albums_link_revoke()}
 								</button>

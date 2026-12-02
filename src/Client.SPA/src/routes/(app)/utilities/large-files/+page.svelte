@@ -139,12 +139,12 @@
 		<p class="summary" aria-live="polite">
 			{m.utilities_large_files_total({ size: formatBytes(total) })}
 			{#if selected.size > 0}
-				· <strong
-					>{m.utilities_marked_summary({
+				· <strong>
+					{m.utilities_marked_summary({
 						count: selected.size,
 						size: formatBytes(selectedBytes)
-					})}</strong
-				>
+					})}
+				</strong>
 			{/if}
 		</p>
 		<div class="table-wrap">

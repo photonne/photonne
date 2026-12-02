@@ -235,8 +235,9 @@
 			<a
 				class="btn sm library"
 				href="{appHref('/login')}?returnTo={encodeURIComponent(page.url.pathname)}"
-				>{m.share_sign_in()}</a
 			>
+				{m.share_sign_in()}
+			</a>
 		</header>
 		<main id="content">{@render body()}</main>
 	</div>

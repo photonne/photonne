@@ -130,9 +130,9 @@
 				</button>
 				<button type="button" aria-pressed={unreadOnly} onclick={() => navigateTo('unread')}>
 					{m.notifications_filter_unread()}
-					{#if data && data.unreadCount > 0}<span class="count"
-							>{formatCount(data.unreadCount)}</span
-						>{/if}
+					{#if data && data.unreadCount > 0}<span class="count">
+							{formatCount(data.unreadCount)}
+						</span>{/if}
 				</button>
 			</div>
 		{/snippet}
@@ -179,8 +179,9 @@
 							{#if item.groupCount > 1}
 								· {m.notifications_grouped({ count: item.groupCount })}
 							{/if}
-							{#if !item.isRead}<span class="visually-hidden">· {m.notifications_unread()}</span
-								>{/if}
+							{#if !item.isRead}<span class="visually-hidden">
+									· {m.notifications_unread()}
+								</span>{/if}
 						</p>
 					</div>
 					{#if !item.isRead}

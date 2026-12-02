@@ -49,10 +49,10 @@
 		<div class="legend">
 			{#each segments as space (space)}
 				{#if space === 'personal'}
-					<span class="item"
-						><i class="swatch {space}"></i>{names[space]()}
-						<span class="num muted">{formatBytes(bytes[space])}</span></span
-					>
+					<span class="item">
+						<i class="swatch {space}"></i>{names[space]()}
+						<span class="num muted">{formatBytes(bytes[space])}</span>
+					</span>
 				{:else}
 					{@const hideable = space as HideableSpace}
 					<button

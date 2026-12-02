@@ -313,9 +313,9 @@
 								</button>
 							</th>
 						{/each}
-						<th scope="col" class="actions-col"
-							><span class="visually-hidden">{m.admin_core_actions()}</span></th
-						>
+						<th scope="col" class="actions-col">
+							<span class="visually-hidden">{m.admin_core_actions()}</span>
+						</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -326,9 +326,9 @@
 						<tr class:inactive={!user.isActive}>
 							<td>
 								<div class="who">
-									<span class="avatar" class:admin={user.role === 'Admin'} aria-hidden="true"
-										>{initials(user)}</span
-									>
+									<span class="avatar" class:admin={user.role === 'Admin'} aria-hidden="true">
+										{initials(user)}
+									</span>
 									<div class="names">
 										<button
 											type="button"
@@ -410,17 +410,17 @@
 							</td>
 							<td class="wide nowrap">
 								{#if user.lastLoginAt}
-									<time datetime={user.lastLoginAt} title={localDateTime(user.lastLoginAt)}
-										>{relativeTime(user.lastLoginAt)}</time
-									>
+									<time datetime={user.lastLoginAt} title={localDateTime(user.lastLoginAt)}>
+										{relativeTime(user.lastLoginAt)}
+									</time>
 								{:else}
 									<span class="muted">{m.admin_users_never()}</span>
 								{/if}
 							</td>
 							<td class="wider">
-								{#if user.createdAt}<time datetime={user.createdAt}
-										>{localDate(user.createdAt)}</time
-									>{/if}
+								{#if user.createdAt}<time datetime={user.createdAt}>
+										{localDate(user.createdAt)}
+									</time>{/if}
 							</td>
 							<td class="actions-col">
 								<div class="row-actions">

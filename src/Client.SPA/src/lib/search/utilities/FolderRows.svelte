@@ -53,10 +53,12 @@
 				</span>
 				<span class="badges">
 					{#if folder.isShared}<span class="badge">{m.utilities_badge_shared()}</span>{/if}
-					{#if folder.externalLibraryId}<span class="badge">{m.utilities_badge_external()}</span
-						>{/if}
-					{#if folder.excludedFromDiscovery}<span class="badge">{m.utilities_badge_hidden()}</span
-						>{/if}
+					{#if folder.externalLibraryId}<span class="badge">
+							{m.utilities_badge_external()}
+						</span>{/if}
+					{#if folder.excludedFromDiscovery}<span class="badge">
+							{m.utilities_badge_hidden()}
+						</span>{/if}
 				</span>
 				<span class="counts">
 					<span>{m.utilities_photos({ count: folder.assetCount })}</span>

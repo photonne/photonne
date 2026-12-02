@@ -75,9 +75,15 @@
 		<svg viewBox="0 0 {WIDTH} {HEIGHT}" width={WIDTH} height={HEIGHT} aria-hidden="true">
 			{#each ticks as tick (tick)}
 				<line class="grid" x1={PAD.left} x2={WIDTH - PAD.right} y1={y(tick)} y2={y(tick)} />
-				<text class="axis" x={PAD.left - 6} y={y(tick)} text-anchor="end" dominant-baseline="middle"
-					>{compact(tick)}</text
+				<text
+					class="axis"
+					x={PAD.left - 6}
+					y={y(tick)}
+					text-anchor="end"
+					dominant-baseline="middle"
 				>
+					{compact(tick)}
+				</text>
 			{/each}
 			{#each months as month, i (month.key)}
 				{@const x = PAD.left + i * slot + (slot - barW) / 2}
@@ -108,9 +114,9 @@
 					/>
 				</g>
 				{#if i % labelEvery === (months.length - 1) % labelEvery}
-					<text class="axis" x={x + barW / 2} y={HEIGHT - 6} text-anchor="middle"
-						>{shortMonth(month.key)}</text
-					>
+					<text class="axis" x={x + barW / 2} y={HEIGHT - 6} text-anchor="middle">
+						{shortMonth(month.key)}
+					</text>
 				{/if}
 			{/each}
 		</svg>

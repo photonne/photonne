@@ -100,8 +100,10 @@
 				type="button"
 				class="action"
 				aria-keyshortcuts={toast.action.label === m.action_undo() ? 'Control+Z Meta+Z' : undefined}
-				onclick={() => run(toast)}>{toast.action.label}</button
+				onclick={() => run(toast)}
 			>
+				{toast.action.label}
+			</button>
 		{/if}
 		<button
 			type="button"

@@ -163,9 +163,9 @@
 					<tbody>
 						{#each rows as row (row.key)}
 							<tr class:off={isHidden(row)}>
-								<th scope="row"
-									><i class="swatch {row.space}" class:hidden={isHidden(row)}></i>{row.name}</th
-								>
+								<th scope="row">
+									<i class="swatch {row.space}" class:hidden={isHidden(row)}></i>{row.name}
+								</th>
 								<td class="num">{count(row.photos)}</td>
 								<td class="num">{count(row.videos)}</td>
 								<td class="num">{formatBytes(row.bytes)}</td>
