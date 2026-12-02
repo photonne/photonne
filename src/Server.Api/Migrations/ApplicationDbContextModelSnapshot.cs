@@ -302,6 +302,9 @@ namespace Photonne.Server.Api.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("UploadedViaShareLinkId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Checksum");
@@ -322,6 +325,8 @@ namespace Photonne.Server.Api.Migrations
                     b.HasIndex("IsFileMissing");
 
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("UploadedViaShareLinkId");
 
                     b.ToTable("Assets");
                 });
@@ -1902,6 +1907,11 @@ namespace Photonne.Server.Api.Migrations
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Photonne.Server.Api.Shared.Models.SharedLink", "UploadedViaShareLink")
+                        .WithMany()
+                        .HasForeignKey("UploadedViaShareLinkId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("DeletedBy");
 
                     b.Navigation("ExternalLibrary");
@@ -1909,6 +1919,8 @@ namespace Photonne.Server.Api.Migrations
                     b.Navigation("Folder");
 
                     b.Navigation("Owner");
+
+                    b.Navigation("UploadedViaShareLink");
                 });
 
             modelBuilder.Entity("Photonne.Server.Api.Shared.Models.AssetClassifiedScene", b =>

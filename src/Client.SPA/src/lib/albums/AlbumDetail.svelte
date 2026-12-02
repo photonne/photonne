@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { goto } from '$app/navigation';
+	import { withAssetParam } from '#lib/viewer/asset-param.js';
 	import BatchActionBar from '#lib/actions/BatchActionBar.svelte';
 	import LibraryPickerDialog from '#lib/actions/LibraryPickerDialog.svelte';
 	import type { BatchActions } from '#lib/actions/batch-actions.svelte.js';
@@ -457,6 +458,10 @@
 		initialTab={sharing}
 		onclose={() => (sharing = null)}
 		onchanged={() => invalidateAlbums(queryClient, albumId)}
+		onopenphoto={(assetId) => {
+			sharing = null;
+			goto(withAssetParam(location.href, assetId));
+		}}
 	/>
 {/if}
 

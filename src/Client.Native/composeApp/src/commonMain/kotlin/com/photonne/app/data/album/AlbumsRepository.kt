@@ -95,6 +95,10 @@ class AlbumsRepository(
     /** Every link of mine, the expired and used-up ones included (flagged). */
     suspend fun sentShares(): List<SentShareLink> = api.getSentShares(includeInactive = true)
 
+    /** What guests sent through my request link [token]; null on an older server. */
+    suspend fun shareUploads(token: String): com.photonne.app.data.models.ShareUploadsResult? =
+        api.getShareUploads(token)
+
     /** Deletes my expired and used-up links; how many went. */
     suspend fun deleteInactiveShares(): Int = api.deleteInactiveSentShares()
 

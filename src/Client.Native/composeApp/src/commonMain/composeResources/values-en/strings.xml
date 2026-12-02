@@ -209,6 +209,9 @@
     <string name="album_share_sheet_title">Share “%1$s”</string>
     <string name="album_share_people">People</string>
     <string name="album_share_links">Links</string>
+    <string name="share_guest_photos">See the photos</string>
+    <string name="share_guest_photos_none">No photo from this link can be shown: they predate this version or are in the trash.</string>
+    <string name="share_guest_photos_unsupported">Update the server to see each link’s photos.</string>
     <string name="share_action_qr">Show QR code</string>
     <string name="share_qr_title">Link QR code</string>
     <string name="share_qr_hint">Scan it with a phone camera to open the album.</string>

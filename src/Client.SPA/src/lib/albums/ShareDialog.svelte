@@ -16,6 +16,8 @@
 		initialTab?: 'people' | 'links';
 		onclose: () => void;
 		onchanged: () => void;
+		/** Albums: opens a photo a guest sent through a request link. */
+		onopenphoto?: (assetId: string) => void;
 	}
 
 	let {
@@ -26,7 +28,8 @@
 		canLink,
 		initialTab = 'people',
 		onclose,
-		onchanged
+		onchanged,
+		onopenphoto
 	}: Props = $props();
 
 	const id = $props.id();
@@ -80,7 +83,7 @@
 		aria-labelledby={tabs.length > 1 ? `${id}-tab-${active}` : undefined}
 	>
 		{#if active === 'links'}
-			<LinksPanel albumId={targetId} {onchanged} />
+			<LinksPanel albumId={targetId} {onchanged} {onopenphoto} />
 		{:else}
 			<PermissionsPanel {kind} {targetId} {onchanged} />
 		{/if}

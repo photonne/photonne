@@ -487,6 +487,19 @@ const handle: FakeHandler = async (context) => {
 		}
 	}
 
+	// --- Photos guests sent through a request link: the first of its album, as
+	// many as the link counts. ---
+	if (parts[0] === 'share' && parts[1] === 'sent' && parts[3] === 'uploads' && method === 'GET') {
+		const link = s.links.find((l) => l.token === parts[2]);
+		if (!link)
+			return json(404, { error: 'Not found', code: 'share_link_not_found' }).then(() => true);
+		const assets = allAssets();
+		const items = (s.members[link.albumId ?? ''] ?? [])
+			.slice(0, link.uploadCount)
+			.map((id) => assets.get(id)!);
+		return ok({ uploadCount: link.uploadCount, notShown: 0, items });
+	}
+
 	// --- Public links ---
 	// /api/share/assets and /api/share/sent are the links fake's, not a token.
 	if (parts[0] === 'share' && parts[1] !== 'assets' && parts[1] !== 'sent') {

@@ -88,6 +88,8 @@ fun AlbumShareSheet(
     onCreateLink: () -> Unit,
     onEditLink: (AlbumShareLink) -> Unit,
     onRevokeLink: (token: String) -> Unit,
+    /** Opens the photos guests sent through a request link. */
+    onOpenGuestPhotos: (AlbumShareLink) -> Unit = {},
 ) {
     val clipboard = LocalClipboardManager.current
     val snackbar = LocalSnackbarController.current
@@ -169,7 +171,10 @@ fun AlbumShareSheet(
                                 onShare = { shareUrl(link.shareUrl) },
                                 onEdit = { onEditLink(link) },
                                 onRevoke = { onRevokeLink(link.token) },
-                                onQr = if (link.shareUrl.isNotBlank()) ({ qrLink = link }) else null
+                                onQr = if (link.shareUrl.isNotBlank()) ({ qrLink = link }) else null,
+                                onGuestPhotos = if (link.allowUpload && link.uploadCount > 0) {
+                                    { onOpenGuestPhotos(link) }
+                                } else null
                             )
                         }
                     }
