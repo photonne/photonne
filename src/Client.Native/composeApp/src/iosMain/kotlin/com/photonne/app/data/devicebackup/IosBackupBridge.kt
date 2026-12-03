@@ -159,11 +159,12 @@ object IosBackupBridge : KoinComponent {
 
     /**
      * Best-effort "run as soon as you can": submitted with no earliest
-     * date and without the external-power requirement, because the user
-     * just enabled auto-backup and expects something to happen. iOS still
-     * owns the actual timing (BGProcessingTask has no guaranteed "now"),
-     * but an unconstrained request is the strongest nudge available. The
-     * task handler reschedules the periodic request when it completes.
+     * date, because the user just enabled auto-backup and expects something
+     * to happen. It still waits for external power when the preference asks
+     * for it, like the periodic request: the screen says "se subirá cuando
+     * esté cargando". iOS owns the actual timing (BGProcessingTask has no
+     * guaranteed "now"). The task handler reschedules the periodic request
+     * when it completes.
      */
     fun scheduleImmediate() {
         val prefs = currentPreferences()
@@ -174,7 +175,7 @@ object IosBackupBridge : KoinComponent {
 
         val request = BGProcessingTaskRequest(TASK_IDENTIFIER).apply {
             requiresNetworkConnectivity = true
-            requiresExternalPower = false
+            requiresExternalPower = prefs.requireCharging
             earliestBeginDate = null
         }
 

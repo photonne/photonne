@@ -29,9 +29,9 @@ interface BackgroundSyncScheduler {
      * enabled auto-backup: a periodic WorkManager job fires at the END of
      * its first 15-min window (and only once the charging/Wi-Fi
      * constraints hold), so without this kick "I turned it on and nothing
-     * happens" is the default experience. The kick honours the network
-     * preference but deliberately ignores the charging one — the user is
-     * actively asking for a sync right now.
+     * happens" is the default experience. The kick honours both the network
+     * and the charging preferences, as the backup screen promises; "Subir
+     * ahora" ([requestForegroundBackup]) is what skips them.
      *
      * Default is a no-op for platforms without a meaningful "now"
      * (desktop) or where the OS owns the timing entirely.

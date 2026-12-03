@@ -75,6 +75,22 @@ class BackgroundSyncSchedulerAndroid(private val appContext: Context) : Backgrou
         // changes reach the trigger on its next re-arm cycle — REPLACE here
         // would kill a triggered pass mid-upload every time the app starts.
         armNewMediaTrigger(prefs)
+        refreshWaitingImmediateSync(prefs)
+    }
+
+    /**
+     * La pasada inicial que aún espera sus condiciones se encola de nuevo con
+     * las de ahora: activar la copia y marcar después «solo cargando» la
+     * dejaba esperando solo el Wi-Fi, y subía sin cargador. Si ya está
+     * corriendo no se toca (REPLACE la cortaría a medias).
+     */
+    private fun refreshWaitingImmediateSync(prefs: BackgroundSyncPreferences) {
+        val infos = workManager.getWorkInfosForUniqueWork(BackupWorker.ONE_TIME_WORK_NAME)
+        infos.addListener({
+            val waiting = runCatching { infos.get() }.getOrDefault(emptyList())
+                .any { it.state == WorkInfo.State.ENQUEUED }
+            if (waiting) enqueueImmediateSync(prefs)
+        }, Runnable::run)
     }
 
     /**
@@ -116,19 +132,30 @@ class BackgroundSyncSchedulerAndroid(private val appContext: Context) : Backgrou
     override fun requestImmediateSync(prefs: BackgroundSyncPreferences) {
         if (!prefs.enabled) return
 
-        // Expedited one-shot so flipping the toggle starts backing up right
-        // away instead of waiting for the end of the first 15-min periodic
-        // window. Only the network constraint applies (expedited work cannot
-        // carry a charging constraint, and the user is explicitly asking).
+        enqueueImmediateSync(prefs)
+    }
+
+    private fun enqueueImmediateSync(prefs: BackgroundSyncPreferences) {
+        // One-shot so flipping the toggle starts backing up right away instead
+        // of waiting for the end of the first 15-min periodic window. It
+        // honours both preferences, like the periodic work: the screen says
+        // "se subirá cuando esté cargando" and this pass used to upload
+        // unplugged all the same. "Subir ahora" is the way to skip them.
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(
                 if (prefs.requireWifi) NetworkType.UNMETERED else NetworkType.CONNECTED
             )
+            .setRequiresCharging(prefs.requireCharging)
             .build()
 
         val request = OneTimeWorkRequestBuilder<BackupWorker>()
             .setConstraints(constraints)
-            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            // Expedited work can't wait for charging: only without it.
+            .apply {
+                if (!prefs.requireCharging) {
+                    setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                }
+            }
             .build()
 
         workManager.enqueueUniqueWork(
@@ -136,7 +163,11 @@ class BackgroundSyncSchedulerAndroid(private val appContext: Context) : Backgrou
             ExistingWorkPolicy.REPLACE,
             request
         )
-        Log.i(TAG, "Enqueued immediate one-time backup — requireWifi=${prefs.requireWifi}")
+        Log.i(
+            TAG,
+            "Enqueued immediate one-time backup — requireWifi=${prefs.requireWifi} " +
+                "requireCharging=${prefs.requireCharging}"
+        )
     }
 
     override val supportsForegroundBackup: Boolean get() = true
