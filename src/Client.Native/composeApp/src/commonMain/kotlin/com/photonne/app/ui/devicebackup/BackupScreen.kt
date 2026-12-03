@@ -129,9 +129,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.photonne.app.ui.main.LocalSnackbarController
 import com.photonne.app.resources.backup_section_settings
 import com.photonne.app.resources.backup_status_ignored_row
-import com.photonne.app.resources.backup_status_waiting_charging
-import com.photonne.app.resources.backup_status_waiting_wifi
-import com.photonne.app.resources.backup_status_waiting_wifi_charging
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -844,34 +841,15 @@ private fun BackupStatusCard(
     }
 }
 
-/**
- * Explains why a pending backlog isn't moving: auto-sync is on but its
- * constraints (Wi-Fi, charging) aren't met yet, as the device is now. Null
- * when there's nothing pending, a pass is already running, or auto-sync is
- * off — in that last case nothing is waiting, the user just has to press the
- * button.
- */
 @Composable
 private fun waitingReasonLabel(state: DeviceBackupUiState, pendingCount: Int): String? {
     val now = com.photonne.app.data.devicebackup.rememberDeviceConditions()
-    if (pendingCount == 0) return null
-    if (state.isSyncing || state.isCheckingHashes) return null
-    val prefs = state.backgroundSync
-    if (!prefs.enabled) return null
-    // Only what the device doesn't meet right now: on Wi-Fi it used to say
-    // "se subirá cuando haya Wi-Fi" all the same.
-    val unmet = com.photonne.app.data.devicebackup.unmetConditions(
-        requireWifi = prefs.requireWifi,
-        requireCharging = prefs.requireCharging,
+    return backupWaitingReason(
+        pendingCount = pendingCount,
+        busy = state.isSyncing || state.isCheckingHashes,
+        prefs = state.backgroundSync,
         now = now
-    )
-    return when {
-        unmet.wifi && unmet.charging ->
-            stringResource(Res.string.backup_status_waiting_wifi_charging)
-        unmet.wifi -> stringResource(Res.string.backup_status_waiting_wifi)
-        unmet.charging -> stringResource(Res.string.backup_status_waiting_charging)
-        else -> null
-    }
+    )?.let { stringResource(it) }
 }
 
 /** Section header that folds its block away. Backup settings start collapsed. */
