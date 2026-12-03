@@ -74,18 +74,18 @@
     <string name="timeline_zoom_day_small">Day — small</string>
     <string name="timeline_scope_action">Visible folders</string>
     <string name="timeline_scope_sheet_title">Device photos</string>
-    <string name="timeline_scope_sheet_hint">Choose which folders on this device show up in the timeline. This doesn\'t affect backup.</string>
+    <string name="timeline_scope_sheet_hint">Choose which folders on this device show up in the timeline. This doesn't affect backup.</string>
     <string name="timeline_scope_all">Whole device</string>
     <string name="timeline_scope_all_hint">Includes WhatsApp, screenshots and other apps</string>
     <string name="timeline_scope_camera">Camera only</string>
     <string name="timeline_scope_camera_hint">What camera apps save (DCIM)</string>
     <string name="timeline_scope_synced">Nothing from this device</string>
-    <string name="timeline_scope_synced_hint">Only what\'s already synced to the server</string>
+    <string name="timeline_scope_synced_hint">Only what's already synced to the server</string>
     <string name="timeline_scope_custom">Specific folders</string>
     <string name="timeline_scope_custom_hint">Pick the folders you want to see</string>
     <string name="timeline_scope_backed_up">Backed up</string>
     <string name="timeline_scope_notice_library">Only photos from your library are shown, without screenshots</string>
-    <string name="timeline_scope_sheet_hint_library">Choose which photos on this device show up in the timeline. This doesn\'t affect backup.</string>
+    <string name="timeline_scope_sheet_hint_library">Choose which photos on this device show up in the timeline. This doesn't affect backup.</string>
     <string name="timeline_scope_all_hint_library">Includes screenshots and shared albums</string>
     <string name="timeline_scope_library">Library only</string>
     <string name="timeline_scope_library_hint">Your photos and videos, without screenshots or screen recordings</string>
@@ -194,12 +194,12 @@
     <string name="album_hero_shared">Shared album</string>
 
     <string name="add_to_album_title">Add to album</string>
-    <string name="add_to_album_empty">You don\'t have any albums yet.</string>
+    <string name="add_to_album_empty">You don't have any albums yet.</string>
     <string name="add_to_album_failed">Failed to add to album</string>
 
     <string name="asset_action_set_cover">Set as album cover</string>
     <string name="asset_action_remove_from_album">Remove from album</string>
-    <string name="asset_action_no_permission">You don\'t have permission to manage this album.</string>
+    <string name="asset_action_no_permission">You don't have permission to manage this album.</string>
 
     <string name="share_title">Public share links</string>
     <string name="share_empty">No share links yet. Anyone with the link will be able to view this album.</string>
@@ -302,7 +302,7 @@
     <string name="asset_date_field_date">Date</string>
     <string name="asset_date_field_time">Time</string>
     <string name="asset_date_write_to_file">Write the date into the original file (EXIF)</string>
-    <string name="asset_date_write_to_file_caption">Writes EXIF into images and sets the file\'s modified date on every format, videos included.</string>
+    <string name="asset_date_write_to_file_caption">Writes EXIF into images and sets the file's modified date on every format, videos included.</string>
     <string name="asset_date_suggestion_button">Recover automatically</string>
     <string name="asset_date_suggestion_loading">Searching…</string>
     <string name="asset_date_suggestion_exif">File EXIF</string>
@@ -311,7 +311,7 @@
     <string name="asset_date_suggestion_folder">Folder</string>
     <string name="asset_date_suggestion_none">No recoverable date was found.</string>
     <string name="asset_date_suggestion_use">Use</string>
-    <string name="asset_date_readonly_note">Read-only external library: the file can\'t be modified.</string>
+    <string name="asset_date_readonly_note">Read-only external library: the file can't be modified.</string>
     <string name="asset_trash_title">Move to trash</string>
     <string name="asset_trash_message">"%1$s" will be moved to the trash and removed from any albums it is in; restoring it won’t put it back in them.</string>
     <string name="asset_metadata_location">Location</string>
@@ -383,7 +383,7 @@
     </plurals>
     <string name="album_bulk_deleted_partial">%1$d of %2$d deleted</string>
     <string name="album_bulk_left_partial">Left %1$d of %2$d</string>
-    <string name="album_bulk_delete_not_allowed">You can\'t delete all the selected albums</string>
+    <string name="album_bulk_delete_not_allowed">You can't delete all the selected albums</string>
     <plurals name="folder_bulk_delete_title">
         <item quantity="one">Delete %1$d folder</item>
         <item quantity="other">Delete %1$d folders</item>
@@ -406,7 +406,7 @@
     </plurals>
     <string name="folder_bulk_deleted_partial">%1$d of %2$d moved to the trash</string>
     <string name="folder_bulk_moved_partial">%1$d of %2$d moved</string>
-    <string name="folder_bulk_delete_not_allowed">You can\'t delete all the selected folders</string>
+    <string name="folder_bulk_delete_not_allowed">You can't delete all the selected folders</string>
     <plurals name="bulk_failed">
         <item quantity="one">%1$d failed</item>
         <item quantity="other">%1$d failed</item>
@@ -482,8 +482,8 @@
     <string name="trash_dialog_restore_all_message">All trashed items will be moved back to their original folder.</string>
     <string name="trash_dialog_empty_message">This cannot be undone. Every photo in the trash will be deleted permanently.</string>
     <plurals name="trash_dialog_purge_message">
-        <item quantity="one">%1$d item will be deleted permanently. You won\'t be able to recover it.</item>
-        <item quantity="other">%1$d items will be deleted permanently. You won\'t be able to recover them.</item>
+        <item quantity="one">%1$d item will be deleted permanently. You won't be able to recover it.</item>
+        <item quantity="other">%1$d items will be deleted permanently. You won't be able to recover them.</item>
     </plurals>
 
     <string name="favorites_title">Favorites</string>
@@ -585,8 +585,8 @@
     <string name="people_queue_empty">No faces left to confirm.</string>
     <string name="people_queue_empty_hint">When recognition finds faces that look like someone with a name, they show up here.</string>
     <string name="people_queue_question">Is this %1$s?</string>
-    <string name="people_queue_accept">It\'s %1$s</string>
-    <string name="people_queue_dismiss">It\'s not %1$s</string>
+    <string name="people_queue_accept">It's %1$s</string>
+    <string name="people_queue_dismiss">It's not %1$s</string>
     <plurals name="people_queue_subtitle">
         <item quantity="one">%1$d face awaits an answer</item>
         <item quantity="other">%1$d faces await an answer</item>
@@ -863,7 +863,7 @@
     <string name="account_section_storage">Storage</string>
     <string name="account_section_storage_subtitle">Current usage and quota</string>
     <string name="account_section_connection">Connection</string>
-    <string name="account_section_connection_subtitle">Server you\'re connected to and this device\'s addresses</string>
+    <string name="account_section_connection_subtitle">Server you're connected to and this device's addresses</string>
     <string name="account_connection_server">Connected to</string>
     <string name="account_profile_first_name">First name</string>
     <string name="account_profile_last_name">Last name</string>
@@ -887,7 +887,7 @@
     <string name="account_delete_summary">Deletes your account from this server: your profile, albums and settings. Photos you already uploaded stay on the server until the administrator removes them.</string>
     <string name="account_delete_button">Delete my account</string>
     <string name="account_delete_dialog_title">Delete your account?</string>
-    <string name="account_delete_dialog_message">This can\'t be undone. You will be signed out on this device. Enter your password to confirm.</string>
+    <string name="account_delete_dialog_message">This can't be undone. You will be signed out on this device. Enter your password to confirm.</string>
     <string name="account_delete_password">Password</string>
     <string name="account_delete_confirm">Delete account</string>
     <string name="appearance_title">Theme</string>
@@ -920,7 +920,7 @@
     <string name="storage_space_library">External libraries</string>
     <string name="storage_space_hidden">hidden</string>
     <string name="storage_spaces_hint">Turn one off to leave it out of the total: it stays in the bar, hatched.</string>
-    <string name="storage_quota_personal_only">Only your personal space counts towards the quota. Shared folders and external libraries are measured but don\'t count.</string>
+    <string name="storage_quota_personal_only">Only your personal space counts towards the quota. Shared folders and external libraries are measured but don't count.</string>
 
     <!-- Administration -->
     <string name="administration_title">Administration</string>
@@ -1058,7 +1058,7 @@
     <string name="admin_run_tasks_confirm_purge_title">Purge assets with no file?</string>
     <string name="admin_run_tasks_confirm_purge_message">This deletes from the database the assets marked as missing and the folders whose directory no longer exists, along with their albums and faces. It cannot be undone. If in doubt, run it with "Dry run" first.</string>
     <string name="admin_run_tasks_confirm_restore_dates_title">Write the dates into the files?</string>
-    <string name="admin_run_tasks_confirm_restore_dates_message">Dates worked out from the name, the folder or the file date will be written into the originals\' EXIF, on disk. Photonne cannot undo it. If in doubt, run it with "Simulate only" first.</string>
+    <string name="admin_run_tasks_confirm_restore_dates_message">Dates worked out from the name, the folder or the file date will be written into the originals' EXIF, on disk. Photonne cannot undo it. If in doubt, run it with "Simulate only" first.</string>
     <string name="admin_run_tasks_confirm_run">Run</string>
     <string name="admin_run_tasks_ai_enqueued_format">queued %1$s of %2$s in %3$s. The processor will work through them.</string>
     <string name="admin_run_tasks_ai_nothing_to_enqueue">there was nothing to queue.</string>
@@ -1250,16 +1250,16 @@
     <string name="admin_settings_notifications_share_viewed">Share link viewed</string>
 
     <string name="admin_settings_server">Server configuration</string>
-    <string name="admin_settings_server_subtitle">Public URL, limits and this device\'s connection</string>
+    <string name="admin_settings_server_subtitle">Public URL, limits and this device's connection</string>
     <string name="admin_settings_server_public_url">Public URL</string>
-    <string name="admin_settings_server_public_url_hint">Address used to build shared links. It is the same for every user; each device\'s connection is set in Account → Connection.</string>
+    <string name="admin_settings_server_public_url_hint">Address used to build shared links. It is the same for every user; each device's connection is set in Account → Connection.</string>
     <string name="admin_settings_server_map_key">Map API key (CARTO)</string>
     <string name="admin_settings_server_map_key_hint">Map tiles have required a free key since August 2026; without one they come watermarked. Request it at carto.com/basemaps/apikey. Empty = no key.</string>
     <string name="admin_settings_server_max_upload">Max upload size (MB)</string>
     <string name="admin_settings_server_max_upload_hint">0 = unlimited</string>
     <string name="admin_settings_server_session_timeout">Session timeout (min)</string>
     <string name="admin_settings_device_section">This device connection</string>
-    <string name="admin_settings_device_section_hint">Stored only on this device and used only for the app to reach the server. The home address is used automatically when you are on the same WiFi as the server. Links you share don\'t depend on this: they use the server\'s public URL, set by an administrator.</string>
+    <string name="admin_settings_device_section_hint">Stored only on this device and used only for the app to reach the server. The home address is used automatically when you are on the same WiFi as the server. Links you share don't depend on this: they use the server's public URL, set by an administrator.</string>
     <string name="admin_settings_device_public_url">Address away from home</string>
     <string name="admin_settings_device_local_url">Address at home (optional)</string>
     <string name="admin_settings_device_local_url_hint">e.g. http://192.168.1.10:5000</string>
@@ -1402,7 +1402,7 @@
     <string name="backup_media_access_message">To back up, Photonne needs access to the photos and videos on this device. Allow it in Settings, then come back to the app.</string>
     <string name="backup_media_access_open_settings">Open Settings</string>
     <string name="backup_media_access_missing_title">No access to your photos</string>
-    <string name="backup_media_access_missing_hint">Photonne can\'t see the photos and videos on this device, so it can\'t tell what still needs backing up.</string>
+    <string name="backup_media_access_missing_hint">Photonne can't see the photos and videos on this device, so it can't tell what still needs backing up.</string>
     <string name="backup_media_access_grant">Grant access</string>
     <string name="device_backup_free_space_dialog_title">Free up space</string>
     <plurals name="device_backup_free_space_dialog_message">
@@ -1466,8 +1466,8 @@
         <item quantity="other">%1$d files processing on the server</item>
     </plurals>
     <plurals name="backup_status_enrichment_failed_row">
-        <item quantity="one">%1$d file couldn\'t be processed on the server</item>
-        <item quantity="other">%1$d files couldn\'t be processed on the server</item>
+        <item quantity="one">%1$d file couldn't be processed on the server</item>
+        <item quantity="other">%1$d files couldn't be processed on the server</item>
     </plurals>
     <string name="backup_last_run_manual">Last backup: %1$s</string>
     <string name="backup_last_run_background">Last automatic backup: %1$s</string>
@@ -1509,7 +1509,7 @@
     <string name="device_backup_free_space_done">Freed %1$s (%2$d files)</string>
     <string name="device_backup_free_space_partial">Freed %1$s · %2$d could not be deleted</string>
     <string name="device_backup_free_space_unconfirmed">%1$d not confirmed by the server, kept on the device</string>
-    <string name="device_backup_free_space_check_failed">Couldn\'t check with the server; nothing was deleted</string>
+    <string name="device_backup_free_space_check_failed">Couldn't check with the server; nothing was deleted</string>
     <string name="backup_error_refresh_folder">Could not refresh the folder</string>
     <string name="backup_error_verify">Could not verify the pending files</string>
     <string name="backup_error_list_folder">Could not list the folder</string>
@@ -1525,7 +1525,7 @@
     <string name="backup_blocked_quota_body">Backup has stopped: the server is refusing more files. Free up space or ask the administrator for more quota; it will resume on its own once that changes.</string>
     <string name="backup_blocked_session_title">Session expired</string>
     <string name="backup_blocked_session_body">Backup has stopped because the server no longer accepts your session. Sign in again and it will resume on its own.</string>
-    <string name="backup_notifications_denied_hint">Without notification permission you won\'t see progress or a warning when a background backup fails. You can grant it in the system settings.</string>
+    <string name="backup_notifications_denied_hint">Without notification permission you won't see progress or a warning when a background backup fails. You can grant it in the system settings.</string>
     <string name="backup_notifications_open_settings">Open settings</string>
     <string name="backup_notifications_allow">Allow</string>
 
@@ -1545,7 +1545,7 @@
     <string name="backup_summary_counts">Uploaded %1$d · Skipped %2$d · Failed %3$d</string>
     <string name="backup_failure_reason_label">%1$s: %2$d</string>
     <string name="upload_error_quota_exceeded">Storage quota exceeded</string>
-    <string name="upload_error_file_too_large">Exceeds Photonne\'s size limit</string>
+    <string name="upload_error_file_too_large">Exceeds Photonne's size limit</string>
     <string name="upload_error_proxy_too_large">Rejected for size by a proxy</string>
     <string name="upload_error_proxy_too_large_hint">A proxy between the app and the server rejected the file because of its size. Check client_max_body_size in nginx.</string>
     <string name="upload_error_not_allowed">Not allowed</string>
@@ -1561,7 +1561,7 @@
     <string name="enrichment_screen_title">Enrichment status</string>
     <string name="enrichment_summary">%1$d processing · %2$d with errors</string>
     <string name="enrichment_empty">All assets are enriched.</string>
-    <string name="enrichment_load_error">Couldn\'t load status: %1$s</string>
+    <string name="enrichment_load_error">Couldn't load status: %1$s</string>
     <string name="enrichment_retry_all">Retry failed</string>
     <string name="enrichment_retry_all_failed">Retry all failed</string>
     <string name="enrichment_retrying_all">Retrying…</string>
@@ -1660,13 +1660,13 @@
     <string name="error_details_copied">Details copied to clipboard</string>
     <string name="error_details_share_hint">Paste it into a message and send it to your admin.</string>
     <string name="unsupported_files_title">Unsupported files</string>
-    <string name="unsupported_files_subtitle">Files in your folders that aren\'t photos or videos.</string>
+    <string name="unsupported_files_subtitle">Files in your folders that aren't photos or videos.</string>
     <string name="unsupported_files_empty_title">No unsupported files</string>
     <string name="unsupported_files_empty_subtitle">Every file found in your storage has a supported type.</string>
     <string name="unsupported_files_supported_types">Supported types: .jpg, .png, .heic, .gif, .webp, .mp4, .mov, .mkv, etc.</string>
     <string name="unsupported_files_download">Download</string>
     <string name="unsupported_files_delete_confirm_title">Delete this file?</string>
-    <string name="unsupported_files_delete_confirm_message">“%1$s” will be deleted from the server for good. It doesn\'t go to the trash and can\'t be undone.</string>
+    <string name="unsupported_files_delete_confirm_message">“%1$s” will be deleted from the server for good. It doesn't go to the trash and can't be undone.</string>
     <string name="more_section_discover">Discover</string>
     <string name="more_section_manage">Manage</string>
     <string name="more_section_actions">Actions</string>
@@ -1725,7 +1725,7 @@
     <string name="memories_section_favorites">Your favourites</string>
     <string name="memories_section_places">Places and hobbies</string>
     <string name="admin_settings_range_format">Between %1$d and %2$d</string>
-    <string name="admin_settings_load_failed">Couldn\'t load the settings</string>
+    <string name="admin_settings_load_failed">Couldn't load the settings</string>
     <string name="admin_settings_discard_title">Discard changes?</string>
     <string name="admin_settings_discard_message">Some settings were changed but not saved. Leaving now loses them.</string>
     <string name="admin_settings_discard_confirm">Discard</string>
@@ -1738,64 +1738,64 @@
     <string name="admin_libraries_scan_cancel">Cancel the scan</string>
     <string name="admin_libraries_permissions_revoke">Remove access</string>
     <string name="admin_libraries_permissions_add">Give access to</string>
-    <string name="admin_enrichment_failures_error_load">Couldn\'t load the problems registry</string>
-    <string name="admin_enrichment_failures_error_retry_all">Couldn\'t retry the tasks</string>
+    <string name="admin_enrichment_failures_error_load">Couldn't load the problems registry</string>
+    <string name="admin_enrichment_failures_error_retry_all">Couldn't retry the tasks</string>
     <string name="admin_enrichment_failures_retry_all_done">%1$d task(s) sent to the queue. Progress shows in Maintenance.</string>
     <string name="admin_enrichment_failures_retry_done">Sent to the queue. Progress shows in Maintenance.</string>
     <string name="admin_enrichment_failures_retry_all_confirm">The %1$d tasks in the current filter will be queued again. Those failing because of the file itself will fail the same way.</string>
-    <string name="admin_user_not_found">Couldn\'t find the user</string>
-    <string name="admin_libraries_not_found">Couldn\'t find the library</string>
+    <string name="admin_user_not_found">Couldn't find the user</string>
+    <string name="admin_libraries_not_found">Couldn't find the library</string>
     <string name="admin_stats_per_user_list">Users</string>
     <string name="admin_duplicates_confirm_title">Delete duplicates?</string>
-    <string name="admin_duplicates_confirm_message">Duplicates will be searched for and the ones found removed from the library. This can\'t be undone.</string>
-    <string name="admin_duplicates_confirm_message_physical">Duplicates will be searched for and the ones found removed from the library and from disk. This can\'t be undone.</string>
+    <string name="admin_duplicates_confirm_message">Duplicates will be searched for and the ones found removed from the library. This can't be undone.</string>
+    <string name="admin_duplicates_confirm_message_physical">Duplicates will be searched for and the ones found removed from the library and from disk. This can't be undone.</string>
     <string name="admin_duplicates_confirm_action">Search and delete</string>
-    <string name="admin_shared_trash_error_load">Couldn\'t load the shared trash</string>
-    <string name="admin_shared_trash_error_restore">Couldn\'t restore the items</string>
-    <string name="admin_shared_trash_error_purge">Couldn\'t delete the items</string>
+    <string name="admin_shared_trash_error_load">Couldn't load the shared trash</string>
+    <string name="admin_shared_trash_error_restore">Couldn't restore the items</string>
+    <string name="admin_shared_trash_error_purge">Couldn't delete the items</string>
     <string name="admin_shared_trash_restored_format">%1$d item(s) restored</string>
     <string name="admin_shared_trash_purged_format">%1$d item(s) permanently deleted</string>
-    <string name="admin_settings_save_failed">Couldn\'t save the settings</string>
+    <string name="admin_settings_save_failed">Couldn't save the settings</string>
     <string name="admin_settings_saved">Settings saved</string>
-    <string name="admin_libraries_demo_locked">Libraries are read-only in the demo: they can\'t be created, edited, deleted or scanned, and who has access can\'t be changed.</string>
-    <string name="admin_backup_demo_locked">The database backup can\'t be downloaded in the demo.</string>
-    <string name="admin_users_demo_locked">Only regular user accounts can be managed in the demo: administrator accounts can\'t be created, edited or deleted.</string>
-    <string name="admin_settings_demo_locked">Read-only in the demo: server settings can\'t be changed and their private data is hidden.</string>
-    <string name="admin_users_error_load">Couldn\'t load the users</string>
+    <string name="admin_libraries_demo_locked">Libraries are read-only in the demo: they can't be created, edited, deleted or scanned, and who has access can't be changed.</string>
+    <string name="admin_backup_demo_locked">The database backup can't be downloaded in the demo.</string>
+    <string name="admin_users_demo_locked">Only regular user accounts can be managed in the demo: administrator accounts can't be created, edited or deleted.</string>
+    <string name="admin_settings_demo_locked">Read-only in the demo: server settings can't be changed and their private data is hidden.</string>
+    <string name="admin_users_error_load">Couldn't load the users</string>
     <string name="admin_users_created_format">User “%1$s” created</string>
-    <string name="admin_users_error_create">Couldn\'t create the user</string>
+    <string name="admin_users_error_create">Couldn't create the user</string>
     <string name="admin_users_updated_format">User “%1$s” updated</string>
-    <string name="admin_users_error_update">Couldn\'t update the user</string>
+    <string name="admin_users_error_update">Couldn't update the user</string>
     <string name="admin_users_deleted">User deleted</string>
-    <string name="admin_users_error_delete">Couldn\'t delete the user</string>
+    <string name="admin_users_error_delete">Couldn't delete the user</string>
     <string name="admin_users_password_reset">Password reset</string>
-    <string name="admin_users_error_reset_password">Couldn\'t reset the password</string>
-    <string name="admin_users_error_promote">Couldn\'t transfer the primary administrator</string>
-    <string name="admin_libraries_error_load">Couldn\'t load the libraries</string>
+    <string name="admin_users_error_reset_password">Couldn't reset the password</string>
+    <string name="admin_users_error_promote">Couldn't transfer the primary administrator</string>
+    <string name="admin_libraries_error_load">Couldn't load the libraries</string>
     <string name="admin_libraries_created_format">Library “%1$s” created</string>
-    <string name="admin_libraries_error_create">Couldn\'t create the library</string>
+    <string name="admin_libraries_error_create">Couldn't create the library</string>
     <string name="admin_libraries_updated_format">Library “%1$s” updated</string>
-    <string name="admin_libraries_error_update">Couldn\'t update the library</string>
+    <string name="admin_libraries_error_update">Couldn't update the library</string>
     <string name="admin_libraries_deleted">Library deleted</string>
-    <string name="admin_libraries_error_delete">Couldn\'t delete the library</string>
+    <string name="admin_libraries_error_delete">Couldn't delete the library</string>
     <string name="admin_libraries_error_scan">The library scan failed</string>
     <string name="admin_libraries_error_scan_cancel">The scan could not be cancelled</string>
     <string name="admin_libraries_scan_starting">Starting…</string>
-    <string name="admin_libraries_error_permissions_load">Couldn\'t load the permissions</string>
-    <string name="admin_libraries_error_grant">Couldn\'t grant access</string>
-    <string name="admin_libraries_error_revoke">Couldn\'t remove access</string>
-    <string name="admin_server_error_load">Couldn\'t load the version information</string>
-    <string name="admin_stats_error_load">Couldn\'t load the statistics</string>
-    <string name="admin_enrichment_failures_error_action">Couldn\'t apply the action</string>
-    <string name="admin_backup_error_download">Couldn\'t download the backup</string>
-    <string name="admin_duplicates_error_run">Couldn\'t complete the duplicate search</string>
-    <string name="admin_trash_error_stats">Couldn\'t load the trash statistics</string>
+    <string name="admin_libraries_error_permissions_load">Couldn't load the permissions</string>
+    <string name="admin_libraries_error_grant">Couldn't grant access</string>
+    <string name="admin_libraries_error_revoke">Couldn't remove access</string>
+    <string name="admin_server_error_load">Couldn't load the version information</string>
+    <string name="admin_stats_error_load">Couldn't load the statistics</string>
+    <string name="admin_enrichment_failures_error_action">Couldn't apply the action</string>
+    <string name="admin_backup_error_download">Couldn't download the backup</string>
+    <string name="admin_duplicates_error_run">Couldn't complete the duplicate search</string>
+    <string name="admin_trash_error_stats">Couldn't load the trash statistics</string>
     <string name="admin_trash_cleanup_done_format">%1$d expired item(s) removed</string>
-    <string name="admin_trash_error_cleanup">Couldn\'t complete the cleanup</string>
+    <string name="admin_trash_error_cleanup">Couldn't complete the cleanup</string>
     <string name="admin_settings_device_error_local_missing">Enter a local URL first</string>
-    <string name="admin_settings_device_error_local_invalid">The local URL isn\'t valid</string>
-    <string name="admin_settings_device_error_public_invalid">The away-from-home address isn\'t valid</string>
-    <string name="admin_settings_device_error_public_unreachable">Couldn\'t reach the away-from-home address</string>
+    <string name="admin_settings_device_error_local_invalid">The local URL isn't valid</string>
+    <string name="admin_settings_device_error_public_invalid">The away-from-home address isn't valid</string>
+    <string name="admin_settings_device_error_public_unreachable">Couldn't reach the away-from-home address</string>
     <string name="action_accept">OK</string>
     <string name="action_apply">Apply</string>
     <string name="action_clear">Clear</string>
@@ -1812,7 +1812,7 @@
     <string name="admin_shared_trash_action_restore">Restore</string>
     <string name="admin_shared_trash_action_purge">Delete permanently</string>
     <string name="admin_shared_trash_purge_confirm_title">Delete permanently</string>
-    <string name="admin_shared_trash_purge_confirm_message">The selected items will be permanently deleted. This can\'t be undone.</string>
+    <string name="admin_shared_trash_purge_confirm_message">The selected items will be permanently deleted. This can't be undone.</string>
     <string name="admin_shared_trash_load_more">Load more</string>
     <string name="admin_system_enrichment_failures">Assets with problems</string>
     <string name="admin_system_enrichment_failures_subtitle">Metadata, thumbnail and analysis failures, with their cause</string>
@@ -1926,7 +1926,7 @@
 
     <!-- Visor: panel de información -->
     <string name="asset_detail_empty">No items</string>
-    <string name="asset_detail_video_unsupported">Video playback isn\'t available on this system</string>
+    <string name="asset_detail_video_unsupported">Video playback isn't available on this system</string>
     <string name="asset_detail_description">Description</string>
     <string name="asset_detail_description_placeholder">Add a description</string>
     <string name="asset_detail_capture_date">Capture date</string>
@@ -1973,7 +1973,7 @@
     <string name="login_step_server_hint">Enter the address of your Photonne instance.</string>
     <string name="login_server_url">Server URL</string>
     <string name="login_local_url">Local URL (optional)</string>
-    <string name="login_local_url_hint">Used when you\'re on the same Wi-Fi network as the server.</string>
+    <string name="login_local_url_hint">Used when you're on the same Wi-Fi network as the server.</string>
     <string name="login_continue">Continue</string>
     <string name="login_step_credentials">Step 2 of 2 · Sign in</string>
     <string name="login_username">Username or email</string>
@@ -2003,7 +2003,7 @@
     <string name="connectivity_server_unreachable">Can't reach %1$s</string>
     <string name="compat_pill_client_too_old">Update the app: the server needs v%1$s</string>
     <string name="compat_pill_server_too_old">Update the server: this app needs v%1$s</string>
-    <string name="compat_card_title">The app and the server aren\'t compatible</string>
+    <string name="compat_card_title">The app and the server aren't compatible</string>
     <string name="compat_card_client_too_old">The server needs app v%1$s or later and you have v%2$s. Update the app: until then some features may fail.</string>
     <string name="compat_card_server_too_old">This app needs server v%1$s or later and the server runs v%2$s. The server (its Docker image) needs updating: until then some features may fail.</string>
     <string name="compat_card_download">Download the app</string>
@@ -2017,8 +2017,8 @@
     <string name="settings_activity_notifications_subtitle">System notification when the server leaves you new notifications, with the app closed</string>
     <string name="settings_activity_notifications_denied">Without notification permission these alerts won't reach you.</string>
     <plurals name="smart_album_preserved_note">
-        <item quantity="one">%1$d more condition set up on the web is kept; it can\'t be edited here.</item>
-        <item quantity="other">%1$d more conditions set up on the web are kept; they can\'t be edited here.</item>
+        <item quantity="one">%1$d more condition set up on the web is kept; it can't be edited here.</item>
+        <item quantity="other">%1$d more conditions set up on the web are kept; they can't be edited here.</item>
     </plurals>
     <string name="asset_live_badge">LIVE</string>
     <string name="asset_live_play">Play Live Photo</string>
@@ -2031,8 +2031,8 @@
     <string name="motion_frames_next">Next frame</string>
     <string name="motion_frames_save">Save as new photo</string>
     <string name="motion_frames_saved">Frame saved next to the original photo</string>
-    <string name="motion_frames_load_error">Couldn\'t read this photo\'s motion</string>
-    <string name="motion_frames_hint">The new photo has the video\'s resolution, lower than the original\'s.</string>
+    <string name="motion_frames_load_error">Couldn't read this photo's motion</string>
+    <string name="motion_frames_hint">The new photo has the video's resolution, lower than the original's.</string>
     <!-- Summary videos -->
     <string name="summaries_action_year">Year summary video</string>
     <string name="summaries_action_album">Create summary video</string>
