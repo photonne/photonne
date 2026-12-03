@@ -18,7 +18,7 @@ Muchas opciones se cambian además en caliente desde el panel de administración
 | `POSTGRES_DB` | Nombre de la base de datos | `photonne` |
 | `POSTGRES_USER` | Usuario de PostgreSQL | `photonne_user` |
 | `POSTGRES_TAG` | Versión de la imagen: `pg17`, o `pg18` en una instalación nueva. Pasar una base existente a 18 requiere volcarla y restaurarla: ver [PostgreSQL](../postgres-operations.md#pasar-a-postgresql-18) | `pg17` |
-| `POSTGRES_PORT` | Puerto del host donde se publica Postgres | `5432` |
+| `POSTGRES_PORT` | Puerto del host donde se publica Postgres, solo en `127.0.0.1` | `5432` |
 
 Estos valores se leen al **crear** la base de datos. Cambiar `POSTGRES_USER` o `POSTGRES_PASSWORD` después no cambia los de una base ya creada: hay que cambiarlos también dentro de Postgres (`ALTER USER … PASSWORD …`).
 
@@ -41,6 +41,7 @@ Detalles, organización en disco y permisos en [Almacenamiento](storage.md).
 | `API_PORT` | Puerto del host de la API y la web. En macOS evita el 5000 y el 7000, que ocupa AirPlay | `1107` |
 | `JWT_KEY` | Clave para firmar las sesiones (mín. 32 caracteres; `openssl rand -base64 48`). Vacía o de ejemplo: se genera y se guarda en `CONFIG_HOST_PATH/jwt.key` | *(generada)* |
 | `HTTPS_REDIRECT` | Redirige HTTP a HTTPS. Solo si el TLS lo termina el propio contenedor; **detrás de un proxy, déjalo en `false`** | `false` |
+| `TRUSTED_PROXIES` | Proxies inversos de los que se cree `X-Forwarded-For` y `X-Forwarded-Proto`: IP o rangos CIDR separados por comas. Vacío = cualquier dirección privada (otro contenedor, la red local, Tailscale). Ver [Proxy inverso](reverse-proxy.md) | *(redes privadas)* |
 
 Si cambias o pierdes la clave JWT, todas las sesiones se cierran y hay que volver a entrar en cada dispositivo.
 
@@ -73,7 +74,7 @@ Para entrar con Authentik, Keycloak, Authelia, Google u otro proveedor OpenID Co
 | `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | Credenciales del cliente registrado en el proveedor | *(vacío)* |
 | `OIDC_DISPLAY_NAME` | Texto del botón: «Entrar con …» | `SSO` |
 | `OIDC_AUTO_CREATE_USERS` | Crea la cuenta a quien el proveedor reconoce con correo verificado y no tiene una. Si es `false`, solo entran las cuentas que ya existen con ese correo | `false` |
-| `OIDC_PUBLIC_URL` | Dirección pública del servidor (`https://fotos.example.com`). Necesaria detrás de un proxy que no reenvía el esquema | *(de la petición)* |
+| `OIDC_PUBLIC_URL` | Dirección pública del servidor (`https://fotos.example.com`). Necesaria si el proxy no envía `X-Forwarded-Proto` o no está en `TRUSTED_PROXIES` | *(de la petición)* |
 
 ## Vídeo
 
@@ -99,8 +100,10 @@ Cada capacidad se puede desactivar. Las variables `*_ENABLED` llegan a la vez a 
 | `TEXT_RECOGNITION_ENABLED` | Reconocimiento de texto en las fotos (OCR) | `true` |
 | `IMAGE_EMBEDDING_ENABLED` | Embeddings CLIP para la búsqueda en lenguaje natural | `true` |
 | `ML_SERVICE_URL` | URL del servicio de ML vista desde la API | `http://photonne-ml:8000` |
-| `ML_PORT` | Puerto del host donde se publica el servicio de ML | `8000` |
+| `ML_PORT` | Puerto del host donde se publica el servicio de ML, solo en `127.0.0.1` | `8000` |
 | `ML_ONNX_PROVIDERS` | Proveedores de ONNX Runtime. Con la imagen por defecto, solo CPU; para GPU usa el [overlay de GPU](gpu.md) | `CPUExecutionProvider` |
+| `FACE_ONNX_PROVIDERS`, `OBJECT_ONNX_PROVIDERS`, `SCENE_ONNX_PROVIDERS`, `TEXT_ONNX_PROVIDERS`, `EMBEDDING_ONNX_PROVIDERS` | Proveedores de cada tarea. Vacías = los globales. Ver [GPU](gpu.md#ajustes) | *(vacío)* |
+| `CUDA_GPU_MEM_LIMIT_MB` | Límite de memoria de GPU por modelo, para tarjetas justas | *(vacío)* |
 
 Ajustes finos de cada modelo (umbrales y tamaños; los valores por defecto son los recomendados):
 

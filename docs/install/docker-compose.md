@@ -93,11 +93,11 @@ Desde el panel de administración puedes crear más usuarios, añadir [bibliotec
 | Servicio | Contenedor | Imagen | Puerto en el host | Para qué |
 |---|---|---|---|---|
 | `photonne-api` | `photonne-api` | `ghcr.io/photonne/photonne` | `API_PORT` (1107) → 8080 | La API y la web |
-| `photonne-ml` | `photonne-ml` | `ghcr.io/photonne/photonne-ml` | `ML_PORT` (8000) → 8000 | Caras, objetos, escenas, texto (OCR) y búsqueda semántica |
-| `postgresql` | `photonne-db` | `pgvector/pgvector:pg17` | `POSTGRES_PORT` (5432) → 5432 | Base de datos |
+| `photonne-ml` | `photonne-ml` | `ghcr.io/photonne/photonne-ml` | `127.0.0.1:ML_PORT` (8000) | Caras, objetos, escenas, texto (OCR) y búsqueda semántica |
+| `postgresql` | `photonne-db` | `pgvector/pgvector:pg17` | `127.0.0.1:POSTGRES_PORT` (5432) | Base de datos |
 | `pgadmin` | `photonne-pgadmin` | `dpage/pgadmin4` | `127.0.0.1:PGADMIN_PORT` (5050) | Solo bajo demanda, para depurar |
 
-Solo hace falta acceder desde fuera al puerto de la API. El servicio de ML y la base de datos **también publican sus puertos** en el compose; si el servidor es accesible desde fuera de tu red, ciérralos (ver [Proxy inverso](reverse-proxy.md#puertos-expuestos)).
+Solo la API se publica hacia fuera. El servicio de ML y la base de datos escuchan solo en `127.0.0.1` del host, para `psql` o pruebas en el propio servidor; la API les habla por la red interna de Docker (ver [Proxy inverso → Puertos expuestos](reverse-proxy.md#puertos-expuestos)).
 
 PgAdmin no arranca con `docker compose up`. Se activa con:
 

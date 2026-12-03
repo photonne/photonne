@@ -64,6 +64,6 @@ Debe incluir `CUDAExecutionProvider`. Durante una indexación, `nvidia-smi` en e
 ## Ajustes
 
 - **Dispositivo por tarea.** En el panel de administración, los ajustes de cada capacidad de ML tienen un selector de *Dispositivo de cómputo* (GPU o CPU). Se aplica en caliente, sin reiniciar. Es la forma recomendada, también para pasar el OCR a la GPU si la tarjeta va sobrada de memoria.
-- **Por variable de entorno.** El servicio de ML lee además `FACE_ONNX_PROVIDERS`, `OBJECT_ONNX_PROVIDERS`, `SCENE_ONNX_PROVIDERS`, `TEXT_ONNX_PROVIDERS`, `EMBEDDING_ONNX_PROVIDERS` y `CUDA_GPU_MEM_LIMIT_MB` (limita la memoria que reserva cada modelo, para tarjetas justas). El compose no las pasa desde `.env`: añádelas en `environment:` del servicio `photonne-ml`.
+- **Por variable de entorno**, en `.env`: `FACE_ONNX_PROVIDERS`, `OBJECT_ONNX_PROVIDERS`, `SCENE_ONNX_PROVIDERS`, `TEXT_ONNX_PROVIDERS` y `EMBEDDING_ONNX_PROVIDERS` (vacías = CUDA + CPU con el overlay; el OCR, CPU), y `CUDA_GPU_MEM_LIMIT_MB`, que limita la memoria que reserva cada modelo en tarjetas justas. Por ejemplo, `TEXT_ONNX_PROVIDERS=CUDAExecutionProvider,CPUExecutionProvider` pasa el OCR a la GPU.
 
 Más detalle técnico en el [README del servicio de ML](../../src/Server.Ml/README.md#gpu-acceleration-nvidiacuda).
