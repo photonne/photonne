@@ -19,6 +19,7 @@ import platform.AVFoundation.AVLayerVideoGravityResizeAspect
 import platform.AVFoundation.AVLayerVideoGravityResizeAspectFill
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerItem
+import platform.AVFoundation.AVPlayerItemStatusFailed
 import platform.AVFoundation.AVPlayerItemStatusReadyToPlay
 import platform.AVFoundation.AVPlayerLayer
 import platform.AVFoundation.AVPlayerTimeControlStatusPlaying
@@ -30,6 +31,7 @@ import platform.AVFoundation.pause
 import platform.AVFoundation.play
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
 import platform.AVFoundation.seekToTime
+import platform.AVFoundation.setMuted
 import platform.AVFoundation.timeControlStatus
 import platform.CoreGraphics.CGRectMake
 import platform.CoreMedia.CMTimeGetSeconds
@@ -50,7 +52,9 @@ actual val videoSurfaceRendersOnTop: Boolean = true
 @OptIn(ExperimentalForeignApi::class)
 private class IosVideoPlayback(
     val player: AVPlayer,
-    val playerLayer: AVPlayerLayer
+    val playerLayer: AVPlayerLayer,
+    /** The clip, to build a fresh item from it on [retry]. */
+    private val asset: AVURLAsset?
 ) : VideoPlayback {
     override var isReady by mutableStateOf(false)
         private set
@@ -59,6 +63,10 @@ private class IosVideoPlayback(
     override var positionMs by mutableStateOf(0L)
         private set
     override var durationMs by mutableStateOf(0L)
+        private set
+    override var isMuted by mutableStateOf(false)
+        private set
+    override var hasFailed by mutableStateOf(false)
         private set
 
     /** Pull live time/state into snapshot state; called on a ticker. */
@@ -71,7 +79,8 @@ private class IosVideoPlayback(
             val dur = CMTimeGetSeconds(item.duration)
             if (!dur.isNaN() && !dur.isInfinite() && dur > 0.0) durationMs = (dur * 1000).toLong()
             if (item.status == AVPlayerItemStatusReadyToPlay) isReady = true
-        }
+            if (item.status == AVPlayerItemStatusFailed) hasFailed = true
+        } ?: run { if (asset == null) hasFailed = true }
         isPlaying = player.timeControlStatus == AVPlayerTimeControlStatusPlaying
     }
 
@@ -90,6 +99,20 @@ private class IosVideoPlayback(
     override fun seekTo(ms: Long) {
         player.seekToTime(CMTimeMakeWithSeconds(ms / 1000.0, preferredTimescale = 1000))
         positionMs = ms.coerceAtLeast(0L)
+    }
+
+    override fun mute(muted: Boolean) {
+        isMuted = muted
+        player.setMuted(muted)
+    }
+
+    override fun retry() {
+        // A failed AVPlayerItem stays failed: it takes a fresh one.
+        val fresh = asset ?: return
+        hasFailed = false
+        isReady = false
+        player.replaceCurrentItemWithPlayerItem(AVPlayerItem(asset = fresh))
+        player.play()
     }
 }
 
@@ -122,7 +145,7 @@ actual fun rememberVideoPlayback(
         val player = AVPlayer(playerItem = item)
         val layer = AVPlayerLayer.playerLayerWithPlayer(player)
         layer.setVideoGravity(AVLayerVideoGravityResizeAspect)
-        IosVideoPlayback(player, layer)
+        IosVideoPlayback(player, layer, asset)
     }
 
     DisposableEffect(playback) {

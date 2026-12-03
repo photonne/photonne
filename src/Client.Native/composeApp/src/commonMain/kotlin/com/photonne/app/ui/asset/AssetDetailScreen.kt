@@ -62,6 +62,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -94,6 +96,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -225,6 +228,10 @@ import com.photonne.app.resources.slideshow_exit
 import com.photonne.app.resources.slideshow_next
 import com.photonne.app.resources.slideshow_pause
 import com.photonne.app.resources.slideshow_play
+import com.photonne.app.resources.action_retry
+import com.photonne.app.resources.asset_video_failed
+import com.photonne.app.resources.asset_video_mute
+import com.photonne.app.resources.asset_video_unmute
 import com.photonne.app.resources.slideshow_previous
 import com.photonne.app.resources.slideshow_start
 import com.photonne.app.ui.theme.IconSize
@@ -711,6 +718,12 @@ fun AssetDetailScreen(
             val videoPlayback: VideoPlayback? = currentVideoUrl?.let { url ->
                 rememberVideoPlayback(url, currentVideoHeaders, autoPlay = true)
             }
+            // El silencio es del visor, no de cada vídeo: si lo quitas en uno,
+            // el siguiente también empieza sin sonido.
+            var videoMuted by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(videoPlayback, videoMuted) {
+                videoPlayback?.mute(videoMuted)
+            }
             // Espejo para el bucle del pase automático, que vive fuera de este
             // scope: con él espera a que el vídeo termine en vez de cortarlo.
             SideEffect { currentVideoPlaybackForSlideshow = videoPlayback }
@@ -1128,7 +1141,11 @@ fun AssetDetailScreen(
                     // visible so you never lose your place in the gallery while
                     // a clip is playing. You navigate by swiping the asset.
                     if (currentItem.isVideo && videoPlayback != null) {
-                        VideoControlsRow(videoPlayback)
+                        VideoControlsRow(
+                            playback = videoPlayback,
+                            muted = videoMuted,
+                            onToggleMute = { videoMuted = !videoMuted }
+                        )
                         VideoScrubber(videoPlayback)
                     }
                     if (items.size > 1) {
@@ -1525,14 +1542,18 @@ private fun VideoPage(
             .fillMaxSize()
             .padding(top = topInset, bottom = bottomInset)
     ) {
-        VideoSurface(
-            playback = playback,
-            fillCrop = fillCrop,
-            modifier = Modifier.fillMaxSize()
-        )
+        // Con el vídeo caído la superficie se quita: en iOS se pinta encima de
+        // Compose con fondo negro opaco y taparía el aviso.
+        if (!playback.hasFailed) {
+            VideoSurface(
+                playback = playback,
+                fillCrop = fillCrop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
         // isReady existía en la interfaz pero nadie lo leía en común: sin esto
         // un vídeo que aún bufferea parece una pantalla negra muerta.
-        if (!playback.isReady) {
+        if (!playback.hasFailed && !playback.isReady) {
             CircularProgressIndicator(
                 strokeWidth = 2.dp,
                 color = PhotonneColors.onScrimMuted,
@@ -1544,6 +1565,25 @@ private fun VideoPage(
                 .fillMaxSize()
                 .pointerInput(Unit) { detectTapGestures(onTap = { onTap() }) }
         )
+        // Encima de la capa de toques para que el botón reciba el suyo. Sale
+        // aunque el vídeo ya estuviera listo: un corte de red a mitad también
+        // lo tumba.
+        if (playback.hasFailed) {
+            Column(
+                modifier = Modifier.align(Alignment.Center).padding(Spacing.lg),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                Text(
+                    text = stringResource(Res.string.asset_video_failed),
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TextButton(onClick = { playback.retry() }) {
+                    Text(stringResource(Res.string.action_retry), color = Color.White)
+                }
+            }
+        }
     }
 }
 
@@ -1555,6 +1595,8 @@ private fun VideoPage(
 @Composable
 private fun VideoControlsRow(
     playback: VideoPlayback,
+    muted: Boolean,
+    onToggleMute: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -1569,6 +1611,21 @@ private fun VideoControlsRow(
                     stringResource(Res.string.slideshow_pause)
                 } else {
                     stringResource(Res.string.slideshow_play)
+                },
+                tint = Color.White
+            )
+        }
+        IconButton(onClick = onToggleMute) {
+            Icon(
+                imageVector = if (muted) {
+                    Icons.AutoMirrored.Filled.VolumeOff
+                } else {
+                    Icons.AutoMirrored.Filled.VolumeUp
+                },
+                contentDescription = if (muted) {
+                    stringResource(Res.string.asset_video_unmute)
+                } else {
+                    stringResource(Res.string.asset_video_mute)
                 },
                 tint = Color.White
             )

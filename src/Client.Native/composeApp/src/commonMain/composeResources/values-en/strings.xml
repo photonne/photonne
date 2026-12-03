@@ -2106,4 +2106,7 @@
     <string name="folder_photo_sort_newest">Newest first</string>
     <string name="folder_photo_sort_oldest">Oldest first</string>
     <string name="folder_photo_sort_recently_added">Recently added</string>
+    <string name="asset_video_mute">Mute</string>
+    <string name="asset_video_unmute">Unmute</string>
+    <string name="asset_video_failed">Couldn't play the video</string>
 </resources>

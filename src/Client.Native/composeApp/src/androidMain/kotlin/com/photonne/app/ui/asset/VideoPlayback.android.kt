@@ -38,8 +38,16 @@ private class AndroidVideoPlayback(val player: ExoPlayer) : VideoPlayback {
         private set
     override var durationMs by mutableStateOf(0L)
         private set
+    override var isMuted by mutableStateOf(false)
+        private set
+    override var hasFailed by mutableStateOf(false)
+        private set
 
     private val listener = object : Player.Listener {
+        override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+            hasFailed = true
+        }
+
         override fun onIsPlayingChanged(playing: Boolean) {
             isPlaying = playing
         }
@@ -79,6 +87,17 @@ private class AndroidVideoPlayback(val player: ExoPlayer) : VideoPlayback {
         val target = if (durationMs > 0) ms.coerceIn(0L, durationMs) else ms.coerceAtLeast(0L)
         player.seekTo(target)
         positionMs = target
+    }
+
+    override fun mute(muted: Boolean) {
+        isMuted = muted
+        player.volume = if (muted) 0f else 1f
+    }
+
+    override fun retry() {
+        hasFailed = false
+        player.prepare()
+        player.playWhenReady = true
     }
 
     fun release() {
