@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.201.4](https://github.com/photonne/photonne/compare/ml-v1.201.3...ml-v1.201.4) (2026-12-03)
+
+
+### Dependencias
+
+* **ml:** bump the pip-minor group in /src/Server.Ml with 5 updates ([97d7044](https://github.com/photonne/photonne/commit/97d7044d2430e668df4b8583364e5f8f87a64802))
+
 ## [1.201.3](https://github.com/photonne/photonne/compare/ml-v1.201.2...ml-v1.201.3) (2026-11-13)
 
 
