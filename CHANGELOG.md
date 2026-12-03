@@ -1,5 +1,32 @@
 # Changelog
 
+## [2.20.0](https://github.com/photonne/photonne/compare/server-v2.19.0...server-v2.20.0) (2026-12-03)
+
+
+### Novedades
+
+* elegir a mano la portada de una carpeta ([ec40110](https://github.com/photonne/photonne/commit/ec401104cb735fb8b0f737ff4968ad61f8b542a6))
+* **native:** el aviso de la copia mira la red real también en iOS ([9d0537f](https://github.com/photonne/photonne/commit/9d0537f6866f11eabae76c165a262576be0ed543))
+* **native:** teselas [@2x](https://github.com/2x) en el mapa con pantallas de alta densidad ([0d55796](https://github.com/photonne/photonne/commit/0d55796e6d474197b1ce8fa5bc8acef7303883e5))
+* ver las fotos que ha subido cada invitado ([87a4445](https://github.com/photonne/photonne/commit/87a44454d37fa989b5bcb5eb8cd5bcc5b41a0a39))
+
+
+### Correcciones
+
+* **native:** todo lo que se toca dice qué es al lector de pantalla ([052a0b0](https://github.com/photonne/photonne/commit/052a0b02628ad7c8a962f901a541178de5d2c22d))
+
+
+### Otros cambios
+
+* **native:** tamaños de icono del tema y clase de ancho de ventana ([3ca7489](https://github.com/photonne/photonne/commit/3ca7489751a0e2319e7ab19ef61f2553c666ba87))
+
+
+### Dependencias
+
+* **server:** Bump the nuget-minor group with 4 updates ([e02dc97](https://github.com/photonne/photonne/commit/e02dc979c64da2cbb950126cd90d566bb9d401e7))
+* **spa:** bump vitest in /src/Client.SPA in the vitest group ([d137d64](https://github.com/photonne/photonne/commit/d137d648fd7d0fc7ca6bb4599ee4b301115db4d6))
+* **spa:** sube 17 dependencias menores y reformatea con Prettier 3.10 ([1b515c4](https://github.com/photonne/photonne/commit/1b515c4620e80c253fb72881eafbb9d8d5920e14))
+
 ## [2.19.0](https://github.com/photonne/photonne/compare/server-v2.18.0...server-v2.19.0) (2026-11-30)
 
 
