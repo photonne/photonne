@@ -2116,4 +2116,7 @@
     <string name="folder_photo_sort_newest">Más recientes primero</string>
     <string name="folder_photo_sort_oldest">Más antiguas primero</string>
     <string name="folder_photo_sort_recently_added">Añadidas recientemente</string>
+    <string name="asset_video_mute">Silenciar</string>
+    <string name="asset_video_unmute">Activar el sonido</string>
+    <string name="asset_video_failed">No se pudo reproducir el vídeo</string>
 </resources>
