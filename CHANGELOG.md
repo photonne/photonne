@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.1](https://github.com/photonne/photonne/compare/server-v2.20.0...server-v2.20.1) (2026-12-03)
+
+
+### Correcciones
+
+* **server:** cree las cabeceras de un proxy en red privada y cierra los puertos de ML y Postgres ([537314d](https://github.com/photonne/photonne/commit/537314d722c8e917e12ef52b782335c81569ffd1))
+
 ## [2.20.0](https://github.com/photonne/photonne/compare/server-v2.19.0...server-v2.20.0) (2026-12-03)
 
 
