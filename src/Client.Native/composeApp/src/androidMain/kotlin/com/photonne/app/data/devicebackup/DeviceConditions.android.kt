@@ -9,61 +9,71 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+
+@Composable
+actual fun rememberDeviceConditionsFlow(): Flow<DeviceConditions> {
+    val context = LocalContext.current.applicationContext
+    return remember(context) { deviceConditionsFlow(context) }
+}
 
 /**
  * Unmetered network (what WorkManager's NetworkType.UNMETERED waits for) from
- * the default network's capabilities, and charging from the sticky battery
- * broadcast; both followed while the screen is shown.
+ * the default network's capabilities, and charging from the sticky
+ * ACTION_BATTERY_CHANGED broadcast.
  */
-@Composable
-actual fun rememberDeviceConditions(): DeviceConditions {
-    val context = LocalContext.current
-    var unmetered by remember { mutableStateOf(context.isOnUnmeteredNetwork()) }
-    var charging by remember { mutableStateOf<Boolean?>(null) }
+fun deviceConditionsFlow(context: Context): Flow<DeviceConditions> =
+    combine(unmeteredNetworkFlow(context), chargingFlow(context)) { unmetered, charging ->
+        DeviceConditions(onUnmeteredNetwork = unmetered, charging = charging)
+    }.distinctUntilChanged()
 
-    DisposableEffect(context) {
-        val connectivity = context.getSystemService(ConnectivityManager::class.java)
-        val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                unmetered = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-            }
-
-            override fun onLost(network: Network) {
-                unmetered = false
-            }
+private fun unmeteredNetworkFlow(context: Context): Flow<Boolean?> = callbackFlow {
+    val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    if (connectivity == null) {
+        send(null)
+        awaitClose()
+        return@callbackFlow
+    }
+    trySend(
+        connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+            ?: false
+    )
+    val callback = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+            trySend(capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
         }
-        runCatching { connectivity?.registerDefaultNetworkCallback(callback) }
 
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                charging = intent.isCharging()
-            }
-        }
-        // Sticky: registering hands back the current state at once.
-        val sticky = context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        charging = sticky?.isCharging()
-
-        onDispose {
-            runCatching { connectivity?.unregisterNetworkCallback(callback) }
-            runCatching { context.unregisterReceiver(receiver) }
+        override fun onLost(network: Network) {
+            trySend(false)
         }
     }
-    return DeviceConditions(onUnmeteredNetwork = unmetered, charging = charging)
+    val registered = runCatching { connectivity.registerDefaultNetworkCallback(callback) }.isSuccess
+    awaitClose {
+        if (registered) runCatching { connectivity.unregisterNetworkCallback(callback) }
+    }
 }
 
-private fun Context.isOnUnmeteredNetwork(): Boolean? {
-    val connectivity = getSystemService(ConnectivityManager::class.java) ?: return null
-    val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
-    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+private fun chargingFlow(context: Context): Flow<Boolean?> = callbackFlow {
+    val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            trySend(intent.isCharging())
+        }
+    }
+    // Sticky: registering hands back the current state at once.
+    val sticky = context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    trySend(sticky?.isCharging())
+    awaitClose { runCatching { context.unregisterReceiver(receiver) } }
 }
 
-private fun Intent.isCharging(): Boolean {
-    val status = getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-    return status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+private fun Intent.isCharging(): Boolean? = when (getIntExtra(BatteryManager.EXTRA_STATUS, -1)) {
+    BatteryManager.BATTERY_STATUS_CHARGING, BatteryManager.BATTERY_STATUS_FULL -> true
+    BatteryManager.BATTERY_STATUS_DISCHARGING, BatteryManager.BATTERY_STATUS_NOT_CHARGING -> false
+    else -> null
 }
