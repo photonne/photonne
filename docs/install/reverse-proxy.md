@@ -9,8 +9,9 @@ No expongas el puerto 1107 directamente a internet sin HTTPS: las contraseñas y
 1. **Tamaño de subida.** Los vídeos del móvil pesan varios GB. Photonne no limita el tamaño (salvo que lo fijes en Admin → Ajustes del servidor), pero muchos proxies sí: nginx corta en **1 MB** por defecto.
 2. **Tiempo de espera.** Subir un vídeo grande por una conexión lenta tarda minutos. Sube los timeouts del proxy.
 3. **Eventos en tiempo real.** La web recibe el progreso de las tareas por *Server-Sent Events*. Photonne ya envía `X-Accel-Buffering: no`, que basta para nginx; no hace falta configurar nada más.
-4. **`HTTPS_REDIRECT=false`.** El TLS lo hace el proxy; si activas la redirección en Photonne, entras en un bucle.
-5. **OpenID Connect.** Si lo usas, pon `OIDC_PUBLIC_URL=https://fotos.example.com` en `.env`. Photonne solo se fía de las cabeceras `X-Forwarded-*` de un proxy en la misma máquina (loopback); con el proxy en otro contenedor o en otro equipo, sin esa variable construiría la URI de redirección con `http://`.
+4. **`HTTPS_REDIRECT=false`.** El TLS lo hace el proxy: no hace falta que Photonne redirija.
+5. **`X-Forwarded-For` y `X-Forwarded-Proto`.** El proxy debe enviarlos (los ejemplos de abajo lo hacen) para que Photonne sepa la IP real del cliente y que la conexión es HTTPS: lo usa para las cookies seguras, los enlaces para compartir y la URI de redirección de OIDC. Photonne cree esas cabeceras si vienen de una dirección privada (otro contenedor, la red local, Tailscale). Si el proxy está en una IP pública, o quieres limitarlo a tu proxy, pon sus IP o rangos en `TRUSTED_PROXIES` (p. ej. `TRUSTED_PROXIES=172.18.0.0/16`).
+6. **OpenID Connect.** Si lo usas, pon también `OIDC_PUBLIC_URL=https://fotos.example.com` en `.env`: así la URI de redirección no depende de las cabeceras del proxy.
 
 ## nginx
 
@@ -103,24 +104,20 @@ Más casos en [Copia de seguridad móvil → Troubleshooting](../mobile-backup.m
 
 ## Puertos expuestos
 
-El `docker-compose.yml` publica tres puertos en todas las interfaces del host:
-
-| Puerto | Servicio | ¿Hace falta desde fuera? |
+| Puerto | Servicio | Dónde escucha |
 |---|---|---|
-| `1107` | API y web | Sí, o solo para el proxy |
-| `8000` | Servicio de ML | No: la API le habla por la red interna de Docker |
-| `5432` | PostgreSQL | No, salvo que quieras conectarte con un cliente |
+| `1107` | API y web | Todas las interfaces del host |
+| `8000` | Servicio de ML | Solo `127.0.0.1`: la API le habla por la red interna de Docker |
+| `5432` | PostgreSQL | Solo `127.0.0.1`, para `psql` o un cliente en el propio servidor |
+| `5050` | PgAdmin, si lo activas | Solo `127.0.0.1` |
 
-Si el servidor es accesible desde fuera de tu red, o tu router redirige puertos a él, cierra los que no necesites. Lo más sencillo es publicarlos solo en `127.0.0.1` en tu `docker-compose.yml`:
+Para conectarte a Postgres desde otro equipo, usa un túnel SSH (`ssh -L 5432:127.0.0.1:5432 servidor`) en lugar de abrir el puerto.
+
+Con el proxy en la misma máquina, puedes publicar también el `1107` solo en `127.0.0.1`, para que únicamente se entre por HTTPS:
 
 ```yaml
 services:
-  photonne-ml:
+  photonne-api:
     ports:
-      - "127.0.0.1:${ML_PORT:-8000}:8000"
-  postgresql:
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${API_PORT:-1107}:8080"
 ```
-
-Con el proxy en la misma máquina, puedes hacer lo mismo con el `1107` para que solo se entre por HTTPS.
