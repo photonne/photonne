@@ -36,6 +36,21 @@ interface VideoPlayback {
 
     /** Seek to [ms], clamped to the clip bounds by the implementation. */
     fun seekTo(ms: Long)
+
+    /** True while the sound is off. */
+    val isMuted: Boolean
+
+    fun mute(muted: Boolean)
+
+    /**
+     * True once the clip can't be played (the network dropped, the server
+     * refused it, the format isn't supported…): the viewer says so instead of
+     * leaving a black screen with a spinner.
+     */
+    val hasFailed: Boolean
+
+    /** Loads the clip again after [hasFailed] and plays it. */
+    fun retry()
 }
 
 /**
