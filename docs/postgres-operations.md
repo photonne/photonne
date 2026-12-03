@@ -52,7 +52,7 @@ proyecto, normalmente el de la carpeta; compruébalo con `docker volume ls`):
 
 ```bash
 # 1. Para la API y el servicio de ML; la base de datos sigue en marcha.
-docker compose stop photonne photonne-ml
+docker compose stop photonne-api photonne-ml
 
 # 2. Vuelca todo con la versión que la escribió.
 docker exec photonne-db pg_dumpall -U photonne_user > photonne-pg17.sql
@@ -103,7 +103,7 @@ en cuenta:
    siempre es esto; el motivo está en su log:
 
    ```bash
-   docker logs photonne 2>&1 | grep -A25 "migrations"
+   docker logs photonne-api 2>&1 | grep -A25 "migrations"
    ```
 
    Un arranque sano termina en `Database migrations applied successfully.`.

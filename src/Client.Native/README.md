@@ -229,7 +229,7 @@ configuración de Gradle desde
 `CURRENT_PROJECT_VERSION` en `iosApp.xcodeproj/project.pbxproj`, ambos = la
 versión semver) lo sincroniza `release.yml` en la PR de release de `native`.
 La versión solo cambia al publicar una release con release-please — ver
-[Versionado en el README raíz](../../README.md#versionado). Los builds para las
+[Versionado en la guía de desarrollo](../../docs/development/README.md#versionado). Los builds para las
 tiendas salen de la etiqueta de una release de la app
 (`git checkout native-vX.Y.Z`; las anteriores a separar los componentes son
 `vX.Y.Z`).
