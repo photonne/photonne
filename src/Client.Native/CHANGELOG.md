@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.10.0](https://github.com/photonne/photonne/compare/native-v2.9.0...native-v2.10.0) (2026-12-03)
+
+
+### Novedades
+
+* elegir a mano la portada de una carpeta ([ec40110](https://github.com/photonne/photonne/commit/ec401104cb735fb8b0f737ff4968ad61f8b542a6))
+* **native:** el aviso de la copia mira la red real también en iOS ([9d0537f](https://github.com/photonne/photonne/commit/9d0537f6866f11eabae76c165a262576be0ed543))
+* **native:** silencio y aviso de vídeo caído en el visor ([#250](https://github.com/photonne/photonne/issues/250)) ([69e7273](https://github.com/photonne/photonne/commit/69e72733816a39283b18c1b9e1fe20646eacff6b))
+* **native:** teselas [@2x](https://github.com/2x) en el mapa con pantallas de alta densidad ([0d55796](https://github.com/photonne/photonne/commit/0d55796e6d474197b1ce8fa5bc8acef7303883e5))
+* ver las fotos que ha subido cada invitado ([87a4445](https://github.com/photonne/photonne/commit/87a44454d37fa989b5bcb5eb8cd5bcc5b41a0a39))
+
+
+### Correcciones
+
+* **native:** la pasada inicial de la copia espera al cargador si se pide ([14b3a4f](https://github.com/photonne/photonne/commit/14b3a4ff6438a318217738ef9145f8db3d8668fe))
+* **native:** los apóstrofos de los textos en inglés dejan de salir con barra ([bc960b0](https://github.com/photonne/photonne/commit/bc960b0d942fbfe6796a92415063cd2b64237206))
+* **native:** todo lo que se toca dice qué es al lector de pantalla ([052a0b0](https://github.com/photonne/photonne/commit/052a0b02628ad7c8a962f901a541178de5d2c22d))
+
+
+### Otros cambios
+
+* **native:** tamaños de icono del tema y clase de ancho de ventana ([3ca7489](https://github.com/photonne/photonne/commit/3ca7489751a0e2319e7ab19ef61f2553c666ba87))
+
+
+### Dependencias
+
+* **native:** bump the gradle-minor group ([21d7fe5](https://github.com/photonne/photonne/commit/21d7fe5b78e24909e639a8bf2b77d6233ad27d07))
+
 ## [2.9.0](https://github.com/photonne/photonne/compare/native-v2.8.0...native-v2.9.0) (2026-11-30)
 
 
