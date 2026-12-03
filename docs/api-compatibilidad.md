@@ -28,7 +28,7 @@ El contrato es el documento OpenAPI que se guarda en [`src/Server.Api/openapi/v1
 
 En `Directory.Build.props`, y se suben a mano:
 
-El servidor y la app versionan por separado (componentes `server` y `native`, ver [Versionado](../README.md#versionado)), así que cada mínimo va en las versiones del otro componente:
+El servidor y la app versionan por separado (componentes `server` y `native`, ver [Versionado](development/README.md#versionado)), así que cada mínimo va en las versiones del otro componente:
 
 - **`PhotonneMinClientVersion`**: la app más antigua que este servidor atiende bien, en versiones de la app (`src/Client.Native/version.txt`). Se publica en `GET /api/version` (`minClientVersion`). Las apps la comparan con su propia versión y muestran el aviso de actualizar la app.
 - **`PhotonneMinServerVersion`**: el servidor más antiguo que necesita la app, en versiones del servidor (`<Version>` de `Directory.Build.props`). Va compilado en la app. Súbelo cuando la app empiece a usar un endpoint o campo nuevo, y avisará de que hay que actualizar el servidor.
