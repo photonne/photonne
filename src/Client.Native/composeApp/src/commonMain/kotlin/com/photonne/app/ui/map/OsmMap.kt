@@ -95,6 +95,40 @@ private val ClusterBadgeColor = Color(0xFFF44336)
 internal val MapBackgroundDark = Color(0xFF1A1A1A)
 internal val MapBackgroundLight = Color(0xFFE6E2DA)
 
+/**
+ * Qué tesela se descarga para pintar el nivel [tileZoom] (punto 31). El mapa
+ * mide en píxeles físicos y cada tesela de 256 px se pinta a 256 px, así que
+ * nunca se estira; en una pantalla densa lo que pasa es que los nombres salen
+ * diminutos (a 1/3 en densidad 3). Con densidad ≥ 2 se pide la tesela @2x del
+ * nivel anterior: 512 px que cubren la misma zona que 2×2 teselas de
+ * [tileZoom], pintados a 512 px. La proyección, el zoom y los marcadores no
+ * cambian; los nombres salen al doble, a costa de un nivel menos de detalle.
+ */
+internal data class TileSource(
+    /** Nivel que se pide al servidor. */
+    val fetchZoom: Int,
+    /** Píxeles de mundo (a [tileZoom]) que cubre cada tesela, y los que ocupa en pantalla. */
+    val worldPx: Int,
+    val retina: Boolean,
+)
+
+internal fun tileSource(tileZoom: Int, density: Float): TileSource =
+    if (density >= 2f && tileZoom > 0) {
+        TileSource(fetchZoom = tileZoom - 1, worldPx = TILE_SIZE_PX * 2, retina = true)
+    } else {
+        TileSource(fetchZoom = tileZoom, worldPx = TILE_SIZE_PX, retina = false)
+    }
+
+/** URL de una tesela a partir de la plantilla de [cartoTileTemplate]. */
+internal fun tileUrl(template: String, source: TileSource, x: Int, y: Int, subdomain: Char): String {
+    val base = if (source.retina) template.replace(".png", "@2x.png") else template
+    return base
+        .replace("{s}", subdomain.toString())
+        .replace("{z}", source.fetchZoom.toString())
+        .replace("{x}", x.toString())
+        .replace("{y}", y.toString())
+}
+
 /** How long the previous tile pyramid sticks around as a full-opacity
  * backdrop after a zoom commit. Long enough that Coil has warmed the
  * new zoom's cache before we drop the fallback. */
@@ -571,12 +605,16 @@ private fun TileLayer(
         val visibleRight = pivotX + (size.width - pivotX) * invS
         val visibleBottom = pivotY + (size.height - pivotY) * invS
 
-        val firstTileX = floor((viewportLeftWorldX + visibleLeft) / TILE_SIZE_PX).toInt()
-        val firstTileY = floor((viewportTopWorldY + visibleTop) / TILE_SIZE_PX).toInt()
-        val lastTileX = floor((viewportLeftWorldX + visibleRight) / TILE_SIZE_PX).toInt()
-        val lastTileY = floor((viewportTopWorldY + visibleBottom) / TILE_SIZE_PX).toInt()
-        val tileMax = (1L shl tileZoom).toInt()
-        val tileSizeDp = with(density) { TILE_SIZE_PX.toDp() }
+        // La densidad solo decide qué tesela se descarga y cuánto mundo
+        // cubre; las coordenadas siguen siendo las de [tileZoom].
+        val source = tileSource(tileZoom, density.density)
+        val tileWorldPx = source.worldPx
+        val firstTileX = floor((viewportLeftWorldX + visibleLeft) / tileWorldPx).toInt()
+        val firstTileY = floor((viewportTopWorldY + visibleTop) / tileWorldPx).toInt()
+        val lastTileX = floor((viewportLeftWorldX + visibleRight) / tileWorldPx).toInt()
+        val lastTileY = floor((viewportTopWorldY + visibleBottom) / tileWorldPx).toInt()
+        val tileMax = (1L shl source.fetchZoom).toInt()
+        val tileSizeDp = with(density) { tileWorldPx.toDp() }
         val columns = (lastTileX - firstTileX + 1).toLong()
         val rows = (minOf(lastTileY, tileMax - 1) - maxOf(firstTileY, 0) + 1).toLong()
         if (columns * rows.coerceAtLeast(0) > MAX_TILES_PER_LAYER) return@Box
@@ -585,15 +623,11 @@ private fun TileLayer(
             if (tileY < 0 || tileY >= tileMax) continue
             for (tileX in firstTileX..lastTileX) {
                 val wrappedX = ((tileX % tileMax) + tileMax) % tileMax
-                val tilePxX = (tileX * TILE_SIZE_PX - viewportLeftWorldX).roundToInt()
-                val tilePxY = (tileY * TILE_SIZE_PX - viewportTopWorldY).roundToInt()
+                val tilePxX = (tileX.toDouble() * tileWorldPx - viewportLeftWorldX).roundToInt()
+                val tilePxY = (tileY.toDouble() * tileWorldPx - viewportTopWorldY).roundToInt()
                 val subdomain = "abcd"[(((tileX + tileY) % 4) + 4) % 4]
                 AsyncImage(
-                    model = tileTemplate
-                        .replace("{s}", subdomain.toString())
-                        .replace("{z}", tileZoom.toString())
-                        .replace("{x}", wrappedX.toString())
-                        .replace("{y}", tileY.toString()),
+                    model = tileUrl(tileTemplate, source, wrappedX, tileY, subdomain),
                     contentDescription = null,
                     contentScale = ContentScale.FillBounds,
                     modifier = Modifier
