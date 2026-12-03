@@ -59,6 +59,10 @@ services:
       - Oidc__DisplayName=${OIDC_DISPLAY_NAME:-SSO}
       - Oidc__AutoCreateUsers=${OIDC_AUTO_CREATE_USERS:-false}
       - Oidc__PublicUrl=${OIDC_PUBLIC_URL:-}
+      # Reverse proxies whose X-Forwarded-For/-Proto are believed. Empty:
+      # any private address (another container, the LAN, Tailscale). Set
+      # explicit IPs/CIDRs, comma-separated, to narrow it.
+      - TrustedProxies=${TRUSTED_PROXIES:-}
       # Run the server as this uid/gid (NAS convention). On boot the
       # entrypoint also fixes the ownership of /data/* so uploads can
       # always create their folders; set PHOTONNE_SKIP_CHOWN=1 to manage
@@ -81,8 +85,10 @@ services:
   photonne-ml:
     image: ghcr.io/photonne/photonne-ml:latest
     container_name: photonne-ml
+    # Only on the host's loopback: the API reaches it over the compose
+    # network, and it has no authentication.
     ports:
-      - "${ML_PORT:-8000}:8000"
+      - "127.0.0.1:${ML_PORT:-8000}:8000"
     environment:
       - EMBEDDING_ENABLED=${IMAGE_EMBEDDING_ENABLED:-true}
       - EMBEDDING_IMAGE_MODEL_URL=${IMAGE_EMBEDDING_IMAGE_MODEL_URL:-}
@@ -99,6 +105,14 @@ services:
       - OBJECT_MIN_SCORE=${OBJECT_MIN_SCORE:-0.25}
       - OBJECT_IOU=${OBJECT_IOU:-0.45}
       - ONNX_PROVIDERS=${ML_ONNX_PROVIDERS:-${FACE_ONNX_PROVIDERS:-CPUExecutionProvider}}
+      # Per-task providers; empty falls back to ONNX_PROVIDERS. The admin
+      # panel can also switch each task at runtime.
+      - FACE_ONNX_PROVIDERS=${FACE_ONNX_PROVIDERS:-}
+      - OBJECT_ONNX_PROVIDERS=${OBJECT_ONNX_PROVIDERS:-}
+      - SCENE_ONNX_PROVIDERS=${SCENE_ONNX_PROVIDERS:-}
+      - TEXT_ONNX_PROVIDERS=${TEXT_ONNX_PROVIDERS:-}
+      - EMBEDDING_ONNX_PROVIDERS=${EMBEDDING_ONNX_PROVIDERS:-}
+      - CUDA_GPU_MEM_LIMIT_MB=${CUDA_GPU_MEM_LIMIT_MB:-}
       - SCENE_ENABLED=${SCENE_CLASSIFICATION_ENABLED:-${SCENE_RECOGNITION_ENABLED:-true}}
       - SCENE_MODEL_PATH=${SCENE_MODEL_PATH:-/app/models/scene_classifier.onnx}
       - SCENE_TOP_K=${SCENE_TOP_K:-3}
@@ -134,8 +148,10 @@ services:
       # moved it to /var/lib/postgresql/18/docker and refuses the old mount
       # unless told so.
       - PGDATA=/var/lib/postgresql/data
+    # Only on the host's loopback, for psql or a local client; the API
+    # reaches it over the compose network.
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgresql_data:/var/lib/postgresql/data
     healthcheck:

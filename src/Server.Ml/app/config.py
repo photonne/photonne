@@ -11,11 +11,13 @@ def _bool_env(name: str, default: str) -> bool:
 # (which itself defaults to CPU). This lets an operator — or the admin panel via
 # the ML /v1/config endpoint — put, say, faces on the GPU while keeping OCR on
 # CPU, so no single task's VRAM spike takes the whole GPU out of memory.
-_GLOBAL_PROVIDERS = os.getenv("ONNX_PROVIDERS", "CPUExecutionProvider")
+# An empty value counts as unset: the compose passes every one of these
+# through as ${VAR:-}, so a variable the .env doesn't define arrives empty.
+_GLOBAL_PROVIDERS = os.getenv("ONNX_PROVIDERS") or "CPUExecutionProvider"
 
 
 def _providers_for(task_env: str) -> str:
-    return os.getenv(task_env, _GLOBAL_PROVIDERS)
+    return os.getenv(task_env) or _GLOBAL_PROVIDERS
 
 
 @dataclass(frozen=True)
