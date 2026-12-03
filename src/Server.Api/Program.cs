@@ -2,7 +2,6 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Photonne.Server.Api;
@@ -208,10 +207,9 @@ app.Use(async (context, next) =>
     }
 });
 
-app.UseForwardedHeaders(new ForwardedHeadersOptions
-{
-    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
-});
+// Trusts X-Forwarded-For/Proto from proxies on private networks (or the
+// TrustedProxies list): see ForwardedHeadersSetup.
+app.UseForwardedHeaders(ForwardedHeadersSetup.Build(app.Configuration[ForwardedHeadersSetup.ConfigKey]));
 
 // Security headers (CSP, X-CTO, Referrer-Policy, X-Frame-Options). Skipped for the
 // dev-only Scalar/OpenAPI endpoints, which pull their UI from third-party CDNs.

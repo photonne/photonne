@@ -53,8 +53,8 @@ services:
       # is the first allocation to hit "CUDA out of memory". Flip it to
       # CUDAExecutionProvider,CPUExecutionProvider (here or per-task from the
       # admin panel) only if the card has ample spare VRAM.
-      - TEXT_ONNX_PROVIDERS=CPUExecutionProvider
-      # Per-task overrides also available: FACE_ONNX_PROVIDERS,
+      - TEXT_ONNX_PROVIDERS=${TEXT_ONNX_PROVIDERS:-CPUExecutionProvider}
+      # Per-task overrides, set in .env: FACE_ONNX_PROVIDERS,
       # OBJECT_ONNX_PROVIDERS, SCENE_ONNX_PROVIDERS, EMBEDDING_ONNX_PROVIDERS
       # (each falls back to ONNX_PROVIDERS). CUDA_GPU_MEM_LIMIT_MB optionally caps
       # each CUDA session's arena on very tight cards.
