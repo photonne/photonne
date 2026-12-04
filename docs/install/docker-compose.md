@@ -3,7 +3,7 @@
 ## Requisitos
 
 - **Docker** con el plugin **Compose** (`docker compose version`). En Synology, Container Manager; en Windows y macOS, Docker Desktop.
-- **RAM:** Postgres reserva 1 GB de caché al arrancar; en un host con 4 GB o menos, bájalo (ver [PostgreSQL](../postgres-operations.md#el-contenedor-de-postgres)). El servicio de ML carga sus modelos en memoria.
+- **RAM:** Postgres reserva 1 GB de caché al arrancar; en un host con 4 GB o menos, bájalo (ver [PostgreSQL](postgres.md#el-contenedor-de-postgres)). El servicio de ML carga sus modelos en memoria.
 - **Disco:** el de tus fotos, más miniaturas y copias de vídeo (ver [Almacenamiento](storage.md)), y unos GB para las imágenes: la de ML trae los modelos dentro.
 - **GPU:** opcional. Ver [GPU](gpu.md).
 

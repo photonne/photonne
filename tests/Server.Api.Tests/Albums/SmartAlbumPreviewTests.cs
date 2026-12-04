@@ -10,7 +10,7 @@ namespace Photonne.Server.Api.Tests.Albums;
 /// End-to-end coverage of the smart-album rule engine through
 /// POST /api/albums/preview (resolver + compiler + visibility). Pins the
 /// AND/OR/NOT tree, the person any/all semantics, folder subtree expansion, and
-/// the per-user identity gate documented in docs/smart-albums/.
+/// the per-user identity gate documented in docs/development/features/smart-albums/.
 /// </summary>
 public sealed class SmartAlbumPreviewTests : IntegrationTestBase
 {

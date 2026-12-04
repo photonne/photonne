@@ -35,7 +35,7 @@ Opciones evaluadas:
 3. **Alcance**: todo lo que ofrece el cliente nativo **excepto el backup del dispositivo** (`ui/devicebackup`, que es propio del dispositivo), más lo que hoy cubre Client.Web: el workspace de gestión de ADR-003 y toda la administración del servidor. No sustituye a la landing (`site/`).
 4. **Versión adaptada a escritorio**, no un port de la UI táctil: selección con Shift/Ctrl y por arrastre, drag & drop (subir, mover a álbum o carpeta), atajos de teclado en todas las vistas, menús contextuales, operaciones en lote, y paneles que aprovechan pantallas anchas.
 5. **Despliegue**: el build estático se copia en el `wwwroot` de `Photonne.Server.Api` (etapa Node en el `Dockerfile`), con fallback a `index.html`. Sigue siendo un solo contenedor y sin Node en tiempo de ejecución.
-6. **Contrato**: cliente TypeScript generado desde el OpenAPI del servidor y regenerado en CI. Se usan los requisitos de la API recogidos en [roadmap-api-web.md](roadmap-api-web.md), Fases 0 y 1.
+6. **Contrato**: cliente TypeScript generado desde el OpenAPI del servidor y regenerado en CI. Se usan los requisitos de la API recogidos en [roadmap/api-web.md](../roadmap/api-web.md), Fases 0 y 1.
 
 Piezas técnicas previstas, a concretar al montar el proyecto: TanStack Query (Svelte) para la caché de datos, rejilla justificada propia sobre el modelo de buckets (se porta la lógica de `JustifiedLayout` y `SelectionState` de Client.Web), MapLibre GL para el mapa, `<video>` nativo (con hls.js si se adopta HLS), Playwright para e2e y Vitest para unit.
 

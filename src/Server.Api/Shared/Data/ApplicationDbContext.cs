@@ -474,7 +474,7 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.CreatedAt).HasColumnType("timestamp without time zone").HasConversion(UtcConverter);
             entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone").HasConversion(UtcConverter);
 
-            // Smart albums (docs/smart-albums/). Rule tree stored as jsonb so we
+            // Smart albums (docs/development/features/smart-albums/). Rule tree stored as jsonb so we
             // can later index/query into it; enums persist as int.
             entity.Property(e => e.Kind).HasConversion<int>();
             entity.Property(e => e.ResolveMode).HasConversion<int>();

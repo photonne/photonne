@@ -36,7 +36,7 @@ data class LabelRef(val label: String, val coverAssetId: String?)
 
 /**
  * One row in the smart-album editor. Each variant maps to a leaf
- * [SmartRule] condition (docs/smart-albums/rule-schema.md). [key] is a stable
+ * [SmartRule] condition (docs/development/features/smart-albums/rule-schema.md). [key] is a stable
  * identity for list/animation and for "replace the condition of this kind".
  */
 sealed interface SmartCondition {

@@ -46,7 +46,7 @@ como biblioteca externa o sincronizarla con Syncthing/rclone.
   publicadas. Si algún día se sube `PhotonneMinClientVersion`, esas apps
   pedirán actualizar y no habrá versión nueva: el mensaje debe remitir a la web.
 - `GET /api/version/latest-release` solo lo consultaba el escritorio. Se
-  mantiene porque la API es un contrato público ([api-compatibilidad.md](api-compatibilidad.md))
+  mantiene porque la API es un contrato público ([api-compatibility.md](../development/api-compatibility.md))
   y las instalaciones existentes lo siguen llamando.
 - Código de `commonMain` pensado para ratón y teclado (atajos de selección,
   clic secundario, scrollbar de plataforma) sigue ahí: sirve en tablets con

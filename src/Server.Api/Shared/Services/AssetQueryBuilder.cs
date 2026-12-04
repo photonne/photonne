@@ -8,7 +8,7 @@ namespace Photonne.Server.Api.Shared.Services;
 /// Structured, serializable set of asset-matching criteria. Mirrors the query
 /// parameters of <c>/api/assets/search</c> so a single filter-composition
 /// implementation (<see cref="AssetQueryBuilder"/>) can back both search and
-/// the upcoming smart-albums feature (docs/smart-albums/). All criteria combine
+/// the upcoming smart-albums feature (docs/development/features/smart-albums/). All criteria combine
 /// with AND, exactly as the search endpoint does today; the boolean rule TREE
 /// (AND/OR/NOT) that smart albums need is layered on top of this in a later
 /// phase — this type is the flat leaf-criteria carrier.
@@ -64,7 +64,7 @@ public sealed class AssetFilter
 /// smart albums. It applies ONLY the match criteria in <see cref="AssetFilter"/>;
 /// visibility gating (deleted/archived/folder scope, owner/album scope) stays
 /// with the caller — search gates by allowed folders, smart albums will gate by
-/// the owner+viewer visibility intersection (see docs/smart-albums/README.md §7).
+/// the owner+viewer visibility intersection (see docs/development/features/smart-albums/README.md §7).
 ///
 /// Behaviour is a straight extraction of Features/Search/SearchEndpoint.cs and
 /// must stay byte-for-byte equivalent to it.

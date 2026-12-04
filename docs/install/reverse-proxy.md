@@ -100,7 +100,7 @@ La app distingue quién rechaza el archivo:
 - **«Supera el tamaño máximo de Photonne»**: es el límite de Admin → Ajustes del servidor (`0` = sin límite).
 - **«Rechazado por tamaño en un proxy»**: es el proxy. Se confirma subiendo por la red local (`http://<ip>:1107`): si así funciona, el problema está en el proxy.
 
-Más casos en [Copia de seguridad móvil → Troubleshooting](../mobile-backup.md#troubleshooting).
+Más casos en [Copia de seguridad móvil → Troubleshooting](mobile-backup.md#troubleshooting).
 
 ## Puertos expuestos
 

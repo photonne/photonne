@@ -1,6 +1,6 @@
 # Roadmap — Photonne.Client.SPA
 
-Plan de construcción del nuevo cliente web decidido en [ADR-004](ADR-004-client-spa-sveltekit.md): SvelteKit en modo SPA, que sustituye a `Photonne.Client.Web` (Blazor). El alcance es el del cliente nativo sin el backup del dispositivo, más el workspace de gestión y la administración de Client.Web, adaptado a escritorio: selección cómoda, arrastrar y soltar, atajos de teclado y lotes.
+Plan de construcción del nuevo cliente web decidido en [ADR-004](../adr/ADR-004-client-spa-sveltekit.md): SvelteKit en modo SPA, que sustituye a `Photonne.Client.Web` (Blazor). El alcance es el del cliente nativo sin el backup del dispositivo, más el workspace de gestión y la administración de Client.Web, adaptado a escritorio: selección cómoda, arrastrar y soltar, atajos de teclado y lotes.
 
 Cada fase termina en un commit (o varios) que deja la rama compilando, con lint, comprobación de tipos y tests en verde.
 

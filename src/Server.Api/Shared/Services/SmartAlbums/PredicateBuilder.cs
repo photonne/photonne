@@ -6,7 +6,7 @@ namespace Photonne.Server.Api.Shared.Services.SmartAlbums;
 /// Combines <see cref="Expression{TDelegate}"/> predicates with boolean
 /// operators while keeping a single lambda parameter, so the result stays
 /// translatable by EF Core (chained <c>.Where</c> only gives AND; smart-album
-/// rules need OR and NOT too — see docs/smart-albums/rule-schema.md).
+/// rules need OR and NOT too — see docs/development/features/smart-albums/rule-schema.md).
 /// </summary>
 public static class PredicateBuilder
 {

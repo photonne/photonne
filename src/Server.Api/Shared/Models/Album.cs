@@ -4,7 +4,7 @@ namespace Photonne.Server.Api.Shared.Models;
 
 /// <summary>Manual = a curated list of AlbumAsset rows (the classic album).
 /// Smart = membership is derived from <see cref="Album.SmartRule"/>
-/// (docs/smart-albums/).</summary>
+/// (docs/development/features/smart-albums/).</summary>
 public enum AlbumKind
 {
     Manual = 0,
@@ -30,7 +30,7 @@ public class Album
     [MaxLength(1000)]
     public string? Description { get; set; }
 
-    // Manual (curated AlbumAsset list) vs Smart (rule-driven). See docs/smart-albums/.
+    // Manual (curated AlbumAsset list) vs Smart (rule-driven). See docs/development/features/smart-albums/.
     public AlbumKind Kind { get; set; } = AlbumKind.Manual;
 
     // Serialized SmartRuleNode tree (JSON); null for manual albums.

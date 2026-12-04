@@ -10,7 +10,7 @@ namespace Photonne.Server.Api.Tests.Timeline;
 /// (TimelineQuery.VisibleAssets). Before the predicate was centralized the
 /// inlined copies had diverged — index/neighbors surfaced the motion
 /// (.mov) half of Live Photos that /timeline hides. The bucket model
-/// (docs/timeline-buckets.md) requires exact count/content agreement, so any
+/// (docs/development/features/timeline-buckets.md) requires exact count/content agreement, so any
 /// new divergence must fail here.
 /// </summary>
 public sealed class TimelineVisibilityTests : IntegrationTestBase

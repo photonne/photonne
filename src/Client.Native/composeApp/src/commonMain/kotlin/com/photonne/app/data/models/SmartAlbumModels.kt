@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * Wire representation of a smart-album rule node, mirroring the server's
- * SmartRuleNode (docs/smart-albums/rule-schema.md). One node is either LOGICAL
+ * SmartRuleNode (docs/development/features/smart-albums/rule-schema.md). One node is either LOGICAL
  * ([op] + [conditions]) or a CONDITION leaf ([type] + payload). Every field is
  * nullable with a null default so that — combined with the client's
  * `explicitNulls = false` Json config — only the fields relevant to a given

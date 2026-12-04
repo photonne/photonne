@@ -17,7 +17,7 @@ namespace Photonne.Server.Api.Features.Timeline;
 ///
 /// No internal pagination: a month is bounded in practice. If real libraries
 /// ever show months beyond ~5k assets this is where an intra-bucket cursor
-/// would go (known limit, see docs/timeline-buckets.md).
+/// would go (known limit, see docs/development/features/timeline-buckets.md).
 /// </summary>
 public class TimelineBucketItemsEndpoint : IEndpoint
 {

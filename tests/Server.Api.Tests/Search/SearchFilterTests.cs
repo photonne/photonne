@@ -7,7 +7,7 @@ namespace Photonne.Server.Api.Tests.Search;
 
 /// <summary>
 /// Pins /api/assets/search across the dimensions delegated to the shared
-/// AssetQueryBuilder (docs/smart-albums/). The endpoint used to inline every
+/// AssetQueryBuilder (docs/development/features/smart-albums/). The endpoint used to inline every
 /// filter; the builder extraction must stay behaviour-preserving, and smart
 /// albums will reuse the same builder, so any divergence in text/date/object/
 /// scene/person matching must fail here.

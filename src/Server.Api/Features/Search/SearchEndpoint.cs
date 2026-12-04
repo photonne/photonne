@@ -76,7 +76,7 @@ public class SearchEndpoint : IEndpoint
 
         // Visibility gate stays here (search scopes by allowed folders); only
         // the match criteria are delegated to the shared AssetQueryBuilder so
-        // search and smart albums filter identically (docs/smart-albums/).
+        // search and smart albums filter identically (docs/development/features/smart-albums/).
         var query = dbContext.Assets
             .Include(a => a.Exif)
             .Include(a => a.Thumbnails)

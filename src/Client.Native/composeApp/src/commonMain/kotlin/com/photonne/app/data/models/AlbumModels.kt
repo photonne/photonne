@@ -28,7 +28,7 @@ data class AlbumSummary(
     // Mi orden en "Fijados" (uno para álbumes y carpetas, el más bajo arriba).
     // Servidores antiguos no lo envían → null, y se ordena por pinnedAt.
     val pinPosition: Int? = null,
-    // "Manual" or "Smart" (docs/smart-albums/). Defaults keep decode safe
+    // "Manual" or "Smart" (docs/development/features/smart-albums/). Defaults keep decode safe
     // against older servers that don't emit the field.
     val kind: String = "Manual"
 ) {

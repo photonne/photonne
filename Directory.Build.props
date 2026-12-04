@@ -28,7 +28,7 @@
          Si alguno no se cumple, la app avisa de qué hay que actualizar.
          La CI (api-contract.yml) rechaza un cambio incompatible del contrato
          OpenAPI salvo que la misma PR suba PhotonneMinClientVersion; ver
-         docs/api-compatibilidad.md. -->
+         docs/development/api-compatibility.md. -->
     <PhotonneMinClientVersion>1.159.0</PhotonneMinClientVersion>
     <PhotonneMinServerVersion>2.10.0</PhotonneMinServerVersion>
   </PropertyGroup>

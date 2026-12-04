@@ -37,7 +37,7 @@ data class TimelineBucketState(
 }
 
 /**
- * Client-side store for the bucket timeline (docs/timeline-buckets.md).
+ * Client-side store for the bucket timeline (docs/development/features/timeline-buckets.md).
  *
  * Owns the skeleton (`/timeline/buckets`) plus an LRU-bounded cache of
  * loaded bucket contents (`/timeline/buckets/{key}`). The ViewModel calls

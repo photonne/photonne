@@ -2,7 +2,7 @@ namespace Photonne.Server.Api.Shared.Services.SmartAlbums;
 
 /// <summary>
 /// One node of a smart-album rule tree (deserialized from
-/// <c>Album.SmartRule</c> JSON — schema in docs/smart-albums/rule-schema.md).
+/// <c>Album.SmartRule</c> JSON — schema in docs/development/features/smart-albums/rule-schema.md).
 /// A node is either LOGICAL (<see cref="Op"/> set, children in
 /// <see cref="Conditions"/>) or a CONDITION leaf (<see cref="Type"/> set). The
 /// same flexible shape carries every condition's payload; only the fields

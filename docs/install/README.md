@@ -11,5 +11,5 @@ Guías para quien aloja Photonne en su propio servidor. El inicio rápido está 
 | [Proxy inverso y HTTPS](reverse-proxy.md) | nginx, Nginx Proxy Manager, Caddy, Traefik; límites de subida y puertos expuestos |
 | [Actualizar](upgrading.md) | Etiquetas de imagen, fijar versión, volver atrás |
 | [Copias de seguridad](backup-restore.md) | Qué hay que guardar y cómo restaurarlo |
-| [PostgreSQL](../postgres-operations.md) | El contenedor de Postgres, migraciones, índices vectoriales, pasar a PostgreSQL 18, diagnóstico |
-| [Copia de seguridad móvil](../mobile-backup.md) | Cómo sube el móvil, el enriquecimiento en segundo plano y la resolución de problemas |
+| [PostgreSQL](postgres.md) | El contenedor de Postgres, migraciones, índices vectoriales, pasar a PostgreSQL 18, diagnóstico |
+| [Copia de seguridad móvil](mobile-backup.md) | Cómo sube el móvil, el enriquecimiento en segundo plano y la resolución de problemas |

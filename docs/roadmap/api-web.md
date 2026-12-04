@@ -1,6 +1,6 @@
 # Roadmap API — preparación para el cliente web
 
-Revisión del 2026-10-08 sobre `src/Server.Api`, hecha al decidir el nuevo cliente web ([ADR-004](ADR-004-client-spa-sveltekit.md)). Las rutas son relativas a esa carpeta.
+Revisión del 2026-10-08 sobre `src/Server.Api`, hecha al decidir el nuevo cliente web ([ADR-004](../adr/ADR-004-client-spa-sveltekit.md)). Las rutas son relativas a esa carpeta.
 
 No se reescribe la API. ASP.NET Core 10 con minimal APIs por feature sigue siendo la base, y el modelo de buckets del timeline ya es el diseño correcto para una rejilla virtualizada. Lo que sigue son las adaptaciones que pide un navegador, que tiene restricciones que el cliente nativo no tiene.
 
@@ -8,7 +8,7 @@ Esfuerzo: S pequeño, M medio, L grande.
 
 ## Fase 0 — Seguridad (independiente de la web, hacer ya)
 
-Ya figuraba como deuda consciente en [ADR-003](ADR-003-user-workspace.md) ("endpoints de media anónimos protegidos solo por GUID"). Se amplía con lo encontrado en esta revisión.
+Ya figuraba como deuda consciente en [ADR-003](../adr/ADR-003-user-workspace.md) ("endpoints de media anónimos protegidos solo por GUID"). Se amplía con lo encontrado en esta revisión.
 
 - [x] **1. Media sin autenticación ni control de propiedad** (M). Cerrado con `AssetVisibilityService.CanReadAsync` (dueño, carpeta legible aunque esté oculta del timeline, biblioteca, álbum compartido; admin lo lee todo) y un test que exige `RequireAuthorization` o `AllowAnonymous` en todo `/api`. Un extraño recibe 404, igual que si el asset no existiera. `Features/AssetDetail/AssetContentEndpoint.cs` (`/api/assets/{id}/content`) y `Features/Thumbnails/ThumbnailEndpoint.cs` (`/api/assets/{id}/thumbnail`) no tienen `RequireAuthorization()`. `Program.cs` no define ninguna política por defecto, y ningún handler comprueba que el asset sea visible para quien lo pide. Revisar también `/motion` y `/api/assets/pending/content`. Toca servidor, KMP y la web a la vez.
 - [x] **2. `/thumbnails` como ficheros estáticos anónimos** (S). Eliminado: ningún cliente lo usaba. `Program.cs` monta el directorio completo de miniaturas con `UseStaticFiles` y un `PhysicalFileProvider`.
@@ -29,7 +29,7 @@ Ya figuraba como deuda consciente en [ADR-003](ADR-003-user-workspace.md) ("endp
 - [x] **9. Contrato OpenAPI tipado** (L). Las 233 operaciones responden con `TypedResults` y el documento describe todas sus respuestas de éxito. Los errores 4xx son `ApiError { error, code }`: `error` mantiene el texto que leen las apps publicadas y `code` es estable. Las 500 son ProblemDetails del middleware, con `traceId` y sin detalles internos. El documento se sirve en todos los entornos (`/openapi/v1.json`), declara el esquema Bearer y se versiona en `src/Server.Api/openapi/v1.json`, del que se generará el cliente del SPA. Dos tests lo protegen: la instantánea (`UPDATE_OPENAPI_SNAPSHOT=1` para regenerarla) y un contador de operaciones sin tipar que debe seguir en 0.
 
 - [x] **10. Política de compatibilidad** (M). La versión mínima ya existía: `PhotonneMinClientVersion`/`PhotonneMinServerVersion` en `Directory.Build.props`, que se publican en `GET /api/version` y hacen que la app pida actualizar. No se añade la cabecera `X-Photonne-Client`, porque ese mecanismo ya cubre el caso. Lo nuevo:
-  - la política escrita en [api-compatibilidad.md](api-compatibilidad.md): solo cambios que añaden; cuando algo no puede serlo, se sube la versión mínima de cliente o se usa `/api/v2`;
+  - la política escrita en [api-compatibility.md](../development/api-compatibility.md): solo cambios que añaden; cuando algo no puede serlo, se sube la versión mínima de cliente o se usa `/api/v2`;
   - el workflow `api-contract.yml`, que en cada PR del servidor comprueba la instantánea del contrato y compara con oasdiff contra la rama base. Un cambio incompatible solo pasa si la PR sube `PhotonneMinClientVersion`.
 
 ## Fase 2 — Calidad de la experiencia web (según lo pida el SPA)

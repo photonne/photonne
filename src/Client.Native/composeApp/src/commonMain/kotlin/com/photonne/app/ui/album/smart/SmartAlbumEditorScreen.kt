@@ -40,7 +40,7 @@ import com.photonne.app.ui.theme.PrimaryActionButton
 
 /**
  * "Nuevo álbum inteligente" / "Editar álbum inteligente" — the dedicated rule
- * editor (docs/smart-albums/creation-ux.md). With [editAlbum] it opens on that
+ * editor (docs/development/features/smart-albums/creation-ux.md). With [editAlbum] it opens on that
  * album's stored rule and saves over it. A name plus the shared
  * [RuleConditionsEditor] (Todas/Cualquiera toggle, condition chips, live preview
  * strip). Reuses the same resolver the saved album will use, so the preview

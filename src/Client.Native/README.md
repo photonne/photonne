@@ -12,7 +12,7 @@ Cliente nativo de Photonne para Android e iOS, construido con
 > seguridad del dispositivo.
 >
 > En el ordenador se usa la web, instalable como PWA: la app de escritorio
-> (target JVM de Compose) se retiró en [ADR-005](../../docs/ADR-005-retirar-escritorio.md).
+> (target JVM de Compose) se retiró en [ADR-005](../../docs/adr/ADR-005-retirar-escritorio.md).
 
 ## Layout
 

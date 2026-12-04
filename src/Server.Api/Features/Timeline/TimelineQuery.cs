@@ -7,7 +7,7 @@ namespace Photonne.Server.Api.Features.Timeline;
 /// <summary>
 /// Canonical building blocks shared by every timeline-family endpoint
 /// (timeline, recent, grid, index, neighbors and the upcoming bucket
-/// endpoints — see docs/timeline-buckets.md).
+/// endpoints — see docs/development/features/timeline-buckets.md).
 ///
 /// <see cref="VisibleAssets"/> is THE single visibility predicate. Before
 /// this helper each endpoint inlined its own copy and they had already

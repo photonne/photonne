@@ -1,8 +1,8 @@
 # Roadmap — lo que queda
 
 Inventario de lo pendiente al cerrar las ideas mayores de la app nativa
-(2026-11-30). Reúne lo que estaba repartido entre `roadmap-ux-native.md`,
-`roadmap-spa.md`, `roadmap-api-web.md` y `store-release.md`, agrupado por lo
+(2026-11-30). Reúne lo que estaba repartido entre [ux-native.md](ux-native.md),
+[spa.md](spa.md), [api-web.md](api-web.md) y [store-release.md](../development/store-release.md), agrupado por lo
 que hace falta para retomarlo. El detalle de cada punto sigue en su roadmap
 de origen.
 
@@ -49,7 +49,7 @@ Lo más arriesgado de hacer sin un dispositivo delante: no se puede comprobar
 más allá de que compila.
 
 - [ ] **Vídeo**: silencio y estado de error del reproductor en los tres
-  `VideoPlayback` (punto 27 de `roadmap-ux-native.md`).
+  `VideoPlayback` (punto 27 de [ux-native.md](ux-native.md)).
 - [ ] **Copia de seguridad**: «esperando Wi-Fi y carga» sale de las
   preferencias, no del estado real del teléfono (punto 35).
 - [ ] **Teselas del mapa @2x**: obliga a reescalar la matemática mundo↔píxel
@@ -77,11 +77,11 @@ más allá de que compila.
 
 - [ ] **Desfase horario del EXIF**: un campo con `OffsetTimeOriginal` cuando
   la foto lo trae. Las fechas de captura siguen yendo sin zona (ver
-  `roadmap-spa.md`).
+  [spa.md](spa.md)).
 - [ ] **Descargar desde la papelera compartida**: necesita sus propias
   reglas de acceso; hoy el ZIP la rechaza.
 
-## Publicación en las tiendas (`store-release.md`)
+## Publicación en las tiendas ([store-release.md](../development/store-release.md))
 
 *Hecho: la app está publicada en las dos tiendas desde la versión 2.9.0.*
 

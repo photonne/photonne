@@ -16,7 +16,7 @@ namespace Photonne.Server.Api.Shared.Services.SmartAlbums;
 /// <see cref="SmartAlbumMaterializer"/> writes it as AlbumAsset rows. Sharing
 /// the album then grants read on those rows exactly like it does for a manual
 /// album — the owner can only put in what they can reach themselves
-/// (docs/smart-albums/README.md §7).
+/// (docs/development/features/smart-albums/README.md §7).
 /// </summary>
 public sealed class SmartAlbumResolver
 {

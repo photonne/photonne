@@ -12,7 +12,7 @@ import kotlinx.datetime.LocalDate
  * photo's local wall-clock (decoded via [captureLocalDate]); the server groups
  * buckets on the same stored value, so client keys and headers — month and the
  * per-day headers inside a loaded bucket alike — all derive from that one frame
- * and can never disagree (see docs/timeline-buckets.md).
+ * and can never disagree (see docs/development/features/timeline-buckets.md).
  */
 internal fun bucketKeyOf(instant: Instant): String {
     val date = instant.captureLocalDate()

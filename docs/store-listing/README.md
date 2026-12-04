@@ -6,7 +6,7 @@ Store Connect; la estructura es la de fastlane (`supply` para Android,
 `deliver` para iOS), así que si algún día se automatiza la subida basta con
 apuntar `metadata_path` a `android/` o `ios/`.
 
-Plan de publicación y formularios de las consolas: `../store-release.md`.
+Plan de publicación y formularios de las consolas: [`docs/development/store-release.md`](../development/store-release.md).
 
 ## Archivos y límites
 
