@@ -7,7 +7,7 @@ package com.photonne.app.data.devicebackup
  * - **Android**: WorkManager periodic work with NetworkType/charging constraints.
  * - **iOS**: BGTaskScheduler (BGProcessingTask). Real iOS support requires
  *   `Info.plist` registration + `AppDelegate` handler — see
- *   `docs/mobile-backup.md` for the manual steps.
+ *   `docs/install/mobile-backup.md` for the manual steps.
  * - **Desktop**: no-op. Background sync on a desktop install doesn't make
  *   sense (the app's just a process, not a foreground/background OS citizen).
  *

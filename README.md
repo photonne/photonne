@@ -75,7 +75,7 @@ Para el resto (todas las variables, GPU, proxy inverso con HTTPS, actualizacione
 |---|---|
 | [Instalación y operación](docs/install/README.md) | Docker Compose, configuración, almacenamiento, GPU, proxy inverso, actualizaciones, copias de seguridad, PostgreSQL |
 | [Desarrollo](docs/development/README.md) | Arquitectura, entorno local, API, versionado y CI/CD |
-| [`docs/`](docs) | Decisiones de arquitectura (ADR), roadmaps y guía de diseño |
+| [Índice de `docs/`](docs/README.md) | Todo lo anterior, más decisiones de arquitectura (ADR), roadmaps y guía de diseño |
 
 ## Licencia
 

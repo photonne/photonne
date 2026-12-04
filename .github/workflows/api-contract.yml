@@ -1,7 +1,7 @@
 name: API contract
 
 # The published apps can't be forced to update, so the API is a public
-# contract (docs/api-compatibilidad.md). Two jobs guard it on every PR that
+# contract (docs/development/api-compatibility.md). Two jobs guard it on every PR that
 # touches the server, and a third runs the rest of the server's tests:
 #
 # - snapshot: the committed src/Server.Api/openapi/v1.json must be
@@ -118,5 +118,5 @@ jobs:
             exit 0
           fi
 
-          echo "::error::Breaking API changes (above). Published apps would break. Make the change additive (see docs/api-compatibilidad.md), or, if it can't be, raise PhotonneMinClientVersion in $PROPS in this PR."
+          echo "::error::Breaking API changes (above). Published apps would break. Make the change additive (see docs/development/api-compatibility.md), or, if it can't be, raise PhotonneMinClientVersion in $PROPS in this PR."
           exit 1

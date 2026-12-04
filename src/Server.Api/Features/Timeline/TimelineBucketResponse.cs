@@ -5,7 +5,7 @@ namespace Photonne.Server.Api.Features.Timeline;
 /// requesting user has in that month. The full bucket list is small (a few
 /// bytes per month of library history), so the client fetches it in one
 /// request and reserves scroll height for every month before any asset data
-/// arrives — see docs/timeline-buckets.md.
+/// arrives — see docs/development/features/timeline-buckets.md.
 /// </summary>
 public class TimelineBucketResponse
 {

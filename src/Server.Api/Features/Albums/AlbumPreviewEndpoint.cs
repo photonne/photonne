@@ -11,7 +11,7 @@ namespace Photonne.Server.Api.Features.Albums;
 /// <summary>
 /// Dry-run resolution of a smart-album rule WITHOUT persisting anything. Powers
 /// the live "N fotos coinciden" preview in the rule editor
-/// (docs/smart-albums/creation-ux.md). Resolves owner-anchored to the requester
+/// (docs/development/features/smart-albums/creation-ux.md). Resolves owner-anchored to the requester
 /// (you only preview your own draft) with the exact same
 /// <see cref="SmartAlbumResolver"/> that materializes the saved album — preview
 /// equals real content.

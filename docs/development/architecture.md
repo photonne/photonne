@@ -49,9 +49,11 @@ Directory.Build.props    # Versión del servidor, mínimos app↔servidor y pref
 │   └── Client.Native/   # Apps de Android e iOS (KMP + Compose)
 ├── tests/
 │   └── Server.Api.Tests/  # Tests de integración del servidor (Testcontainers)
-└── docs/
+└── docs/                # Índice en docs/README.md
     ├── install/         # Instalación y operación
-    ├── development/     # Esta guía
+    ├── development/     # Esta guía, y features/ con el diseño de algunas funcionalidades
+    ├── adr/             # Decisiones de arquitectura
+    ├── roadmap/         # Planes y pendientes
     ├── design/          # Guía visual Cristal
     ├── store-listing/   # Fichas de Google Play y App Store
     └── site/            # Página pública de GitHub Pages (política de privacidad)
@@ -64,7 +66,7 @@ Directory.Build.props    # Versión del servidor, mínimos app↔servidor y pref
 - La API REST, organizada por features (ver [API](api.md)).
 - Indexación de bibliotecas y enriquecimiento en segundo plano (abajo).
 - Usuarios, permisos, cuotas y sesiones.
-- Aplica las migraciones de EF Core al arrancar ([detalles](../postgres-operations.md#migraciones-al-arrancar)).
+- Aplica las migraciones de EF Core al arrancar ([detalles](../install/postgres.md#migraciones-al-arrancar)).
 - Sirve la web desde `/`: la imagen Docker compila la SPA en una etapa de Node y la copia a `wwwroot`.
 
 ### `Server.Ml`
@@ -73,11 +75,11 @@ Un servicio FastAPI sin estado, con un endpoint por capacidad. Los modelos van d
 
 ### `Client.SPA`
 
-La web: todo lo que ofrecen las apps salvo la copia de seguridad del dispositivo, más la administración del servidor, y pensada para escritorio (selección con ratón y teclado, arrastrar y soltar, atajos). Español e inglés. Decisión en [ADR-004](../ADR-004-client-spa-sveltekit.md); desarrollo en su [README](../../src/Client.SPA/README.md).
+La web: todo lo que ofrecen las apps salvo la copia de seguridad del dispositivo, más la administración del servidor, y pensada para escritorio (selección con ratón y teclado, arrastrar y soltar, atajos). Español e inglés. Decisión en [ADR-004](../adr/ADR-004-client-spa-sveltekit.md); desarrollo en su [README](../../src/Client.SPA/README.md).
 
 ### `Client.Native`
 
-Las apps de Android e iOS, con la UI compartida en Compose Multiplatform. Son el cliente principal para ver la biblioteca y las únicas que hacen copia de seguridad del dispositivo. La app de escritorio se retiró ([ADR-005](../ADR-005-retirar-escritorio.md)); en el ordenador se usa la web. Ver su [README](../../src/Client.Native/README.md).
+Las apps de Android e iOS, con la UI compartida en Compose Multiplatform. Son el cliente principal para ver la biblioteca y las únicas que hacen copia de seguridad del dispositivo. La app de escritorio se retiró ([ADR-005](../adr/ADR-005-retirar-escritorio.md)); en el ordenador se usa la web. Ver su [README](../../src/Client.Native/README.md).
 
 ## Indexación
 
@@ -108,4 +110,4 @@ El `EnrichmentWorker` las procesa en segundo plano. Cada tarea se reintenta con 
 
 Esto es lo que desacopla la **copia de seguridad del móvil** del procesado: subir (`/api/assets/upload`) o sincronizar (`/api/assets/sync`) solo garantiza que el fichero está a salvo (copiado a su ruta final, con su fila `Asset` y el checksum SHA-256 verificado) y responde enseguida. Nunca falla por culpa del enriquecimiento.
 
-Modelo de datos, configuración de los workers y resolución de problemas: [Copia de seguridad móvil](../mobile-backup.md).
+Modelo de datos, configuración de los workers y resolución de problemas: [Copia de seguridad móvil](../install/mobile-backup.md).

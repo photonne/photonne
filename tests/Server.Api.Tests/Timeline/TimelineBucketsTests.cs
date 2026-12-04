@@ -6,7 +6,7 @@ using Photonne.Server.Api.Tests.Infrastructure;
 namespace Photonne.Server.Api.Tests.Timeline;
 
 /// <summary>
-/// Exercises the bucket-model endpoints (docs/timeline-buckets.md):
+/// Exercises the bucket-model endpoints (docs/development/features/timeline-buckets.md):
 /// GET /api/assets/timeline/buckets (per-month counts, the skeleton) and
 /// GET /api/assets/timeline/buckets/{yyyy-MM} (one month's content).
 /// The contract that everything else hangs on: a bucket's count ALWAYS

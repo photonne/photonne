@@ -2,7 +2,7 @@
 
 - **Estado**: Sustituido por [ADR-004](ADR-004-client-spa-sveltekit.md) (Client.Web se retira en favor de Client.SPA)
 - **Fecha**: 2026-05-28
-- **Contexto previo**: [ADR-001 — Kotlin Multiplatform para el cliente nativo](../../Photonne.Client.Native/docs/ADR-001-kotlin-multiplatform.md)
+- **Contexto previo**: ADR-001 — Kotlin Multiplatform para el cliente nativo (anterior al monorepo; no se conserva en este repositorio)
 
 ## Contexto
 

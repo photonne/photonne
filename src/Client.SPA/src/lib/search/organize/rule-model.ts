@@ -3,7 +3,7 @@ import type { SmartRuleNode } from '#lib/api/index.js';
 /**
  * The flat rule the organize editor builds: one group (all / any of the
  * conditions) of typed conditions, each of which can be negated. It becomes
- * the server's SmartRuleNode tree (docs/smart-albums/rule-schema.md).
+ * the server's SmartRuleNode tree (docs/development/features/smart-albums/rule-schema.md).
  */
 
 export const conditionTypes = [

@@ -14,7 +14,7 @@ Si usas el [overlay de GPU](gpu.md), incluye los dos `-f` (o define `COMPOSE_FIL
 
 Al arrancar, la API aplica sola las migraciones de la base de datos. Algunas construyen índices sobre tablas enteras y tardan varios minutos en bibliotecas grandes: mientras, la web no responde. Sigue el progreso con `docker compose logs -f photonne-api` hasta ver `Database migrations applied successfully.`
 
-Si una migración falla, la API no arranca y se reinicia en bucle; el motivo está en su log. Ver [PostgreSQL → Migraciones al arrancar](../postgres-operations.md#migraciones-al-arrancar).
+Si una migración falla, la API no arranca y se reinicia en bucle; el motivo está en su log. Ver [PostgreSQL → Migraciones al arrancar](postgres.md#migraciones-al-arrancar).
 
 **Antes de actualizar, haz una [copia de la base de datos](backup-restore.md#base-de-datos).** Las migraciones no se deshacen solas: volver a una versión anterior del servidor con la base ya migrada no está soportado, así que la copia es tu forma de volver atrás.
 
@@ -73,4 +73,4 @@ Haz lo mismo con `.env.example` para ver variables nuevas. Las notas de cada rel
 
 ## Cambiar de versión de PostgreSQL
 
-Pasar de PostgreSQL 17 a 18 no es una actualización normal: hay que volcar y restaurar. Ver [PostgreSQL → Pasar a PostgreSQL 18](../postgres-operations.md#pasar-a-postgresql-18).
+Pasar de PostgreSQL 17 a 18 no es una actualización normal: hay que volcar y restaurar. Ver [PostgreSQL → Pasar a PostgreSQL 18](postgres.md#pasar-a-postgresql-18).

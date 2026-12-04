@@ -10,7 +10,7 @@ namespace Photonne.Server.Api.Shared.Services.SmartAlbums;
 /// BOTH the search endpoint (via <see cref="AssetQueryBuilder"/>) and smart
 /// albums (via <see cref="SmartRuleCompiler"/>). Every method returns an
 /// EF-translatable <c>Expression&lt;Func&lt;Asset,bool&gt;&gt;</c> so the two
-/// features filter identically (docs/smart-albums/). Combine them with
+/// features filter identically (docs/development/features/smart-albums/). Combine them with
 /// <see cref="PredicateBuilder"/>.
 /// </summary>
 public static class AssetConditions
@@ -238,7 +238,7 @@ public static class AssetConditions
     /// <summary>
     /// Asset has a non-rejected face that <paramref name="identityUserId"/> has
     /// linked to ANY of <paramref name="personIds"/> (people condition with
-    /// match=any — the smart-album default, see docs/smart-albums/creation-ux.md).
+    /// match=any — the smart-album default, see docs/development/features/smart-albums/creation-ux.md).
     /// </summary>
     public static Expression<Func<Asset, bool>> HasAnyPerson(
         ApplicationDbContext db, Guid identityUserId, IReadOnlyList<Guid> personIds) =>

@@ -32,7 +32,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 /**
  * Chooser behind the albums-list create action: pick a classic manual album or a
  * smart (conditional) one. The smart option is the first-class entry into the
- * rule editor (docs/smart-albums/creation-ux.md).
+ * rule editor (docs/development/features/smart-albums/creation-ux.md).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -43,7 +43,7 @@ UPDATE_OPENAPI_SNAPSHOT=1 dotnet test tests/Server.Api.Tests --filter OpenApiCon
 
 En cada PR que toca el servidor, el workflow `api-contract.yml` comprueba que el documento está al día (`snapshot`) y que no hay cambios incompatibles con la rama base (`breaking`, con oasdiff).
 
-Qué se puede cambiar, cómo hacer un cambio incompatible y cómo funcionan las versiones mínimas entre app y servidor: **[Compatibilidad de la API](../api-compatibilidad.md)**.
+Qué se puede cambiar, cómo hacer un cambio incompatible y cómo funcionan las versiones mínimas entre app y servidor: **[Compatibilidad de la API](api-compatibility.md)**.
 
 ## Clientes
 

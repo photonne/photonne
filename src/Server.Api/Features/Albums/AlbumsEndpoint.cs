@@ -19,7 +19,7 @@ namespace Photonne.Server.Api.Features.Albums;
 public class AlbumsEndpoint : IEndpoint
 {
     // Smart-album rules are stored/read as camelCase JSON matching the schema
-    // in docs/smart-albums/rule-schema.md.
+    // in docs/development/features/smart-albums/rule-schema.md.
     private static readonly JsonSerializerOptions SmartRuleJson = new(JsonSerializerDefaults.Web);
 
     // A smart album's members come from its rule; edit the rule instead.
@@ -1530,7 +1530,7 @@ public class AlbumResponse
     public bool IsPinned { get; set; }
     public DateTime? PinnedAt { get; set; }
     public int? PinPosition { get; set; }
-    // "Manual" or "Smart" (docs/smart-albums/).
+    // "Manual" or "Smart" (docs/development/features/smart-albums/).
     public string Kind { get; set; } = nameof(AlbumKind.Manual);
 }
 
@@ -1546,7 +1546,7 @@ public class CreateAlbumRequest
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     // When present, the album is a smart album: membership is derived from this
-    // rule tree (docs/smart-albums/rule-schema.md) instead of a manual list.
+    // rule tree (docs/development/features/smart-albums/rule-schema.md) instead of a manual list.
     public Shared.Services.SmartAlbums.SmartRuleNode? SmartRule { get; set; }
 }
 

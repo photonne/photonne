@@ -17,7 +17,7 @@ public sealed class SmartRuleException : Exception
 /// <see cref="PredicateBuilder"/> and delegating every leaf to
 /// <see cref="AssetConditions"/> (the same predicates search uses). People are
 /// resolved against <paramref name="identityUserId"/> — the album OWNER, for
-/// owner-anchored resolution (docs/smart-albums/README.md §7).
+/// owner-anchored resolution (docs/development/features/smart-albums/README.md §7).
 ///
 /// Folder conditions must be subtree-expanded BEFORE compiling (see
 /// <see cref="SmartAlbumResolver"/>); the compiler treats <c>FolderIds</c> as a
@@ -118,7 +118,7 @@ public static class SmartRuleCompiler
         var ids = node.PersonIds.Distinct().ToList();
 
         // Default "any" — an album "de mis hijos" wants photos with EITHER kid,
-        // not only the ones where they appear together (docs/smart-albums/creation-ux.md).
+        // not only the ones where they appear together (docs/development/features/smart-albums/creation-ux.md).
         if (!IsMatchAll(node.Match))
             return AssetConditions.HasAnyPerson(db, identityUserId, ids);
 

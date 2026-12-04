@@ -1,6 +1,6 @@
 # Photonne.Client.SPA
 
-Cliente web de Photonne: SvelteKit (Svelte 5) en modo SPA, TypeScript estricto. Sustituye al antiguo `Photonne.Client.Web` (Blazor); la decisión está en [ADR-004](../../docs/ADR-004-client-spa-sveltekit.md) y el avance, en [roadmap-spa.md](../../docs/roadmap-spa.md).
+Cliente web de Photonne: SvelteKit (Svelte 5) en modo SPA, TypeScript estricto. Sustituye al antiguo `Photonne.Client.Web` (Blazor); la decisión está en [ADR-004](../../docs/adr/ADR-004-client-spa-sveltekit.md) y el avance, en [roadmap/spa.md](../../docs/roadmap/spa.md).
 
 ## Desarrollo
 

@@ -66,7 +66,7 @@ con un PAT fine-grained del repo (Contents y Pull requests en lectura/escritura)
 Los mínimos de compatibilidad `PhotonneMinClientVersion` (en versiones de la
 app) y `PhotonneMinServerVersion` (en versiones del servidor) de
 `Directory.Build.props` se siguen subiendo a mano (ver el comentario del
-fichero y [Compatibilidad de la API](../api-compatibilidad.md#versiones-mínimas)).
+fichero y [Compatibilidad de la API](api-compatibility.md#versiones-mínimas)).
 
 ## Si una PR de release tiene conflictos
 
@@ -74,7 +74,7 @@ Las PR de release de los distintos componentes tocan líneas contiguas de `.rele
 
 ## Publicar en las tiendas
 
-La release de `native` solo crea la etiqueta y las notas. Subir las apps a Google Play y App Store se hace a mano desde la etiqueta: ver [Publicación en Google Play y App Store](../store-release.md). Las fichas de las tiendas están en [`docs/store-listing/`](../store-listing).
+La release de `native` solo crea la etiqueta y las notas. Subir las apps a Google Play y App Store se hace a mano desde la etiqueta: ver [Publicación en Google Play y App Store](store-release.md). Las fichas de las tiendas están en [`docs/store-listing/`](../store-listing).
 
 ## CI/CD
 

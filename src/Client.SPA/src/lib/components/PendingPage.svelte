@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 
-	// Placeholder for sections whose phase isn't built yet (docs/roadmap-spa.md).
+	// Placeholder for sections whose phase isn't built yet (docs/roadmap/spa.md).
 	let { title }: { title: string } = $props();
 </script>
 

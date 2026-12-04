@@ -129,7 +129,7 @@ services:
 
   postgresql:
     # pg17 by default. Moving an existing database to pg18 takes a dump and
-    # restore: docs/postgres-operations.md, "Pasar a PostgreSQL 18".
+    # restore: docs/install/postgres.md, "Pasar a PostgreSQL 18".
     image: pgvector/pgvector:${POSTGRES_TAG:-pg17}
     container_name: photonne-db
     # Docker gives /dev/shm 64 MB; Postgres puts parallel-query and parallel

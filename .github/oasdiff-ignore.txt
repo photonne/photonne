@@ -1,4 +1,4 @@
-# Breaking-change reports that were reviewed and accepted (see docs/api-compatibilidad.md).
+# Breaking-change reports that were reviewed and accepted (see docs/development/api-compatibility.md).
 # Only for corrections of the document itself, where the wire format did not
 # change. One line per report: "<METHOD> <path> <message as oasdiff prints it>".
 

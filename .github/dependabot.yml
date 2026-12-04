@@ -110,7 +110,7 @@ updates:
       prefix: build(docker)
     ignore:
       # Una versión mayor de PostgreSQL necesita pg_upgrade o volcar y restaurar
-      # (docs/postgres-operations.md): se sube a mano.
+      # (docs/install/postgres.md): se sube a mano.
       - dependency-name: pgvector/pgvector
 
   - package-ecosystem: github-actions

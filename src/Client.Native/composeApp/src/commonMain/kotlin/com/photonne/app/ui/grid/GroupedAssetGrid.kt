@@ -85,7 +85,7 @@ internal sealed interface TimelineEntry {
     data class Cell(val item: TimelineItem, val index: Int) : TimelineEntry
 
     /**
-     * Stand-in for an unloaded bucket (docs/timeline-buckets.md): packs into
+     * Stand-in for an unloaded bucket (docs/development/features/timeline-buckets.md): packs into
      * [count]-many square skeleton cells so the month's scroll height is
      * reserved deterministically before its content arrives.
      */

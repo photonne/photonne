@@ -2,7 +2,7 @@ import type { SmartRuleNode } from '#lib/api/index.js';
 
 /*
  * The smart-album rule editor's model. A rule is a tree of SmartRuleNode
- * (docs/smart-albums/rule-schema.md): logical nodes (op AND/OR) over
+ * (docs/development/features/smart-albums/rule-schema.md): logical nodes (op AND/OR) over
  * condition leaves. The editor shows one root group of typed conditions; any
  * node it can't show (a nested group, "not", user tags…) is kept as is and
  * sent back on save, so editing here never drops what another client set up.

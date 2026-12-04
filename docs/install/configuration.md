@@ -17,7 +17,7 @@ Muchas opciones se cambian además en caliente desde el panel de administración
 | `POSTGRES_PASSWORD` | Contraseña de PostgreSQL. **Cámbiala.** | `photonne_password` |
 | `POSTGRES_DB` | Nombre de la base de datos | `photonne` |
 | `POSTGRES_USER` | Usuario de PostgreSQL | `photonne_user` |
-| `POSTGRES_TAG` | Versión de la imagen: `pg17`, o `pg18` en una instalación nueva. Pasar una base existente a 18 requiere volcarla y restaurarla: ver [PostgreSQL](../postgres-operations.md#pasar-a-postgresql-18) | `pg17` |
+| `POSTGRES_TAG` | Versión de la imagen: `pg17`, o `pg18` en una instalación nueva. Pasar una base existente a 18 requiere volcarla y restaurarla: ver [PostgreSQL](postgres.md#pasar-a-postgresql-18) | `pg17` |
 | `POSTGRES_PORT` | Puerto del host donde se publica Postgres, solo en `127.0.0.1` | `5432` |
 
 Estos valores se leen al **crear** la base de datos. Cambiar `POSTGRES_USER` o `POSTGRES_PASSWORD` después no cambia los de una base ya creada: hay que cambiarlos también dentro de Postgres (`ALTER USER … PASSWORD …`).
