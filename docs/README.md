@@ -2,7 +2,7 @@
 
 ## Instalar y operar
 
-Para quien aloja Photonne en su servidor: [**docs/install/**](install/README.md)
+Para quien aloja Photonne en su servidor: [**docs/install/**](install/README.md), publicada en [docs.photonne.app](https://docs.photonne.app). Al cambiar algo aquí, la web hay que volver a generarla (ver `docs-site/` en [photonne-landing](https://github.com/photonne/photonne-landing)).
 
 - [Instalación con Docker Compose](install/docker-compose.md)
 - [Configuración](install/configuration.md) · [Almacenamiento](install/storage.md) · [GPU](install/gpu.md)
