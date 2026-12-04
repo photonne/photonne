@@ -62,7 +62,7 @@ Si no fijaste `ADMIN_PASSWORD`, el segundo comando muestra la contraseña que el
 
 La primera vez tarda unos minutos: la imagen de ML trae los modelos dentro y la base de datos aplica sus migraciones.
 
-Para el resto (todas las variables, GPU, proxy inverso con HTTPS, actualizaciones y copias de seguridad), ve a la **[guía de instalación](docs/install/README.md)**.
+Para el resto (todas las variables, GPU, proxy inverso con HTTPS, actualizaciones y copias de seguridad), ve a la **[documentación](https://docs.photonne.app)**.
 
 ## Apps
 
@@ -73,7 +73,7 @@ Para el resto (todas las variables, GPU, proxy inverso con HTTPS, actualizacione
 
 | | |
 |---|---|
-| [Instalación y operación](docs/install/README.md) | Docker Compose, configuración, almacenamiento, GPU, proxy inverso, actualizaciones, copias de seguridad, PostgreSQL |
+| [Instalación y operación](https://docs.photonne.app) | Docker Compose, configuración, almacenamiento, GPU, proxy inverso, actualizaciones, copias de seguridad, PostgreSQL. Se escribe en [`docs/install/`](docs/install/README.md) |
 | [Desarrollo](docs/development/README.md) | Arquitectura, entorno local, API, versionado y CI/CD |
 | [Índice de `docs/`](docs/README.md) | Todo lo anterior, más decisiones de arquitectura (ADR), roadmaps y guía de diseño |
 
