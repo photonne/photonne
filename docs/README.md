@@ -48,4 +48,4 @@ Los cerrados se conservan como registro de qué se hizo y por qué.
 
 - [Guía de diseño Cristal](design/README.md): el lenguaje visual compartido por la app y la web.
 - [Fichas de las tiendas](store-listing/README.md): textos de Google Play y App Store.
-- [`site/`](site): la página antigua de la política de privacidad en GitHub Pages; la vigente está en `photonne.app/privacy`.
+- [`site/`](site): redirecciones de las direcciones antiguas de GitHub Pages a `photonne.app`, donde está la política de privacidad.

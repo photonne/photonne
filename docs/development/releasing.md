@@ -86,6 +86,6 @@ La release de `native` solo crea la etiqueta y las notas. Subir las apps a Googl
 | `api-image.yml` | Push a `main` que toca el servidor o la web | Publica `ghcr.io/photonne/photonne:edge` y `:sha-<commit>` |
 | `ml-image.yml` | Push a `main` que toca `src/Server.Ml` | Publica `ghcr.io/photonne/photonne-ml:edge`, `:edge-gpu` y `:sha-<commit>[-gpu]` |
 | `release.yml` | Cada push a `main` (mantiene las PR de release); merge de una de ellas | Publica solo ese componente: `:X.Y.Z`, `:X.Y` y `:latest` de su imagen (`-gpu` también en ML) y su release de GitHub |
-| `pages.yml` | Push a `main` que toca `docs/site` | Publica en GitHub Pages la copia antigua de la política de privacidad (la vigente, en `photonne.app/privacy`) |
+| `pages.yml` | Push a `main` que toca `docs/site` | Publica en GitHub Pages las redirecciones de las direcciones antiguas a `photonne.app` |
 
 Las imágenes Docker se construyen para `linux/amd64` y `linux/arm64`, cada arquitectura en su runner nativo; la variante GPU de ML, solo para `amd64`. Las etiquetas que ve quien instala Photonne están en [Actualizar](../install/upgrading.md#etiquetas-de-imagen).

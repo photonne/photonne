@@ -31,9 +31,8 @@ de las tiendas, y lo que queda fuera del código.
   carpeta `privacy/`): `https://photonne.app/privacy/es` y
   `https://photonne.app/privacy/en`; sin idioma lleva a la española. En Play
   Console, que solo admite una URL, va la inglesa. Hasta el 2026-12-26 estaba en
-  GitHub Pages (`https://photonne.github.io/photonne/privacy/`): esa página se
-  mantiene hasta que las dos tiendas usen la nueva, porque es la que enlazan las
-  fichas publicadas.
+  GitHub Pages (`https://photonne.github.io/photonne/privacy/`): esa página
+  redirige ahora a la nueva, para no romper los enlaces antiguos.
 - **Cuenta de Play personal creada en septiembre de 2026**: Google exige una
   **prueba cerrada con al menos 12 testers apuntados durante 14 días
   seguidos** antes de dejar solicitar el acceso a producción.
@@ -56,8 +55,7 @@ de las tiendas, y lo que queda fuera del código.
   y `https://photonne.app/privacy/en`. Si la app empieza a hablar con un
   servicio nuevo (otro proveedor de mapas, informes de fallos…), hay que
   actualizarla en los dos idiomas junto con `PrivacyInfo.xcprivacy` y los
-  formularios de las tiendas y, mientras siga publicada, también la copia de
-  `docs/site/privacy/index.html`.
+  formularios de las tiendas.
 - [x] **Instancia demo para revisores** (Apple 2.1, Play "App access"):
   servidor accesible por HTTPS con fotos de ejemplo, en modo demo
   (`DemoModeGuardMiddleware`) y con un usuario y contraseña que no caduquen.
