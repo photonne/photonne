@@ -56,7 +56,7 @@ Directory.Build.props    # Versión del servidor, mínimos app↔servidor y pref
     ├── roadmap/         # Planes y pendientes
     ├── design/          # Guía visual Cristal
     ├── store-listing/   # Fichas de Google Play y App Store
-    └── site/            # Política de privacidad antigua en GitHub Pages (la vigente, en photonne.app/privacy)
+    └── site/            # Redirecciones de GitHub Pages a photonne.app
 ```
 
 ## Los proyectos

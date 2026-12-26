@@ -1,5 +1,5 @@
-# Publica docs/site/ en GitHub Pages: la política de privacidad que piden las fichas
-# de Google Play y App Store (https://photonne.github.io/photonne/privacy/).
+# Publica docs/site/ en GitHub Pages: redirecciones de las direcciones antiguas
+# (https://photonne.github.io/photonne/ y su privacy/) a https://photonne.app.
 # Solo esa subcarpeta, no todo /docs, para no publicar la documentación interna.
 # Requiere Settings → Pages → Source: "GitHub Actions" (una sola vez).
 name: Pages

@@ -85,7 +85,7 @@ más allá de que compila.
 
 *Hecho: la app está publicada en las dos tiendas desde la versión 2.9.0.*
 
-- [x] **Política de privacidad** en `docs/site/privacy/index.html`.
+- [x] **Política de privacidad** en `https://photonne.app/privacy`.
 - [x] **Instancia de demo para los revisores** (Apple 2.1, Play «App
   access»).
 - [x] **Probar en un dispositivo real el build de release** (Android con R8,
