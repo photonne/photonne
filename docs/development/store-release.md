@@ -27,8 +27,13 @@ de las tiendas, y lo que queda fuera del código.
 - **Subidas a mano** de momento: AAB firmado a Play Console y archivo de
   Xcode a TestFlight. El workflow de CI queda para más adelante (ver el
   último apartado).
-- **Política de privacidad en GitHub Pages** del repo (`photonne/photonne`,
-  público), para que la URL no dependa de tener un servidor encendido.
+- **Política de privacidad en la landing** (`photonne/photonne-landing`,
+  carpeta `privacy/`): `https://photonne.app/privacy/es` y
+  `https://photonne.app/privacy/en`; sin idioma lleva a la española. En Play
+  Console, que solo admite una URL, va la inglesa. Hasta el 2026-12-26 estaba en
+  GitHub Pages (`https://photonne.github.io/photonne/privacy/`): esa página se
+  mantiene hasta que las dos tiendas usen la nueva, porque es la que enlazan las
+  fichas publicadas.
 - **Cuenta de Play personal creada en septiembre de 2026**: Google exige una
   **prueba cerrada con al menos 12 testers apuntados durante 14 días
   seguidos** antes de dejar solicitar el acceso a producción.
@@ -47,13 +52,12 @@ de las tiendas, y lo que queda fuera del código.
 
 *Hecho: la app está publicada en las dos tiendas (versión 2.9.0, 2026-12-01).*
 
-- [x] **Política de privacidad**: escrita en `docs/site/privacy/index.html`
-  (español e inglés) y publicada por `.github/workflows/pages.yml` en
-  `https://photonne.github.io/photonne/privacy/`. Falta activar una vez
-  Settings → Pages → Source: "GitHub Actions". Si la app empieza a hablar
-  con un servicio nuevo (otro proveedor de mapas, informes de fallos…), hay
-  que actualizarla junto con `PrivacyInfo.xcprivacy` y los formularios de
-  las tiendas.
+- [x] **Política de privacidad**: publicada en `https://photonne.app/privacy/es`
+  y `https://photonne.app/privacy/en`. Si la app empieza a hablar con un
+  servicio nuevo (otro proveedor de mapas, informes de fallos…), hay que
+  actualizarla en los dos idiomas junto con `PrivacyInfo.xcprivacy` y los
+  formularios de las tiendas y, mientras siga publicada, también la copia de
+  `docs/site/privacy/index.html`.
 - [x] **Instancia demo para revisores** (Apple 2.1, Play "App access"):
   servidor accesible por HTTPS con fotos de ejemplo, en modo demo
   (`DemoModeGuardMiddleware`) y con un usuario y contraseña que no caduquen.
@@ -110,7 +114,7 @@ Es el camino más largo (14 días como mínimo), así que va primero.
    clave de firma; la tuya queda como clave de subida.
 6. **Contenido de la app** (Panel → "Configura tu app"); la prueba cerrada
    no se revisa sin esto:
-   - Política de privacidad (la URL de Pages).
+   - Política de privacidad (`https://photonne.app/privacy/en`).
    - Acceso a la app: URL de la instancia demo + usuario + contraseña.
    - Anuncios: no.
    - Clasificación de contenido (cuestionario IARC).
