@@ -33,7 +33,7 @@ services:
       - Video__Encoder=${VIDEO_ENCODER:-nvenc}
 
   photonne-ml:
-    image: ghcr.io/photonne/photonne-ml:latest-gpu
+    image: ghcr.io/tonnelab/photonne-ml:latest-gpu
     deploy:
       resources:
         reservations:

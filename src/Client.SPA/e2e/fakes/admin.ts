@@ -282,7 +282,7 @@ const trashStats: TrashStatsResponse = {
 const version: VersionInfoResponse = {
 	currentVersion: '1.8.2',
 	latestVersion: '1.9.0',
-	latestReleaseUrl: 'https://github.com/photonne/photonne/releases/tag/v1.9.0',
+	latestReleaseUrl: 'https://github.com/tonnelab/photonne/releases/tag/v1.9.0',
 	releaseNotes: '- Nuevo cliente web\n- Mejoras en el reconocimiento facial',
 	publishedAt: '2026-10-01T12:00:00Z',
 	hasUpdate: true,

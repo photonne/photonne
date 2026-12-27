@@ -32,11 +32,11 @@ mkdir photonne && cd photonne
 ```
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/photonne/photonne/main/docker-compose.yml
+curl -fsSLO https://raw.githubusercontent.com/tonnelab/photonne/main/docker-compose.yml
 ```
 
 ```bash
-curl -fsSL -o .env https://raw.githubusercontent.com/photonne/photonne/main/.env.example
+curl -fsSL -o .env https://raw.githubusercontent.com/tonnelab/photonne/main/.env.example
 ```
 
 > **Si clonas el repositorio**, la carpeta trae también `docker-compose.override.yml`, que Compose aplica solo y que **compila las imágenes desde el código** en lugar de descargar las publicadas. Para usar las imágenes publicadas desde un clon, indica el fichero de forma explícita: `docker compose -f docker-compose.yml up -d`.
@@ -92,8 +92,8 @@ Desde el panel de administración puedes crear más usuarios, añadir [bibliotec
 
 | Servicio | Contenedor | Imagen | Puerto en el host | Para qué |
 |---|---|---|---|---|
-| `photonne-api` | `photonne-api` | `ghcr.io/photonne/photonne` | `API_PORT` (1107) → 8080 | La API y la web |
-| `photonne-ml` | `photonne-ml` | `ghcr.io/photonne/photonne-ml` | `127.0.0.1:ML_PORT` (8000) | Caras, objetos, escenas, texto (OCR) y búsqueda semántica |
+| `photonne-api` | `photonne-api` | `ghcr.io/tonnelab/photonne` | `API_PORT` (1107) → 8080 | La API y la web |
+| `photonne-ml` | `photonne-ml` | `ghcr.io/tonnelab/photonne-ml` | `127.0.0.1:ML_PORT` (8000) | Caras, objetos, escenas, texto (OCR) y búsqueda semántica |
 | `postgresql` | `photonne-db` | `pgvector/pgvector:pg17` | `127.0.0.1:POSTGRES_PORT` (5432) | Base de datos |
 | `pgadmin` | `photonne-pgadmin` | `dpage/pgadmin4` | `127.0.0.1:PGADMIN_PORT` (5050) | Solo bajo demanda, para depurar |
 

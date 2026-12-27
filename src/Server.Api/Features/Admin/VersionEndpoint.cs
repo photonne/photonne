@@ -13,7 +13,7 @@ public class VersionEndpoint : IEndpoint
     // Cada componente se publica con su etiqueta (server-vX.Y.Z,
     // native-vX.Y.Z, ml-vX.Y.Z), así que releases/latest no sirve: puede ser
     // la de otro componente. Se pide la lista y se filtra por prefijo.
-    private const string ReleasesUrl = "https://api.github.com/repos/photonne/photonne/releases?per_page=100";
+    private const string ReleasesUrl = "https://api.github.com/repos/tonnelab/photonne/releases?per_page=100";
     private const string ReleasesCacheKey = "version:releases";
     private const string ServerComponent = "server";
     private const string NativeComponent = "native";

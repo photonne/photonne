@@ -41,11 +41,11 @@ mkdir photonne && cd photonne
 ```
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/photonne/photonne/main/docker-compose.yml
+curl -fsSLO https://raw.githubusercontent.com/tonnelab/photonne/main/docker-compose.yml
 ```
 
 ```bash
-curl -fsSL -o .env https://raw.githubusercontent.com/photonne/photonne/main/.env.example
+curl -fsSL -o .env https://raw.githubusercontent.com/tonnelab/photonne/main/.env.example
 ```
 
 Edita `.env`: pon una contraseña en `POSTGRES_PASSWORD` y, en `ASSETS_HOST_PATH`, `THUMBNAILS_HOST_PATH` y `CONFIG_HOST_PATH`, rutas **absolutas** del host donde guardar fotos, miniaturas y configuración. Después:

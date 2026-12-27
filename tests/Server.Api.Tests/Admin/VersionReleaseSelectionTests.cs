@@ -10,7 +10,7 @@ namespace Photonne.Server.Api.Tests.Admin;
 public sealed class VersionReleaseSelectionTests
 {
     private static VersionEndpoint.GitHubRelease Release(string tag, bool draft = false, bool prerelease = false) =>
-        new(tag, $"https://github.com/photonne/photonne/releases/tag/{tag}", null, null, draft, prerelease);
+        new(tag, $"https://github.com/tonnelab/photonne/releases/tag/{tag}", null, null, draft, prerelease);
 
     [Theory]
     [InlineData("server-v1.201.0", "server", "1.201.0")]
@@ -56,7 +56,7 @@ public sealed class VersionReleaseSelectionTests
         var native = VersionEndpoint.PickLatest(releases, "native");
 
         Assert.Equal("1.200.1", native?.Version);
-        Assert.Equal("https://github.com/photonne/photonne/releases/tag/v1.200.1", native?.HtmlUrl);
+        Assert.Equal("https://github.com/tonnelab/photonne/releases/tag/v1.200.1", native?.HtmlUrl);
     }
 
     [Fact]

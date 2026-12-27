@@ -30,8 +30,8 @@ Photonne publica dos imágenes con versiones independientes:
 
 | Imagen | Etiquetas de release | Notas |
 |---|---|---|
-| `ghcr.io/photonne/photonne` (API y web) | `server-vX.Y.Z` | [Releases del servidor](https://github.com/photonne/photonne/releases?q=server-v&expanded=true) |
-| `ghcr.io/photonne/photonne-ml` | `ml-vX.Y.Z` | [Releases de ML](https://github.com/photonne/photonne/releases?q=ml-v&expanded=true) |
+| `ghcr.io/tonnelab/photonne` (API y web) | `server-vX.Y.Z` | [Releases del servidor](https://github.com/tonnelab/photonne/releases?q=server-v&expanded=true) |
+| `ghcr.io/tonnelab/photonne-ml` | `ml-vX.Y.Z` | [Releases de ML](https://github.com/tonnelab/photonne/releases?q=ml-v&expanded=true) |
 
 El panel de administración avisa cuando hay una versión nueva del servidor.
 
@@ -54,9 +54,9 @@ Para actualizar solo cuando tú decidas, cambia `:latest` por una versión en tu
 ```yaml
 services:
   photonne-api:
-    image: ghcr.io/photonne/photonne:2.20.0
+    image: ghcr.io/tonnelab/photonne:2.20.0
   photonne-ml:
-    image: ghcr.io/photonne/photonne-ml:1.201.4
+    image: ghcr.io/tonnelab/photonne-ml:1.201.4
 ```
 
 y para actualizar, sube los números y haz `docker compose pull && docker compose up -d`.
@@ -66,7 +66,7 @@ y para actualizar, sube los números y haz `docker compose pull && docker compos
 De vez en cuando, una versión nueva añade variables o ajustes al compose (por ejemplo, una opción nueva de vídeo). Las imágenes funcionan con un compose antiguo, pero para usar lo nuevo conviene comparar el tuyo con el del repositorio:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/photonne/photonne/main/docker-compose.yml | diff docker-compose.yml -
+curl -fsSL https://raw.githubusercontent.com/tonnelab/photonne/main/docker-compose.yml | diff docker-compose.yml -
 ```
 
 Haz lo mismo con `.env.example` para ver variables nuevas. Las notas de cada release indican cuándo hay que cambiar algo.
