@@ -13,10 +13,10 @@
 # subir la base de Dockerfile.gpu y dejar fuera a esos hosts.
 #
 # El resto de pines sí van en paralelo con requirements.txt — actualízalos juntos.
-fastapi==0.165.0
-uvicorn[standard]==0.55.0
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
 pydantic==2.14.4
-insightface==2.1
+insightface==2.2
 onnxruntime-gpu==1.26.0
 # rapidocr-onnxruntime depende en duro de `onnxruntime>=1.7.0`, así que la rueda de
 # CPU entra igual y se instala en el MISMO directorio de paquete que la de GPU. Sin
