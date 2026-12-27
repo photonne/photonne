@@ -27,7 +27,7 @@ de las tiendas, y lo que queda fuera del código.
 - **Subidas a mano** de momento: AAB firmado a Play Console y archivo de
   Xcode a TestFlight. El workflow de CI queda para más adelante (ver el
   último apartado).
-- **Política de privacidad en la landing** (`photonne/photonne-landing`,
+- **Política de privacidad en la landing** (`tonnelab/photonne-landing`,
   carpeta `privacy/`): `https://photonne.app/privacy/es` y
   `https://photonne.app/privacy/en`; sin idioma lleva a la española. En Play
   Console, que solo admite una URL, va la inglesa. Hasta el 2026-12-26 estaba en

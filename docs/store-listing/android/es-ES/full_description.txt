@@ -41,6 +41,6 @@ PRIVADA DE VERDAD
 • Varias cuentas en un mismo servidor: cada persona de casa con su propia biblioteca.
 
 QUÉ NECESITAS
-Photonne se conecta a un servidor Photonne, que puedes instalar en casa (en un ordenador o un NAS) o usar uno que gestione otra persona. Photonne es de código abierto; la guía de instalación está en github.com/photonne/photonne.
+Photonne se conecta a un servidor Photonne, que puedes instalar en casa (en un ordenador o un NAS) o usar uno que gestione otra persona. Photonne es de código abierto; la guía de instalación está en github.com/tonnelab/photonne.
 
 Disponible en español e inglés, con modo claro y oscuro.

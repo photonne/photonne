@@ -30,7 +30,7 @@ Si esto falla con `unsatisfied condition: cuda>=12.8`, el driver es demasiado an
 Descarga `docker-compose.gpu.yml` junto a tu `docker-compose.yml`:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/photonne/photonne/main/docker-compose.gpu.yml
+curl -fsSLO https://raw.githubusercontent.com/tonnelab/photonne/main/docker-compose.gpu.yml
 ```
 
 y arranca con los dos ficheros:
@@ -49,7 +49,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml
 
 El overlay:
 
-- cambia la imagen de ML por `ghcr.io/photonne/photonne-ml:latest-gpu` y le pasa la GPU, con CUDA primero y la CPU de reserva;
+- cambia la imagen de ML por `ghcr.io/tonnelab/photonne-ml:latest-gpu` y le pasa la GPU, con CUDA primero y la CPU de reserva;
 - deja el **OCR en la CPU**, porque su modelo agota la memoria de vídeo cuando comparte tarjeta con los demás;
 - pasa la GPU también a `photonne-api` y pone `VIDEO_ENCODER=nvenc`, para que las copias de vídeo se codifiquen con NVENC. Si la GPU falla en un vídeo, ese vídeo se hace en la CPU. Para dejar los vídeos en la CPU, pon `VIDEO_ENCODER=software` en `.env`.
 

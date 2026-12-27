@@ -11,7 +11,7 @@
 Clona el repositorio y crea tu `.env`:
 
 ```bash
-git clone https://github.com/photonne/photonne.git && cd photonne
+git clone https://github.com/tonnelab/photonne.git && cd photonne
 ```
 
 ```bash

@@ -9,7 +9,7 @@ x-logging: &default-logging
 
 services:
   photonne-api:
-    image: ghcr.io/photonne/photonne:latest
+    image: ghcr.io/tonnelab/photonne:latest
     container_name: photonne-api
     ports:
       - "${API_PORT:-1107}:8080"
@@ -83,7 +83,7 @@ services:
     logging: *default-logging
 
   photonne-ml:
-    image: ghcr.io/photonne/photonne-ml:latest
+    image: ghcr.io/tonnelab/photonne-ml:latest
     container_name: photonne-ml
     # Only on the host's loopback: the API reaches it over the compose
     # network, and it has no authentication.

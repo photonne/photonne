@@ -41,6 +41,6 @@ TRULY PRIVATE
 • Several accounts on one server: everyone at home gets their own library.
 
 WHAT YOU NEED
-Photonne connects to a Photonne server, which you can run at home (on a computer or a NAS) or get from someone who manages one. Photonne is open source; the installation guide is at github.com/photonne/photonne.
+Photonne connects to a Photonne server, which you can run at home (on a computer or a NAS) or get from someone who manages one. Photonne is open source; the installation guide is at github.com/tonnelab/photonne.
 
 Available in English and Spanish, with light and dark mode.

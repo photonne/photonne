@@ -9,8 +9,8 @@ por separado**. La versión de cada uno la gestiona
 
 | Componente | Qué incluye | Versión en | Etiqueta | Publica |
 |---|---|---|---|---|
-| `server` | `src/Server.Api` y `src/Client.SPA` (la SPA va dentro de la imagen) | `Directory.Build.props` (`<Version>`), `version.txt` | `server-vX.Y.Z` | `ghcr.io/photonne/photonne` |
-| `ml` | `src/Server.Ml` | `src/Server.Ml/version.txt` | `ml-vX.Y.Z` | `ghcr.io/photonne/photonne-ml` (+ `-gpu`) |
+| `server` | `src/Server.Api` y `src/Client.SPA` (la SPA va dentro de la imagen) | `Directory.Build.props` (`<Version>`), `version.txt` | `server-vX.Y.Z` | `ghcr.io/tonnelab/photonne` |
+| `ml` | `src/Server.Ml` | `src/Server.Ml/version.txt` | `ml-vX.Y.Z` | `ghcr.io/tonnelab/photonne-ml` (+ `-gpu`) |
 | `native` | `src/Client.Native` (Android, iOS) | `src/Client.Native/version.txt` | `native-vX.Y.Z` | solo la release con sus notas (las tiendas, a mano desde la etiqueta) |
 
 Los commits **no** tocan la versión. En cada push a `main` release-please
@@ -83,8 +83,8 @@ La release de `native` solo crea la etiqueta y las notas. Subir las apps a Googl
 | `api-contract.yml` | PR que toca el servidor o sus tests | Tests del servidor, contrato OpenAPI al día (`snapshot`) y sin cambios incompatibles (`breaking`). Ver [API](api.md#el-contrato) |
 | `spa.yml` | PR y push a `main` que tocan la web o el contrato | Lint, tipos, tests unitarios y de componentes, e2e con la API simulada y build de producción |
 | `native-build.yml` | PR y push a `main` que tocan `src/Client.Native` | Compila Android e iOS y pasa los tests. En las PR, los tests del simulador de iOS se saltan: los mismos tests comunes corren en la JVM |
-| `api-image.yml` | Push a `main` que toca el servidor o la web | Publica `ghcr.io/photonne/photonne:edge` y `:sha-<commit>` |
-| `ml-image.yml` | Push a `main` que toca `src/Server.Ml` | Publica `ghcr.io/photonne/photonne-ml:edge`, `:edge-gpu` y `:sha-<commit>[-gpu]` |
+| `api-image.yml` | Push a `main` que toca el servidor o la web | Publica `ghcr.io/tonnelab/photonne:edge` y `:sha-<commit>` |
+| `ml-image.yml` | Push a `main` que toca `src/Server.Ml` | Publica `ghcr.io/tonnelab/photonne-ml:edge`, `:edge-gpu` y `:sha-<commit>[-gpu]` |
 | `release.yml` | Cada push a `main` (mantiene las PR de release); merge de una de ellas | Publica solo ese componente: `:X.Y.Z`, `:X.Y` y `:latest` de su imagen (`-gpu` también en ML) y su release de GitHub |
 | `pages.yml` | Push a `main` que toca `docs/site` | Publica en GitHub Pages las redirecciones de las direcciones antiguas a `photonne.app` |
 
