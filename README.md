@@ -81,6 +81,15 @@ Para el resto (todas las variables, GPU, proxy inverso con HTTPS, actualizacione
 
 GNU Affero General Public License v3.0 — ver [LICENSE](LICENSE) para más detalles.
 
+### Nombre y logotipo
+
+La AGPL cubre el código, no el nombre ni el logotipo de Photonne. Si publicas una versión modificada, ponle otro
+nombre y otro logotipo. Puedes decir que está basada en Photonne.
+
+### Aportaciones
+
+Son bienvenidas. Antes de enviar código, lee [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ### Datos de terceros
 
 La imagen del servidor incluye el dataset **cities500** de [GeoNames](https://www.geonames.org/),
