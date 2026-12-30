@@ -44,6 +44,7 @@
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
 	import { toasts } from '#lib/components/toasts.svelte.js';
 	import { formatBytes } from '#lib/format.js';
+	import { tonneos, tonneosHref } from '#lib/tonneos.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 
 	type Filter = 'all' | 'admins' | 'users' | 'inactive';
@@ -194,6 +195,9 @@
 
 	/** The row's secondary actions, in the "⋮" menu: only what applies to this user. */
 	function menuItems(user: AdminUser): MenuEntry[] {
+		if (tonneos.enabled) {
+			return [{ label: m.tonneos_users(), icon: 'lock', disabled: true, run: () => {} }];
+		}
 		if (locked(user)) {
 			return [
 				{
@@ -257,10 +261,14 @@
 	{refreshing}
 >
 	{#snippet actions()}
-		<button type="button" class="btn primary" onclick={() => (editing = { user: null })}>
-			<Icon path={adminIcons.personAdd} size={18} />
-			{m.admin_users_new()}
-		</button>
+		{#if tonneos.enabled}
+			<a class="btn" href={tonneosHref('/usuarios')}>{m.tonneos_users_open()}</a>
+		{:else}
+			<button type="button" class="btn primary" onclick={() => (editing = { user: null })}>
+				<Icon path={adminIcons.personAdd} size={18} />
+				{m.admin_users_new()}
+			</button>
+		{/if}
 	{/snippet}
 	{#snippet toolbar()}
 		<label class="search">

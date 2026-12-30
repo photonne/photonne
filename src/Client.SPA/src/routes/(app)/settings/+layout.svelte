@@ -11,20 +11,31 @@
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import Tabs from '#lib/components/ui/Tabs.svelte';
 	import { appHref } from '#lib/navigation/href.js';
+	import { tonneos } from '#lib/tonneos.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
-	const sections: { path: string; label: () => string; icon?: IconName; iconPath?: string }[] = [
+	const all: { path: string; label: () => string; icon?: IconName; iconPath?: string }[] = [
 		{ path: '/settings/profile', label: m.settings_profile, icon: 'person' },
 		{ path: '/settings/security', label: m.settings_security, icon: 'lock' },
-		{ path: '/settings/appearance', label: m.settings_appearance, iconPath: ICON_PALETTE },
+		{
+			path: '/settings/appearance',
+			label: () => (tonneos.enabled ? m.tonneos_appearance() : m.settings_appearance()),
+			iconPath: ICON_PALETTE
+		},
 		{ path: '/settings/storage', label: m.settings_storage, iconPath: ICON_STORAGE },
 		{ path: '/settings/shared-folders', label: m.settings_discovery, iconPath: ICON_FOLDER_SHARED },
 		{ path: '/settings/analysis', label: m.settings_analysis, iconPath: ICON_AUTO_AWESOME },
 		{ path: '/settings/mobile', label: m.settings_mobile, iconPath: ICON_SMARTPHONE }
 	];
+
+	// Under TonneOS the account is changed there, and nobody has a password here.
+	const TONNEOS_OWN = ['/settings/profile', '/settings/security', '/settings/mobile'];
+	const sections = $derived(
+		tonneos.enabled ? all.filter((section) => !TONNEOS_OWN.includes(section.path)) : all
+	);
 
 	const tabs = $derived(
 		sections.map((section) => {
