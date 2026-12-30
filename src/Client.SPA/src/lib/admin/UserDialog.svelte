@@ -10,6 +10,7 @@
 	} from '#lib/api/index.js';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import { tonneos } from '#lib/tonneos.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { errorText } from './errors.js';
 	import PasswordRules from './PasswordRules.svelte';
@@ -224,6 +225,7 @@
 					<span>{m.admin_user_username()}</span>
 					<input
 						bind:value={username}
+						disabled={tonneos.enabled}
 						autocomplete="off"
 						spellcheck="false"
 						required
@@ -244,6 +246,7 @@
 					<input
 						type="email"
 						bind:value={email}
+						disabled={tonneos.enabled}
 						autocomplete="off"
 						required
 						aria-invalid={emailError ? 'true' : undefined}
@@ -285,11 +288,11 @@
 				<div class="form-row">
 					<label class="field">
 						<span>{m.admin_user_first_name()}</span>
-						<input bind:value={firstName} autocomplete="off" />
+						<input bind:value={firstName} autocomplete="off" disabled={tonneos.enabled} />
 					</label>
 					<label class="field">
 						<span>{m.admin_user_last_name()}</span>
-						<input bind:value={lastName} autocomplete="off" />
+						<input bind:value={lastName} autocomplete="off" disabled={tonneos.enabled} />
 					</label>
 				</div>
 			</fieldset>
@@ -299,7 +302,7 @@
 				<div class="form-row">
 					<label class="field">
 						<span>{m.admin_user_role()}</span>
-						<select bind:value={role} disabled={protectedUser || demo}>
+						<select bind:value={role} disabled={protectedUser || demo || tonneos.enabled}>
 							<option value="User">{m.admin_core_role_user()}</option>
 							<option value="Admin">{m.admin_core_role_admin()}</option>
 						</select>
@@ -320,13 +323,19 @@
 					{/if}
 				</div>
 				<label class="check">
-					<input type="checkbox" bind:checked={isActive} disabled={protectedUser} />
+					<input
+						type="checkbox"
+						bind:checked={isActive}
+						disabled={protectedUser || tonneos.enabled}
+					/>
 					{m.admin_user_active()}
 				</label>
 				{#if demo}
 					<p class="hint">{m.admin_user_demo_role()}</p>
 				{/if}
-				{#if protectedUser}
+				{#if tonneos.enabled}
+					<p class="hint">{m.tonneos_users()}</p>
+				{:else if protectedUser}
 					<p class="hint">
 						{user?.isPrimaryAdmin ? m.admin_user_primary_locked() : m.admin_user_self_locked()}
 					</p>

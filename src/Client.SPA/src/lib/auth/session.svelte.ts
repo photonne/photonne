@@ -113,6 +113,8 @@ export class Session {
 		});
 		if (!response) return 'network';
 		if (data?.token) {
+			// The ticket may be someone else's than the session this tab restored.
+			if (this.user && this.user.id !== data.user?.id) this.#signOutLocally();
 			this.#accessToken = data.token;
 			this.user = data.user;
 			this.status = 'signedIn';

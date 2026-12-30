@@ -151,5 +151,17 @@
 				"countPlural=other": "Notifications: {countFormatted} unread"
 			}
 		}
-	]
+	],
+	"tonneos_home": "TonneOS, home",
+	"tonneos_nav_home": "Home",
+	"tonneos_nav_files": "Files",
+	"tonneos_nav_apps": "Apps",
+	"tonneos_photos": "Photos",
+	"tonneos_appearance": "Appearance",
+	"tonneos_appearance_lead": "How the photos look. The theme and the language are TonneOS's.",
+	"tonneos_account": "My TonneOS account",
+	"tonneos_users": "The accounts are TonneOS's. Only each one's storage is changed here.",
+	"tonneos_users_open": "TonneOS users",
+	"tonneos_enter_failed": "Couldn't get into Photos.",
+	"tonneos_enter_again": "Try again"
 }

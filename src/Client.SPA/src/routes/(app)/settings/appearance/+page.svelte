@@ -3,9 +3,11 @@
 	import { gridLayout } from '#lib/timeline/grid-layout-preference.svelte.js';
 	import type { GridLayoutChoice, GridRatio } from '#lib/timeline/grid-layout-preference.svelte.js';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+	import { tonneos } from '#lib/tonneos.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale, locales, setLocale, type Locale } from '#lib/paraglide/runtime.js';
 
+	const title = $derived(tonneos.enabled ? m.tonneos_appearance() : m.settings_appearance());
 	let theme = $state<Theme>(getTheme());
 
 	const themes: { value: Theme; label: () => string; hint: () => string }[] = [
@@ -46,38 +48,43 @@
 </script>
 
 <svelte:head>
-	<title>{m.settings_appearance()} · {m.app_name()}</title>
+	<title>{title} · {m.app_name()}</title>
 </svelte:head>
 
 <div class="settings-page">
-	<PageHeader title={m.settings_appearance()} subtitle={m.settings_appearance_lead()} />
+	<PageHeader
+		{title}
+		subtitle={tonneos.enabled ? m.tonneos_appearance_lead() : m.settings_appearance_lead()}
+	/>
 
 	<div class="settings-body">
-		<section class="card" aria-labelledby="theme-title">
-			<header>
-				<h2 id="theme-title">{m.settings_theme()}</h2>
-				<p>{m.settings_theme_lead()}</p>
-			</header>
-			<fieldset class="choices">
-				<legend class="visually-hidden">{m.settings_theme()}</legend>
-				{#each themes as option (option.value)}
-					<label class="choice theme-choice">
-						<input
-							type="radio"
-							name="theme"
-							value={option.value}
-							checked={theme === option.value}
-							onchange={() => chooseTheme(option.value)}
-						/>
-						<span class="swatch {option.value}" aria-hidden="true"></span>
-						<span class="text">
-							<span>{option.label()}</span>
-							<small>{option.hint()}</small>
-						</span>
-					</label>
-				{/each}
-			</fieldset>
-		</section>
+		{#if !tonneos.enabled}
+			<section class="card" aria-labelledby="theme-title">
+				<header>
+					<h2 id="theme-title">{m.settings_theme()}</h2>
+					<p>{m.settings_theme_lead()}</p>
+				</header>
+				<fieldset class="choices">
+					<legend class="visually-hidden">{m.settings_theme()}</legend>
+					{#each themes as option (option.value)}
+						<label class="choice theme-choice">
+							<input
+								type="radio"
+								name="theme"
+								value={option.value}
+								checked={theme === option.value}
+								onchange={() => chooseTheme(option.value)}
+							/>
+							<span class="swatch {option.value}" aria-hidden="true"></span>
+							<span class="text">
+								<span>{option.label()}</span>
+								<small>{option.hint()}</small>
+							</span>
+						</label>
+					{/each}
+				</fieldset>
+			</section>
+		{/if}
 
 		<section class="card" aria-labelledby="layout-title">
 			<header>
@@ -126,27 +133,29 @@
 			{/if}
 		</section>
 
-		<section class="card" aria-labelledby="language-title">
-			<header>
-				<h2 id="language-title">{m.language()}</h2>
-				<p>{m.settings_language_lead()}</p>
-			</header>
-			<fieldset class="choices">
-				<legend class="visually-hidden">{m.language()}</legend>
-				{#each locales as locale (locale)}
-					<label class="choice" lang={locale}>
-						<input
-							type="radio"
-							name="language"
-							value={locale}
-							checked={getLocale() === locale}
-							onchange={() => setLocale(locale)}
-						/>
-						{localeNames[locale]}
-					</label>
-				{/each}
-			</fieldset>
-		</section>
+		{#if !tonneos.enabled}
+			<section class="card" aria-labelledby="language-title">
+				<header>
+					<h2 id="language-title">{m.language()}</h2>
+					<p>{m.settings_language_lead()}</p>
+				</header>
+				<fieldset class="choices">
+					<legend class="visually-hidden">{m.language()}</legend>
+					{#each locales as locale (locale)}
+						<label class="choice" lang={locale}>
+							<input
+								type="radio"
+								name="language"
+								value={locale}
+								checked={getLocale() === locale}
+								onchange={() => setLocale(locale)}
+							/>
+							{localeNames[locale]}
+						</label>
+					{/each}
+				</fieldset>
+			</section>
+		{/if}
 	</div>
 </div>
 

@@ -34,6 +34,9 @@
 	import FloatingNav from './FloatingNav.svelte';
 	import Icon from './Icon.svelte';
 	import Logo from './Logo.svelte';
+	import TonneosLogo from './TonneosLogo.svelte';
+	import { tonneos, tonneosHref } from '#lib/tonneos.svelte.js';
+	import { tonneosLinks } from '#lib/navigation/tonneos.js';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -257,7 +260,10 @@
 
 	const accountItems: MenuEntry[] = $derived([
 		{ kind: 'link', label: m.nav_settings(), icon: 'settings', href: href('/settings') },
-		{ label: m.account_logout(), icon: 'logout', run: requestLogout }
+		// Under TonneOS, signing out is done there, for everything at once.
+		tonneos.enabled
+			? { kind: 'link', label: m.tonneos_account(), icon: 'person', href: tonneosHref('/cuenta') }
+			: { label: m.account_logout(), icon: 'logout', run: requestLogout }
 	]);
 
 	function requestLogout() {
@@ -323,12 +329,31 @@
 			>
 				<Icon name="menu" />
 			</button>
-			<a class="brand" href={href('/')} aria-label={m.app_name()}>
-				<Logo size={28} markOnly={rail} />
-			</a>
+			{#if tonneos.enabled}
+				<a class="brand" href={tonneosHref()} aria-label={m.tonneos_home()}>
+					<TonneosLogo markOnly={rail} />
+				</a>
+			{:else}
+				<a class="brand" href={href('/')} aria-label={m.app_name()}>
+					<Logo size={28} markOnly={rail} />
+				</a>
+			{/if}
 		</div>
 
 		<nav id="sidebar" class="sidebar" aria-label={m.nav_main()}>
+			{#if tonneos.enabled}
+				<ul>
+					{#each tonneosLinks() as link (link.href)}
+						<li>
+							<a href={link.href} title={rail ? link.label : undefined}>
+								<Icon path={link.iconPath} size={20} />
+								<span class="label">{link.label}</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+				<h2 class:visually-hidden={rail}>{m.tonneos_photos()}</h2>
+			{/if}
 			{#each navigation.filter((section) => !section.adminOnly || session.isAdmin) as section (section.id)}
 				{#if section.label}
 					<h2 class:visually-hidden={rail}>{section.label()}</h2>
@@ -423,9 +448,15 @@
 		     takes the search's place and the search is a button. -->
 		<header class="topbar">
 			{#if mobile}
-				<a class="brand-pill glass" href={href('/')} aria-label={m.app_name()}>
-					<Logo size={26} markOnly />
-				</a>
+				{#if tonneos.enabled}
+					<a class="brand-pill glass" href={tonneosHref()} aria-label={m.tonneos_home()}>
+						<TonneosLogo size={26} markOnly />
+					</a>
+				{:else}
+					<a class="brand-pill glass" href={href('/')} aria-label={m.app_name()}>
+						<Logo size={26} markOnly />
+					</a>
+				{/if}
 			{:else if !onSearchPage}
 				<form class="search glass" role="search" onsubmit={submitSearch}>
 					<Icon name="search" size={20} />
@@ -505,7 +536,7 @@
 					{#snippet header()}
 						<div class="identity">
 							<strong>{fullName || session.user?.username}</strong>
-							<span>{session.user?.email}</span>
+							{#if !tonneos.enabled}<span>{session.user?.email}</span>{/if}
 						</div>
 					{/snippet}
 				</PopupMenu>

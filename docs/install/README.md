@@ -13,3 +13,4 @@ Guías para quien aloja Photonne en su propio servidor. El inicio rápido está 
 | [Copias de seguridad](backup-restore.md) | Qué hay que guardar y cómo restaurarlo |
 | [PostgreSQL](postgres.md) | El contenedor de Postgres, migraciones, índices vectoriales, pasar a PostgreSQL 18, diagnóstico |
 | [Copia de seguridad móvil](mobile-backup.md) | Cómo sube el móvil, el enriquecimiento en segundo plano y la resolución de problemas |
+| [TonneOS](tonneos.md) | Photonne como la sección «Fotos» de TonneOS: cuentas, entrada sin contraseña y carpetas |

@@ -22,6 +22,8 @@
 					for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
 						meta.content = color;
 				}
+				if (localStorage.getItem('photonne.tonneos') === '1')
+					document.documentElement.dataset.tonneos = '';
 			} catch {}
 		</script>
 		%sveltekit.head%

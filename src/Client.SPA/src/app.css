@@ -219,6 +219,63 @@
 	color-scheme: dark;
 }
 
+/* As the Fotos of a TonneOS (lib/tonneos.svelte.ts): its colours (its
+   ui/estilo.css), so going from one to the other feels like the same place. */
+:root[data-tonneos] {
+	--color-bg: #fafafb;
+	--color-surface: #f1f2f4;
+	--color-surface-raised: #ffffff;
+	--color-text: #15171c;
+	--color-text-muted: #616773;
+	--color-brand: #2566e8;
+	--color-brand-tile: #e8effd;
+	--color-brand-ring: #b9cffa;
+	--color-accent: #2566e8;
+	--color-accent-text: #ffffff;
+	--color-accent-soft: rgb(37 102 232 / 0.09);
+	--color-primary-fill: #17191e;
+	--color-on-primary-fill: #ffffff;
+	--color-focus: #2566e8;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root[data-tonneos]:not([data-theme='light']) {
+		--color-bg: #121316;
+		--color-surface: #222429;
+		--color-surface-raised: #18191d;
+		--color-text: #f2f3f5;
+		--color-text-muted: #9a9faa;
+		--color-brand: #5b9bff;
+		--color-brand-tile: #1a2436;
+		--color-brand-ring: #2f4a78;
+		--color-accent: #5b9bff;
+		--color-accent-text: #0b1220;
+		--color-accent-soft: rgb(91 155 255 / 0.14);
+		--color-primary-fill: #f2f3f5;
+		--color-on-primary-fill: #101114;
+		--color-focus: #5b9bff;
+		--chrome-base: #18191d;
+	}
+}
+
+:root[data-tonneos][data-theme='dark'] {
+	--color-bg: #121316;
+	--color-surface: #222429;
+	--color-surface-raised: #18191d;
+	--color-text: #f2f3f5;
+	--color-text-muted: #9a9faa;
+	--color-brand: #5b9bff;
+	--color-brand-tile: #1a2436;
+	--color-brand-ring: #2f4a78;
+	--color-accent: #5b9bff;
+	--color-accent-text: #0b1220;
+	--color-accent-soft: rgb(91 155 255 / 0.14);
+	--color-primary-fill: #f2f3f5;
+	--color-on-primary-fill: #101114;
+	--color-focus: #5b9bff;
+	--chrome-base: #18191d;
+}
+
 *,
 *::before,
 *::after {

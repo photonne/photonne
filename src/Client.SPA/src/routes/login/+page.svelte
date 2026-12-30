@@ -1,9 +1,11 @@
 <script lang="ts">
 	import PasswordInput from '#lib/account/settings/PasswordInput.svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import TonneosLogo from '#lib/components/TonneosLogo.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { session, type LoginFailure } from '#lib/auth/session.svelte.js';
+	import { applyTonneosLook, tonneos, tonneosHref } from '#lib/tonneos.svelte.js';
 	import { safeReturnTo } from '#lib/navigation/return-to.js';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { getOidcConfigOptions } from '#lib/api/generated/@tanstack/svelte-query.gen.js';
@@ -24,21 +26,38 @@
 	const oidc = createQuery(() => getOidcConfigOptions());
 	const oidcTicket = page.url.searchParams.get('oidc_ticket');
 	let oidcFailed = $state(page.url.searchParams.get('oidc_error') !== null);
+	/** The ticket decides who signs in, not a session this browser already had. */
+	let exchanging = $state(oidcTicket !== null);
 	if (oidcTicket) {
 		submitting = true;
+		applyTonneosLook(page.url.searchParams);
 		session.loginWithTicket(oidcTicket).then((result) => {
 			submitting = false;
+			exchanging = false;
 			if (result) oidcFailed = true;
 		});
 	}
 
-	function startOidc() {
-		// The provider sends the browser back to /login: where to go after waits here.
+	/** The browser comes back to /login: where to go after waits here. */
+	function keepReturnTo() {
 		try {
 			sessionStorage.setItem('oidc-return-to', returnTo);
 		} catch {
 			// Private mode: the timeline it is.
 		}
+	}
+
+	// Under TonneOS the way in is TonneOS, which sends the browser back with a
+	// ticket. A ticket that failed isn't asked for again by itself: it could loop.
+	$effect(() => {
+		if (!tonneos.known || !tonneos.enabled || oidcTicket || oidcFailed) return;
+		if (session.status === 'signedIn') return;
+		keepReturnTo();
+		location.replace(tonneosHref('/fotos'));
+	});
+
+	function startOidc() {
+		keepReturnTo();
 		location.href = '/api/auth/oidc/start?client=web';
 	}
 
@@ -63,7 +82,7 @@
 	};
 
 	$effect(() => {
-		if (session.status === 'signedIn') goto(afterSignIn(), { replace: true });
+		if (session.status === 'signedIn' && !exchanging) goto(afterSignIn(), { replace: true });
 	});
 
 	async function submit(event: SubmitEvent) {
@@ -92,79 +111,91 @@
 </svelte:head>
 
 <main class="page">
-	<form class="card" onsubmit={submit} aria-describedby={failure ? 'login-error' : undefined}>
-		<h1><Logo size={40} /></h1>
-		<p class="subtitle">{m.login_title()}</p>
-
-		{#if askingCode}
-			<!-- Second step: the code from the authenticator app (or a recovery code). -->
-			<label>
-				<span>{m.login_totp_code()}</span>
-				<!-- svelte-ignore a11y_autofocus -->
-				<input
-					name="totp"
-					autocomplete="one-time-code"
-					inputmode="text"
-					autocapitalize="none"
-					spellcheck="false"
-					maxlength="20"
-					required
-					autofocus
-					bind:value={totpCode}
-				/>
-			</label>
-			{#if failure === 'totpInvalid'}
-				<p id="login-error" class="error" role="alert">{failureText[failure]()}</p>
+	{#if tonneos.enabled || exchanging}
+		<div class="card" role="status">
+			{#if tonneos.enabled}<h1><TonneosLogo size={36} /></h1>{:else}<h1><Logo size={40} /></h1>{/if}
+			{#if tonneos.enabled && oidcFailed}
+				<p class="error" role="alert">{m.tonneos_enter_failed()}</p>
+				<a class="btn primary" href={tonneosHref('/fotos')}>{m.tonneos_enter_again()}</a>
 			{:else}
-				<p class="hint">{m.login_totp_hint()}</p>
+				<p class="subtitle">{m.login_submitting()}</p>
 			{/if}
-			<button type="submit" disabled={submitting}>
-				{submitting ? m.login_submitting() : m.login_totp_submit()}
-			</button>
-			<button type="button" class="link" onclick={backToPassword}>{m.login_totp_back()}</button>
-		{:else}
-			<label>
-				<span>{m.login_username()}</span>
-				<!-- svelte-ignore a11y_autofocus -->
-				<input
-					name="username"
-					autocomplete="username"
-					autocapitalize="none"
-					spellcheck="false"
-					required
-					autofocus
-					bind:value={username}
-				/>
-			</label>
+		</div>
+	{:else}
+		<form class="card" onsubmit={submit} aria-describedby={failure ? 'login-error' : undefined}>
+			<h1><Logo size={40} /></h1>
+			<p class="subtitle">{m.login_title()}</p>
 
-			<label>
-				<span>{m.login_password()}</span>
-				<PasswordInput
-					name="password"
-					autocomplete="current-password"
-					required
-					bind:value={password}
-				/>
-			</label>
-
-			{#if failure}
-				<p id="login-error" class="error" role="alert">{failureText[failure]()}</p>
-			{/if}
-
-			<button type="submit" disabled={submitting}>
-				{submitting ? m.login_submitting() : m.login_submit()}
-			</button>
-			{#if oidc.data?.enabled}
-				{#if oidcFailed}
-					<p class="error" role="alert">{m.login_oidc_failed()}</p>
+			{#if askingCode}
+				<!-- Second step: the code from the authenticator app (or a recovery code). -->
+				<label>
+					<span>{m.login_totp_code()}</span>
+					<!-- svelte-ignore a11y_autofocus -->
+					<input
+						name="totp"
+						autocomplete="one-time-code"
+						inputmode="text"
+						autocapitalize="none"
+						spellcheck="false"
+						maxlength="20"
+						required
+						autofocus
+						bind:value={totpCode}
+					/>
+				</label>
+				{#if failure === 'totpInvalid'}
+					<p id="login-error" class="error" role="alert">{failureText[failure]()}</p>
+				{:else}
+					<p class="hint">{m.login_totp_hint()}</p>
 				{/if}
-				<p class="or" aria-hidden="true">{m.login_or()}</p>
-				<button type="button" class="secondary" disabled={submitting} onclick={startOidc}>
-					{m.login_oidc({ provider: oidc.data.displayName ?? 'SSO' })}
+				<button type="submit" disabled={submitting}>
+					{submitting ? m.login_submitting() : m.login_totp_submit()}
 				</button>
+				<button type="button" class="link" onclick={backToPassword}>{m.login_totp_back()}</button>
+			{:else}
+				<label>
+					<span>{m.login_username()}</span>
+					<!-- svelte-ignore a11y_autofocus -->
+					<input
+						name="username"
+						autocomplete="username"
+						autocapitalize="none"
+						spellcheck="false"
+						required
+						autofocus
+						bind:value={username}
+					/>
+				</label>
+
+				<label>
+					<span>{m.login_password()}</span>
+					<PasswordInput
+						name="password"
+						autocomplete="current-password"
+						required
+						bind:value={password}
+					/>
+				</label>
+
+				{#if failure}
+					<p id="login-error" class="error" role="alert">{failureText[failure]()}</p>
+				{/if}
+
+				<button type="submit" disabled={submitting}>
+					{submitting ? m.login_submitting() : m.login_submit()}
+				</button>
+				{#if oidc.data?.enabled}
+					{#if oidcFailed}
+						<p class="error" role="alert">{m.login_oidc_failed()}</p>
+					{/if}
+					<p class="or" aria-hidden="true">{m.login_or()}</p>
+					<button type="button" class="secondary" disabled={submitting} onclick={startOidc}>
+						{m.login_oidc({ provider: oidc.data.displayName ?? 'SSO' })}
+					</button>
+				{/if}
 			{/if}
-		{/if}
-	</form>
+		</form>
+	{/if}
 </main>
 
 <style>
