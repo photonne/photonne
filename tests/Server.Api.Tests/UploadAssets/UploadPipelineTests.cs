@@ -92,6 +92,19 @@ public sealed class UploadPipelineTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task Upload_FirstPhoto_IsOnTheTimelineAtOnce()
+    {
+        var (_, client) = await CreateAuthenticatedUserAsync();
+        // Opening the empty timeline caches which folders the user may read.
+        Assert.Equal("[]", await client.GetStringAsync("/api/assets/timeline/buckets"));
+
+        using var form = BuildMultipart(FixturePaths.WithExif);
+        (await client.PostAsync("/api/assets/upload", form)).EnsureSuccessStatusCode();
+
+        Assert.NotEqual("[]", await client.GetStringAsync("/api/assets/timeline/buckets"));
+    }
+
+    [Fact]
     public async Task Upload_WritesFile_UnderUsersManagedUploadsFolder()
     {
         var (user, client) = await CreateAuthenticatedUserAsync();

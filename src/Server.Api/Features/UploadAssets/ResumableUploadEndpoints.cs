@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Photonne.Server.Api.Features.Timeline;
 using Photonne.Server.Api.Shared.Data;
 using Photonne.Server.Api.Shared.Dtos;
 using Photonne.Server.Api.Shared.Interfaces;
@@ -187,6 +188,7 @@ public class ResumableUploadEndpoints : IEndpoint
         [FromServices] FileHashService hashService,
         [FromServices] IEnrichmentService enrichmentService,
         [FromServices] SettingsService settingsService,
+        [FromServices] AllowedFolderCache allowedFolders,
         [FromServices] ILogger<ResumableUploadEndpoints> logger,
         ClaimsPrincipal user,
         CancellationToken ct)
@@ -212,7 +214,7 @@ public class ResumableUploadEndpoints : IEndpoint
             try
             {
                 var response = await UploadAssetsEndpoint.IngestAsync(
-                    dbContext, hashService, enrichmentService, settingsService,
+                    dbContext, hashService, enrichmentService, settingsService, allowedFolders,
                     userId, username, tempPath, session.FileName, session.Destination, session.DeviceName,
                     UploadAssetsEndpoint.ParseClientTimestamp(session.FileModifiedAt),
                     UploadAssetsEndpoint.ParseClientTimestamp(session.FileCreatedAt),

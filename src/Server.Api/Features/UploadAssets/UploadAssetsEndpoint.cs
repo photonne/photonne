@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Photonne.Server.Api.Shared.Authorization;
+using Photonne.Server.Api.Features.Timeline;
 using Photonne.Server.Api.Shared.Data;
 using Photonne.Server.Api.Shared.Dtos;
 using Photonne.Server.Api.Shared.Interfaces;
@@ -39,6 +40,7 @@ public class UploadAssetsEndpoint : IEndpoint
         [FromServices] FileHashService hashService,
         [FromServices] IEnrichmentService enrichmentService,
         [FromServices] SettingsService settingsService,
+        [FromServices] AllowedFolderCache allowedFolders,
         [FromServices] ILogger<UploadAssetsEndpoint> logger,
         ClaimsPrincipal user,
         CancellationToken cancellationToken)
@@ -68,7 +70,7 @@ public class UploadAssetsEndpoint : IEndpoint
             }
 
             var response = await IngestAsync(
-                dbContext, hashService, enrichmentService, settingsService,
+                dbContext, hashService, enrichmentService, settingsService, allowedFolders,
                 userId, username, tempPath, file.FileName, destination, deviceName,
                 ParseClientTimestamp(fileModifiedAt), ParseClientTimestamp(fileCreatedAt),
                 cancellationToken);
@@ -97,6 +99,7 @@ public class UploadAssetsEndpoint : IEndpoint
         FileHashService hashService,
         IEnrichmentService enrichmentService,
         SettingsService settingsService,
+        AllowedFolderCache allowedFolders,
         Guid userId,
         string username,
         string tempPath,
@@ -115,6 +118,12 @@ public class UploadAssetsEndpoint : IEndpoint
         var uploadsRootPath = await settingsService.ResolvePhysicalPathAsync(uploadsVirtualPath);
 
         var uploadsFolder = await EnsureFolderRecordAsync(dbContext, userId, uploadsVirtualPath, cancellationToken);
+
+        // The folder is born with the first upload: without this, a new library
+        // looks empty until the cached set of readable folders expires.
+        if (uploadsFolder != null && !(await allowedFolders.GetAllowedFolderIdsAsync(
+                dbContext, userId, $"/assets/users/{username}", cancellationToken)).Contains(uploadsFolder.Id))
+            allowedFolders.Invalidate(userId);
 
         if (!Directory.Exists(uploadsRootPath))
             Directory.CreateDirectory(uploadsRootPath);
