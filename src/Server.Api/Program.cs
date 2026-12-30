@@ -9,6 +9,7 @@ using Photonne.Server.Api.Shared;
 using Photonne.Server.Api.Shared.Authorization;
 using Photonne.Server.Api.Shared.Extensions;
 using Photonne.Server.Api.Shared.Services;
+using Photonne.Server.Api.Shared.Services.Auth;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -260,6 +261,9 @@ app.UseAuthorization();
 // Demo mode guard — after auth so blocks apply only to authenticated API calls.
 // No-op when DemoMode:Enabled = false.
 app.UseMiddleware<DemoModeGuardMiddleware>();
+
+// Under TonneOS the accounts are its own. No-op without Tonneos:Key.
+app.UseMiddleware<TonneosGuardMiddleware>();
 
 // Rate limiter — always present but NoLimiter outside demo mode.
 app.UseRateLimiter();

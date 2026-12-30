@@ -43,6 +43,13 @@ public class UserInitializationService
             return;
         }
 
+        // Under TonneOS the admins are the ones it says, and nobody has a password.
+        if (!string.IsNullOrWhiteSpace(_configuration["Tonneos:Key"]))
+        {
+            Console.WriteLine("[INIT] Las cuentas las lleva TonneOS — omitiendo creación de usuario administrador.");
+            return;
+        }
+
         // If any admin already exists, this is not a fresh install: do not create
         // anything, just make sure at least one is flagged as primary and return.
         var anyAdminExists = await _dbContext.Users
