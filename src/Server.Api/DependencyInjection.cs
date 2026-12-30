@@ -92,6 +92,12 @@ public static class DependencyInjection
         builder.Services.Configure<Shared.Services.Auth.OidcOptions>(builder.Configuration.GetSection("Oidc"));
         builder.Services.AddSingleton<Shared.Services.Auth.IOidcProvider, Shared.Services.Auth.OidcProvider>();
         builder.Services.AddSingleton<Shared.Services.Auth.OidcFlowStore>();
+        builder.Services.AddOptions<Shared.Services.Auth.TonneosOptions>()
+            .Bind(builder.Configuration.GetSection(Shared.Services.Auth.TonneosOptions.SectionName))
+            .Validate(o => !o.Enabled || o.Key!.Trim().Length >= Shared.Services.Auth.TonneosOptions.MinKeyLength,
+                $"Tonneos:Key needs at least {Shared.Services.Auth.TonneosOptions.MinKeyLength} characters")
+            .ValidateOnStart();
+        builder.Services.AddScoped<Shared.Services.Auth.TonneosAccounts>();
         builder.Services.AddScoped<ThumbHashBackfill>();
         builder.Services.AddHostedService<ThumbHashBackfillWorker>();
         builder.Services.AddScoped<Shared.Services.Video.VideoPlaybackService>();

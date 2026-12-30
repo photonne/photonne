@@ -9,6 +9,7 @@ using Photonne.Server.Api.Shared.Dtos;
 using Photonne.Server.Api.Shared.Interfaces;
 using Photonne.Server.Api.Shared.Models;
 using Photonne.Server.Api.Shared.Services;
+using Photonne.Server.Api.Shared.Services.Auth;
 
 namespace Photonne.Server.Api.Features.Users;
 
@@ -307,6 +308,7 @@ public class UsersEndpoint : IEndpoint
         [FromServices] ApplicationDbContext dbContext,
         [FromServices] UserStorageService userStorage,
         [FromServices] IOptionsMonitor<DemoModeOptions> demoOptions,
+        [FromServices] IOptions<TonneosOptions> tonneos,
         CancellationToken cancellationToken)
     {
         var user = await dbContext.Users.FindAsync(new object[] { id }, cancellationToken);
@@ -316,6 +318,16 @@ public class UsersEndpoint : IEndpoint
         if (demoOptions.CurrentValue.Enabled
             && (user.Role != DemoManageableRole || (request.Role != null && request.Role != DemoManageableRole)))
             return TypedResults.Problem(DemoModeGuardMiddleware.CreateBlockedProblem());
+
+        // TonneOS decides everything about an account but its quota.
+        if (tonneos.Value.Enabled
+            && ((!string.IsNullOrEmpty(request.Username) && request.Username != user.Username)
+                || (!string.IsNullOrEmpty(request.Email) && request.Email != user.Email)
+                || (request.FirstName != null && request.FirstName != (user.FirstName ?? ""))
+                || (request.LastName != null && request.LastName != (user.LastName ?? ""))
+                || (request.Role != null && request.Role != user.Role)
+                || (request.IsActive.HasValue && request.IsActive != user.IsActive)))
+            return TypedResults.Problem(TonneosGuardMiddleware.CreateBlockedProblem());
 
         if (user.IsPrimaryAdmin)
         {
@@ -634,6 +646,7 @@ public class UsersEndpoint : IEndpoint
         [FromServices] ApplicationDbContext dbContext,
         [FromServices] UserStorageService userStorage,
         [FromServices] IOptionsMonitor<DemoModeOptions> demoOptions,
+        [FromServices] IOptions<TonneosOptions> tonneos,
         CancellationToken cancellationToken)
     {
         var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
@@ -648,6 +661,9 @@ public class UsersEndpoint : IEndpoint
         // other visitor out of the published credentials until the next reset.
         if (demoOptions.CurrentValue.Enabled && dbUser.Role != DemoManageableRole)
             return TypedResults.Problem(DemoModeGuardMiddleware.CreateBlockedProblem());
+
+        if (tonneos.Value.Enabled)
+            return TypedResults.Problem(TonneosGuardMiddleware.CreateBlockedProblem());
 
         if (!string.IsNullOrWhiteSpace(request.Username) && request.Username.Trim() != dbUser.Username)
         {

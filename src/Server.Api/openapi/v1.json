@@ -5097,6 +5097,27 @@
         }
       }
     },
+    "/api/tonneos": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "description": "Whether this server is the Fotos of a TonneOS, which then owns the accounts",
+        "operationId": "GetTonneosConfig",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TonneosConfigResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users/{id}/totp/reset": {
       "post": {
         "tags": [
@@ -19761,6 +19782,17 @@
             "items": {
               "$ref": "#/components/schemas/TimelineResponse"
             }
+          }
+        }
+      },
+      "TonneosConfigResponse": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
           }
         }
       },
