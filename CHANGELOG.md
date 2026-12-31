@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.22.0](https://github.com/tonnelab/photonne/compare/server-v2.21.0...server-v2.22.0) (2026-12-31)
+
+
+### Novedades
+
+* **server:** servir la web en /fotos de la dirección de TonneOS ([e6f4674](https://github.com/tonnelab/photonne/commit/e6f4674446a418d9c948fa5d4699136ffe0569ac))
+
 ## [2.21.0](https://github.com/tonnelab/photonne/compare/server-v2.20.1...server-v2.21.0) (2026-12-31)
 
 
