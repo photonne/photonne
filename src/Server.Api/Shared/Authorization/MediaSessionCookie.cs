@@ -73,7 +73,7 @@ public static class MediaSessionCookie
         HttpOnly = true,
         Secure = context.Request.IsHttps,
         SameSite = SameSiteMode.Strict,
-        Path = "/api",
+        Path = $"{context.Request.PathBase}/api",
         Expires = expires,
         IsEssential = true,
     };

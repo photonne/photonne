@@ -3,6 +3,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Photonne.Server.Api;
 using Photonne.Server.Api.Shared;
@@ -188,6 +189,12 @@ app.MapOpenApi();
 // Demo mode caps the request body (see ConfigureKestrel above); the cap goes
 // into the 413 message so the visitor sees the real figure.
 long? demoMaxRequestBodySize = demoEnabled ? DemoModeOptions.MaxRequestBodyBytes : null;
+
+// TonneOS also serves this under its own address, at /fotos. Routing goes after,
+// so that every route matches without it.
+if (app.Services.GetRequiredService<IOptions<TonneosOptions>>().Value.Enabled)
+    app.UsePathBase(SpaHosting.TonneosBase);
+app.UseRouting();
 
 app.Use(async (context, next) =>
 {

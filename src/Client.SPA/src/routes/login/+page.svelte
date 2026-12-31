@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiPath, base } from '#lib/base.js';
 	import PasswordInput from '#lib/account/settings/PasswordInput.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import TonneosLogo from '#lib/components/TonneosLogo.svelte';
@@ -19,7 +20,8 @@
 	let submitting = $state(false);
 	let failure = $state<LoginFailure | null>(null);
 
-	const returnTo = $derived(safeReturnTo(page.url.searchParams.get('returnTo')));
+	const home = base || '/';
+	const returnTo = $derived(safeReturnTo(page.url.searchParams.get('returnTo'), home));
 
 	// Sign-in through the OpenID provider, when the server has one: the
 	// provider sends the browser back here with a one-use ticket, or an error.
@@ -53,12 +55,12 @@
 		if (!tonneos.known || !tonneos.enabled || oidcTicket || oidcFailed) return;
 		if (session.status === 'signedIn') return;
 		keepReturnTo();
-		location.replace(tonneosHref('/fotos'));
+		location.replace(tonneosHref('/fotos?entrar'));
 	});
 
 	function startOidc() {
 		keepReturnTo();
-		location.href = '/api/auth/oidc/start?client=web';
+		location.href = apiPath('/api/auth/oidc/start?client=web');
 	}
 
 	function afterSignIn() {
@@ -66,9 +68,9 @@
 		try {
 			const saved = sessionStorage.getItem('oidc-return-to');
 			sessionStorage.removeItem('oidc-return-to');
-			return safeReturnTo(saved);
+			return safeReturnTo(saved, home);
 		} catch {
-			return '/';
+			return home;
 		}
 	}
 
@@ -116,7 +118,7 @@
 			{#if tonneos.enabled}<h1><TonneosLogo size={36} /></h1>{:else}<h1><Logo size={40} /></h1>{/if}
 			{#if tonneos.enabled && oidcFailed}
 				<p class="error" role="alert">{m.tonneos_enter_failed()}</p>
-				<a class="btn primary" href={tonneosHref('/fotos')}>{m.tonneos_enter_again()}</a>
+				<a class="btn primary" href={tonneosHref('/fotos?entrar')}>{m.tonneos_enter_again()}</a>
 			{:else}
 				<p class="subtitle">{m.login_submitting()}</p>
 			{/if}

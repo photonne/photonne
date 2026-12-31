@@ -7,6 +7,9 @@ import { sveltekit } from '@sveltejs/kit/vite';
 // The dev server proxies the API so the browser sees one origin: the session
 // cookies (SameSite=Strict, Path=/api) then behave exactly as in production,
 // where the server hosts the built SPA itself.
+// The image has two builds: on its own, and hanging from TonneOS's /fotos.
+const base = process.env.PHOTONNE_BASE === '/fotos' ? '/fotos' : '';
+
 const apiTarget = process.env.PHOTONNE_API_URL ?? 'http://localhost:5030';
 
 export default defineConfig({
@@ -19,7 +22,10 @@ export default defineConfig({
 			},
 			// A single-page app: every route falls back to index.html and renders
 			// in the browser (src/routes/+layout.ts turns SSR off).
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html', pages: base ? 'build-tonneos' : 'build' }),
+			paths: { base },
+			// Inside TonneOS the page isn't an app of its own to install.
+			serviceWorker: { register: !base }
 		}),
 
 		paraglideVitePlugin({

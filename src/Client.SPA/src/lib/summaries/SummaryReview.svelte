@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiPath } from '#lib/base.js';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import {
 		apiErrorCode,
@@ -232,7 +233,9 @@
 						{#if clip.isVideo}
 							<!-- svelte-ignore a11y_media_has_caption -->
 							<video
-								src="/api/assets/{clip.assetId}/content#t={clip.start},{clip.start + clip.length}"
+								src={apiPath(
+									`/api/assets/${clip.assetId}/content#t=${clip.start},${clip.start + clip.length}`
+								)}
 								poster={thumbnailUrl(clip.assetId, 'Medium')}
 								preload="none"
 								controls

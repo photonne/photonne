@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromServer } from '#lib/base.js';
 	import type { AlbumResponse } from '#lib/api/index.js';
 	import Icon from '#lib/components/Icon.svelte';
 	import { appHref } from '#lib/navigation/href.js';
@@ -55,7 +56,7 @@
 	<a href={appHref(`/albums/${album.id}`)} class="link" {onclick}>
 		<div class="cover" class:empty={!album.coverThumbnailUrl}>
 			{#if album.coverThumbnailUrl}
-				<img src={album.coverThumbnailUrl} alt="" loading="lazy" decoding="async" />
+				<img src={fromServer(album.coverThumbnailUrl)} alt="" loading="lazy" decoding="async" />
 			{:else}
 				<Icon
 					path={smart ? icons.smart : undefined}

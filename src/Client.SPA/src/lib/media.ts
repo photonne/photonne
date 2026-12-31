@@ -1,3 +1,5 @@
+import { apiPath } from '#lib/base.js';
+
 export type ThumbnailSize = 'Small' | 'Medium' | 'Large';
 
 // Longest side of each generated thumbnail (ThumbnailGeneratorService).
@@ -23,5 +25,5 @@ export function thumbnailSizeFor(
  */
 export function thumbnailUrl(assetId: string, size: ThumbnailSize, version?: string | null) {
 	const v = version ? `&v=${Date.parse(version)}` : '';
-	return `/api/assets/${assetId}/thumbnail?size=${size}${v}`;
+	return apiPath(`/api/assets/${assetId}/thumbnail?size=${size}${v}`);
 }

@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
+		"build:tonneos": "PHOTONNE_BASE=/fotos vite build",
 		"preview": "vite preview",
 		"prepare": "npm run api:generate && npm run i18n:compile && (svelte-kit sync || echo '')",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p src/service-worker",

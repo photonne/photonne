@@ -1,3 +1,4 @@
+import { apiPath } from '#lib/base.js';
 import type { SharedAssetDto, ShareUploadResponse } from '#lib/api/index.js';
 import {
 	appendDates,
@@ -31,7 +32,7 @@ export function shareTransport(
 			if (password) form.append('pw', password);
 			appendDates(form, file);
 			const response = await postForm(
-				`/api/share/${encodeURIComponent(token)}/upload`,
+				apiPath(`/api/share/${encodeURIComponent(token)}/upload`),
 				form,
 				options
 			);

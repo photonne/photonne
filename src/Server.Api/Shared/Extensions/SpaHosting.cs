@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Net.Http.Headers;
 using Photonne.Server.Api.Shared.Data;
 using Photonne.Server.Api.Features.Share;
@@ -21,15 +22,34 @@ public static partial class SpaHosting
     private const string IndexFile = "index.html";
 
     /// <summary>
+    /// Where the web client hangs from inside TonneOS, which serves it under its
+    /// own address. The image brings a second build of it for that path.
+    /// </summary>
+    public const string TonneosBase = "/fotos";
+
+    private const string TonneosFolder = "wwwroot-tonneos";
+
+    /// <summary>Marks the endpoint that answers an app route with index.html.</summary>
+    private sealed class AppRoute;
+
+    /// <summary>The build for <see cref="TonneosBase"/>, or null when it isn't there (a run without the image).</summary>
+    public static IFileProvider? TonneosFiles(IWebHostEnvironment environment)
+    {
+        var folder = Path.Combine(environment.ContentRootPath, TonneosFolder);
+        return File.Exists(Path.Combine(folder, IndexFile)) ? new PhysicalFileProvider(folder) : null;
+    }
+
+    private static bool InTonneos(HttpContext context) => context.Request.PathBase == TonneosBase;
+
+    /// <summary>
     /// CSP sources for the inline scripts of index.html (the theme bootstrap
     /// and SvelteKit's start-up), so script-src needs no 'unsafe-inline'.
     /// They change with every build, hence computed from the file served.
     /// </summary>
     public static IReadOnlyList<string> InlineScriptHashes(IWebHostEnvironment environment)
     {
-        var html = ReadIndex(environment);
-        if (html is null) return [];
-        return InlineScript().Matches(html)
+        return new[] { environment.WebRootFileProvider, TonneosFiles(environment) }
+            .SelectMany(files => InlineScript().Matches(ReadIndex(files) ?? ""))
             .Select(match => $"'sha256-{Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(match.Groups[1].Value)))}'")
             .Distinct()
             .ToList();
@@ -37,6 +57,24 @@ public static partial class SpaHosting
 
     public static WebApplication UseSpaStaticFiles(this WebApplication app)
     {
+        if (TonneosFiles(app.Environment) is { } files)
+        {
+            app.UseWhen(InTonneos, tonneos =>
+            {
+                tonneos.UseStaticFiles(new StaticFileOptions { FileProvider = files, OnPrepareResponse = SetCacheHeaders });
+                tonneos.Use(async (context, next) =>
+                {
+                    if (context.GetEndpoint()?.Metadata.GetMetadata<AppRoute>() is null)
+                    {
+                        await next();
+                        return;
+                    }
+                    context.Response.Headers[HeaderNames.CacheControl] = "no-cache";
+                    context.Response.ContentType = "text/html; charset=utf-8";
+                    await context.Response.SendFileAsync(files.GetFileInfo(IndexFile));
+                });
+            });
+        }
         app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = SetCacheHeaders });
         return app;
     }
@@ -57,7 +95,8 @@ public static partial class SpaHosting
             .AllowAnonymous()
             .ExcludeFromDescription();
 
-        app.MapFallbackToFile(IndexFile, new StaticFileOptions { OnPrepareResponse = SetCacheHeaders });
+        app.MapFallbackToFile(IndexFile, new StaticFileOptions { OnPrepareResponse = SetCacheHeaders })
+            .WithMetadata(new AppRoute());
         return app;
     }
 
@@ -84,7 +123,7 @@ public static partial class SpaHosting
         ApplicationDbContext dbContext,
         CancellationToken ct)
     {
-        var html = ReadIndex(environment);
+        var html = ReadIndex(InTonneos(context) ? TonneosFiles(environment) : environment.WebRootFileProvider);
         if (html is null) return TypedResults.NotFound();
 
         var link = await dbContext.SharedLinks
@@ -106,7 +145,7 @@ public static partial class SpaHosting
 
         if (open)
         {
-            var origin = $"{context.Request.Scheme}://{context.Request.Host}";
+            var origin = $"{context.Request.Scheme}://{context.Request.Host}{context.Request.PathBase}";
             var tags = new StringBuilder();
             tags.Append(Meta("og:type", "website"));
             tags.Append(Meta("og:site_name", "Photonne"));
@@ -131,10 +170,10 @@ public static partial class SpaHosting
     private static string Meta(string property, string content) =>
         $"<meta property=\"{property}\" content=\"{WebUtility.HtmlEncode(content)}\" />";
 
-    private static string? ReadIndex(IWebHostEnvironment environment)
+    private static string? ReadIndex(IFileProvider? files)
     {
-        var file = environment.WebRootFileProvider.GetFileInfo(IndexFile);
-        if (!file.Exists) return null;
+        var file = files?.GetFileInfo(IndexFile);
+        if (file is not { Exists: true }) return null;
         using var reader = new StreamReader(file.CreateReadStream());
         return reader.ReadToEnd();
     }

@@ -1,3 +1,4 @@
+import { fromServer } from '#lib/base.js';
 import type { SentShareLinkDto } from '#lib/api/index.js';
 import { linkStatus } from '#lib/albums/share-link.js';
 
@@ -21,7 +22,7 @@ export function subjectPath(subject: LinkSubject): string | null {
 }
 
 export function linkCover(link: SentShareLinkDto): string | null {
-	return link.albumCoverUrl ?? link.assetThumbnailUrl ?? null;
+	return fromServer(link.albumCoverUrl ?? link.assetThumbnailUrl) ?? null;
 }
 
 export type LinkBadge = 'active' | 'expired' | 'exhausted' | 'password' | 'no_download' | 'upload';

@@ -15,6 +15,7 @@
 </script>
 
 <script lang="ts">
+	import { apiPath } from '#lib/base.js';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { setFavorite, type AssetDetailResponse } from '#lib/api/index.js';
@@ -124,12 +125,12 @@
 	const canPickFrame = $derived(isLive && !isVideo && (asset?.canSaveMotionFrame ?? false));
 	const previewSrc = $derived(thumbnailUrl(assetId, 'Large', thumbnailVersion));
 	const contentSrc = $derived(
-		`/api/assets/${assetId}/content${asset ? `?v=${asset.checksum}` : ''}`
+		apiPath(`/api/assets/${assetId}/content${asset ? `?v=${asset.checksum}` : ''}`)
 	);
 	// A video plays from its H.264 copy when the server made one (HEVC, 4K,
 	// AVI…), from the original otherwise: /playback picks.
 	const playbackSrc = $derived(
-		`/api/assets/${assetId}/playback${asset ? `?v=${asset.checksum}` : ''}`
+		apiPath(`/api/assets/${assetId}/playback${asset ? `?v=${asset.checksum}` : ''}`)
 	);
 
 	// Everything past favourite, share and info waits in the "⋮" menu; the
@@ -145,7 +146,7 @@
 						kind: 'link',
 						label: m.viewer_download(),
 						icon: 'download',
-						href: `/api/assets/${assetId}/content?download=true`,
+						href: apiPath(`/api/assets/${assetId}/content?download=true`),
 						download: true
 					}
 		);
@@ -627,7 +628,7 @@
 							{#if playingLive}
 								<video
 									class="live-clip"
-									src="/api/assets/{assetId}/motion"
+									src={apiPath(`/api/assets/${assetId}/motion`)}
 									autoplay
 									muted
 									playsinline

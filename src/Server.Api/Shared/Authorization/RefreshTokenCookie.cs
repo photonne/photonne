@@ -30,7 +30,7 @@ public static class RefreshTokenCookie
         HttpOnly = true,
         Secure = context.Request.IsHttps,
         SameSite = SameSiteMode.Strict,
-        Path = "/api/auth",
+        Path = $"{context.Request.PathBase}/api/auth",
         Expires = expiresAtUtc,
         IsEssential = true,
     };

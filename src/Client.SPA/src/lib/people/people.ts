@@ -1,3 +1,4 @@
+import { apiPath } from '#lib/base.js';
 import type { GetApiPeopleData, MemoryResponse, PersonDto } from '#lib/api/index.js';
 import { fold } from '#lib/search/text.js';
 
@@ -59,7 +60,7 @@ export function hasName(person: Pick<PersonDto, 'name'>) {
 
 /** The face crop (220×220 JPEG); loads with the media cookie like any thumbnail. */
 export function faceThumbnailUrl(faceId: string) {
-	return `/api/faces/${faceId}/thumbnail`;
+	return apiPath(`/api/faces/${faceId}/thumbnail`);
 }
 
 /**

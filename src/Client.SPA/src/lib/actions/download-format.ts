@@ -1,3 +1,4 @@
+import { apiPath } from '#lib/base.js';
 import type { DownloadOptionsResponse, DownloadZipRequest } from '#lib/api/index.js';
 
 /**
@@ -41,5 +42,5 @@ export function formatScope(
 export function assetDownloadUrl(assetId: string, format?: DownloadFormat | null) {
 	const query = new URLSearchParams({ download: 'true' });
 	if (format) query.set('format', format);
-	return `/api/assets/${encodeURIComponent(assetId)}/content?${query}`;
+	return apiPath(`/api/assets/${encodeURIComponent(assetId)}/content?${query}`);
 }

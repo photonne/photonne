@@ -74,7 +74,7 @@ COPY src/Client.SPA/package.json src/Client.SPA/package-lock.json src/Client.SPA
 WORKDIR /src/src/Client.SPA
 RUN npm ci --ignore-scripts
 COPY src/Client.SPA/ ./
-RUN npm run prepare && npm run build
+RUN npm run prepare && npm run build && npm run build:tonneos
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS publish
 ARG BUILD_CONFIGURATION=Release
@@ -95,6 +95,8 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY --from=spa /src/src/Client.SPA/build ./wwwroot
+# The same client for /fotos, where TonneOS serves it (docs/install/tonneos.md).
+COPY --from=spa /src/src/Client.SPA/build-tonneos ./wwwroot-tonneos
 COPY --from=geodata /opt/geo/cities.tsv.gz /opt/geo/cities.tsv.gz
 COPY src/Server.Api/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

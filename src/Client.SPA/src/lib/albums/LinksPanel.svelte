@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '#lib/base.js';
 	import { copyText } from '#lib/clipboard.js';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import {
@@ -53,7 +54,7 @@
 	const dateFormat = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' });
 
 	function urlOf(link: ShareLinkResponse) {
-		return absoluteShareUrl(link.shareUrl, location.origin);
+		return absoluteShareUrl(link.shareUrl, location.origin + base);
 	}
 
 	async function copy(link: ShareLinkResponse) {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '#lib/base.js';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { getVersion } from '#lib/api/index.js';
 	import {
@@ -163,7 +164,7 @@
 				<dd>{serverQuery.data ? count(serverQuery.data.processorCount) : '—'}</dd>
 				<dt>{m.admin_sys_server_address()}</dt>
 				<dd>
-					<code>{publicUrl ?? location.origin}</code>
+					<code>{publicUrl ?? location.origin + base}</code>
 					{#if !publicUrl && publicUrlQuery.isSuccess}
 						<span class="muted small">{m.admin_sys_server_address_unset()}</span>
 					{/if}
