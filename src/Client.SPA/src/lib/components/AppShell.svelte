@@ -36,7 +36,7 @@
 	import Logo from './Logo.svelte';
 	import TonneosLogo from './TonneosLogo.svelte';
 	import { tonneos, tonneosHref } from '#lib/tonneos.svelte.js';
-	import { tonneosLinks } from '#lib/navigation/tonneos.js';
+	import { tonneosBack } from '#lib/navigation/tonneos.js';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -330,7 +330,7 @@
 				<Icon name="menu" />
 			</button>
 			{#if tonneos.enabled}
-				<a class="brand" href={tonneosHref()} aria-label={m.tonneos_home()}>
+				<a class="brand" href={tonneosHref()} aria-label={m.tonneos_back()}>
 					<TonneosLogo markOnly={rail} />
 				</a>
 			{:else}
@@ -342,17 +342,15 @@
 
 		<nav id="sidebar" class="sidebar" aria-label={m.nav_main()}>
 			{#if tonneos.enabled}
-				<ul>
-					{#each tonneosLinks() as link (link.href)}
-						<li>
-							<a href={link.href} title={rail ? link.label : undefined}>
-								<Icon path={link.iconPath} size={20} />
-								<span class="label">{link.label}</span>
-							</a>
-						</li>
-					{/each}
+				{@const back = tonneosBack()}
+				<ul class="back">
+					<li>
+						<a href={back.href} title={rail ? back.label : undefined}>
+							<Icon path={back.iconPath} size={20} />
+							<span class="label">{back.label}</span>
+						</a>
+					</li>
 				</ul>
-				<h2 class:visually-hidden={rail}>{m.tonneos_photos()}</h2>
 			{/if}
 			{#each navigation.filter((section) => !section.adminOnly || session.isAdmin) as section (section.id)}
 				{#if section.label}
@@ -449,7 +447,8 @@
 		<header class="topbar">
 			{#if mobile}
 				{#if tonneos.enabled}
-					<a class="brand-pill glass" href={tonneosHref()} aria-label={m.tonneos_home()}>
+					<a class="brand-pill exit glass" href={tonneosHref()} aria-label={m.tonneos_back()}>
+						<Icon path={tonneosBack().iconPath} size={20} />
 						<TonneosLogo size={26} markOnly />
 					</a>
 				{:else}
@@ -652,6 +651,12 @@
 		padding: 0;
 		display: grid;
 		gap: 2px;
+	}
+
+	.sidebar .back {
+		margin-bottom: var(--space-2);
+		padding-bottom: var(--space-2);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	/* A grid item is at least as wide as its content, and a name never wraps:
@@ -1095,6 +1100,15 @@
 		height: 100%;
 		border-radius: 50%;
 		box-shadow: var(--shadow-bar);
+	}
+
+	/* The way back to TonneOS: an arrow beside its logo. */
+	.brand-pill.exit {
+		grid-auto-flow: column;
+		gap: var(--space-2);
+		width: auto;
+		padding-inline: var(--space-3);
+		border-radius: var(--radius-pill);
 	}
 
 	/* Phone-sized: no island; the logo and the tools float at the top, the

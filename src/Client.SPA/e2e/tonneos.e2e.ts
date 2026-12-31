@@ -38,10 +38,11 @@ test('the ticket decides who enters, with the theme and language of TonneOS', as
 	await expect(page.getByRole('heading', { name: 'Photos', level: 1 })).toBeVisible();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	const menu = page.getByRole('navigation', { name: 'Main' });
-	await expect(menu.getByRole('link', { name: 'Files' })).toHaveAttribute(
-		'href',
-		'http://localhost/archivos'
-	);
+	// One way out, first of all; the rest of the menu is Fotos'.
+	await expect(menu.getByRole('link').first()).toHaveText('Back to TonneOS');
+	await expect(menu.getByRole('link').first()).toHaveAttribute('href', 'http://localhost/');
+	await expect(menu.getByRole('link').nth(1)).toHaveText('Photos');
+	await expect(menu.locator('a[href^="http"]')).toHaveCount(1);
 
 	await page.getByRole('button', { name: /account menu/i }).click();
 	await expect(page.getByText('Leo', { exact: true })).toBeVisible();

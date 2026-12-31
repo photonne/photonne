@@ -6,7 +6,7 @@
 	import { session } from '#lib/auth/session.svelte.js';
 	import { appHref } from '#lib/navigation/href.js';
 	import { navigation } from '#lib/navigation/sections.js';
-	import { tonneosLinks } from '#lib/navigation/tonneos.js';
+	import { tonneosBack } from '#lib/navigation/tonneos.js';
 	import { tonneos } from '#lib/tonneos.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -38,7 +38,7 @@
 <div class="page">
 	<PageHeader title={m.nav_more()} />
 	<div class="sections">
-		{#if tonneos.enabled}<TileGrid title="TonneOS" tiles={tonneosLinks()} />{/if}
+		{#if tonneos.enabled}<TileGrid title="TonneOS" tiles={[tonneosBack()]} />{/if}
 		<TileGrid title={m.nav_section_actions()} tiles={actions} />
 		<TileGrid title={m.nav_section_account()} tiles={account} />
 		{#if session.isAdmin}
