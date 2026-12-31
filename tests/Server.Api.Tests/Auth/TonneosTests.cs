@@ -2,8 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Photonne.Server.Api.Features.Share;
+using Photonne.Server.Api.Shared.Services;
 using Photonne.Server.Api.Tests.Infrastructure;
 
 namespace Photonne.Server.Api.Tests.Auth;
@@ -73,6 +77,25 @@ public class TonneosTests : IntegrationTestBase
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/tonneos/ticket", ana)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync("/api/tonneos/people/ana/sign-out", null)).StatusCode);
         Assert.Empty(await AccountsAsync());
+    }
+
+    [Fact]
+    public async Task Under_the_address_of_TonneOS_everything_hangs_from_its_folder()
+    {
+        await using var host = Host();
+        var tonneos = Tonneos(host);
+        Assert.True((await tonneos.GetFromJsonAsync<Config>("/fotos/api/tonneos"))!.Enabled);
+        var ticket = await (await tonneos.PostAsJsonAsync("/api/tonneos/ticket", new { id = "ana", name = "Ana", admin = true })).Content.ReadFromJsonAsync<TicketBody>();
+        var response = await host.CreateClient().PostAsJsonAsync("/fotos/api/auth/oidc/exchange",
+            new { ticket = ticket!.Ticket, deviceId = "dev", refreshTokenInCookie = true });
+        response.EnsureSuccessStatusCode();
+        var cookies = response.Headers.GetValues("Set-Cookie").ToList();
+        Assert.Contains(cookies, c => c.StartsWith("photonne_refresh=") && c.Contains("path=/fotos/api/auth;"));
+        Assert.Contains(cookies, c => c.StartsWith("photonne_media=") && c.Contains("path=/fotos/api;"));
+
+        var context = new DefaultHttpContext { Request = { Scheme = "https", Host = new HostString("nas.example.com"), PathBase = "/fotos" } };
+        using var scope = host.Services.CreateScope();
+        Assert.Equal("https://nas.example.com/fotos", await CreateShareEndpoint.ResolvePublicBaseUrlAsync(scope.ServiceProvider.GetRequiredService<SettingsService>(), context));
     }
 
     [Theory]

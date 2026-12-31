@@ -1,3 +1,4 @@
+import { apiPath } from '#lib/base.js';
 import { checkChecksums, type UploadAssetResponse } from '#lib/api/index.js';
 import { session } from '#lib/auth/session.svelte.js';
 import { CHUNKED_FROM, uploadInChunks, type ChunkedApi } from './chunked.js';
@@ -39,7 +40,7 @@ function json(method: string, url: string, body?: unknown) {
 /** /api/assets/uploads: open, send chunks, complete. */
 const chunkedApi: ChunkedApi = {
 	open: (file) =>
-		json('POST', '/api/assets/uploads', {
+		json('POST', apiPath('/api/assets/uploads'), {
 			fileName: file.name,
 			size: file.size,
 			// As appendDates does for the single request.
@@ -47,17 +48,17 @@ const chunkedApi: ChunkedApi = {
 				? { fileCreatedAt: String(file.lastModified), fileModifiedAt: String(file.lastModified) }
 				: {})
 		}),
-	status: (uploadId) => json('GET', `/api/assets/uploads/${uploadId}`),
+	status: (uploadId) => json('GET', apiPath(`/api/assets/uploads/${uploadId}`)),
 	send: (uploadId, offset, chunk, options) =>
 		authorized((headers) =>
-			sendWithProgress('PUT', `/api/assets/uploads/${uploadId}?offset=${offset}`, chunk, {
+			sendWithProgress('PUT', apiPath(`/api/assets/uploads/${uploadId}?offset=${offset}`), chunk, {
 				...options,
 				headers: { ...headers, 'Content-Type': 'application/octet-stream' }
 			})
 		),
-	complete: (uploadId) => json('POST', `/api/assets/uploads/${uploadId}/complete`),
+	complete: (uploadId) => json('POST', apiPath(`/api/assets/uploads/${uploadId}/complete`)),
 	cancel: async (uploadId) => {
-		await json('DELETE', `/api/assets/uploads/${uploadId}`);
+		await json('DELETE', apiPath(`/api/assets/uploads/${uploadId}`));
 	},
 	wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 };
@@ -81,7 +82,7 @@ export const libraryTransport: UploadTransport = {
 			const form = new FormData();
 			form.append('file', file, file.name);
 			appendDates(form, file);
-			return postForm('/api/assets/upload', form, { ...options, headers });
+			return postForm(apiPath('/api/assets/upload'), form, { ...options, headers });
 		});
 		if (response.status >= 200 && response.status < 300) {
 			const body = response.body as UploadAssetResponse;

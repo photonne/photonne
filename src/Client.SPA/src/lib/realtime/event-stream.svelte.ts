@@ -1,3 +1,4 @@
+import { apiPath } from '#lib/base.js';
 import { invalidateLibrary, queryClient } from '#lib/api/query-client.js';
 import { backoff, SseParser } from './sse.js';
 
@@ -58,14 +59,14 @@ export function startEventStream(auth: {
 		controller = new AbortController();
 		try {
 			let token = auth.accessToken();
-			let response = await fetch('/api/events', {
+			let response = await fetch(apiPath('/api/events'), {
 				headers: token ? { Authorization: `Bearer ${token}` } : {},
 				signal: controller.signal
 			});
 			if (response.status === 401) {
 				token = await auth.refresh();
 				if (!token) return; // Signed out: nothing to listen to.
-				response = await fetch('/api/events', {
+				response = await fetch(apiPath('/api/events'), {
 					headers: { Authorization: `Bearer ${token}` },
 					signal: controller.signal
 				});

@@ -1,3 +1,4 @@
+import { base } from '#lib/base.js';
 import { getTonneosConfig } from '#lib/api/index.js';
 import { setTheme } from '#lib/theme.js';
 import { isLocale, setLocale } from '#lib/paraglide/runtime.js';
@@ -54,11 +55,11 @@ class Tonneos {
 export const tonneos = new Tonneos();
 
 /**
- * A page of the TonneOS this Photonne lives in: the same machine by the same
- * name, on the usual port (TonneOS serves each app on a port of its own).
+ * A page of the TonneOS this Photonne lives in. TonneOS serves it under its own
+ * address, `/fotos`; through the port of its own, TonneOS is on the usual one.
  */
 export function tonneosHref(path = '/', here: Location = location): string {
-	return `${here.protocol}//${here.hostname}${path}`;
+	return `${base ? here.origin : `${here.protocol}//${here.hostname}`}${path}`;
 }
 
 /** The theme and the language TonneOS shows, which come with its ticket. */

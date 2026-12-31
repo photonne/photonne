@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Photonne.Server.Api.Shared.Dtos;
+using Photonne.Server.Api.Shared.Extensions;
 using Photonne.Server.Api.Shared.Interfaces;
 using Photonne.Server.Api.Shared.Services;
 using Photonne.Server.Api.Shared.Services.Auth;
@@ -9,6 +10,9 @@ using Photonne.Server.Api.Shared.Services.Auth;
 namespace Photonne.Server.Api.Features.Auth;
 
 public record TonneosConfigResponse(bool Enabled);
+
+/// <summary><paramref name="Base"/> is where the web hangs from when TonneOS serves it under its own address.</summary>
+public record TonneosStatusResponse(string? Base);
 
 public record TonneosPeopleRequest(List<TonneosPerson> People);
 
@@ -19,7 +23,7 @@ public record TonneosTicketResponse(string Ticket);
 /// Only TonneOS calls these, with the key in <c>X-Tonneos-Key</c>, so they are
 /// left out of the contract the apps are generated from. The ticket is the
 /// same one an OpenID sign-in ends with: the web takes it at
-/// <c>/login?oidc_ticket=…</c> and the app at <c>photonne://oidc?ticket=…</c>.
+/// <c>/login?oidc_ticket=…</c> (under <see cref="SpaHosting.TonneosBase"/> when it is served there) and the app at <c>photonne://oidc?ticket=…</c>.
 /// </summary>
 public class TonneosEndpoint : IEndpoint
 {
@@ -41,6 +45,7 @@ public class TonneosEndpoint : IEndpoint
                 if (!options.Enabled) return TypedResults.NotFound();
                 return options.Accepts(http.Request.Headers[KeyHeader]) ? await next(context) : TypedResults.Unauthorized();
             });
+        group.MapGet("status", Status);
         group.MapPut("people", Sync);
         group.MapPost("ticket", Ticket);
         group.MapPost("people/{id}/sign-out", SignOut);
@@ -48,6 +53,10 @@ public class TonneosEndpoint : IEndpoint
 
     private static Ok<TonneosConfigResponse> Config([FromServices] IOptions<TonneosOptions> options) =>
         TypedResults.Ok(new TonneosConfigResponse(options.Value.Enabled));
+
+    private static Ok<TonneosStatusResponse> Status([FromServices] IWebHostEnvironment environment) =>
+        TypedResults.Ok(new TonneosStatusResponse(
+            SpaHosting.TonneosFiles(environment) is null ? null : SpaHosting.TonneosBase));
 
     // The id names a folder: anything a path could trip on is refused, "." and ".." included.
     private static bool Valid(TonneosPerson? person) =>

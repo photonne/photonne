@@ -83,7 +83,7 @@ public class CreateShareEndpoint : IEndpoint
             return configured.TrimEnd('/');
 
         var request = httpContext.Request;
-        return $"{request.Scheme}://{request.Host.Value}".TrimEnd('/');
+        return $"{request.Scheme}://{request.Host.Value}{request.PathBase}".TrimEnd('/');
     }
 
     internal static ShareLinkResponse ToResponse(SharedLink link, string publicBaseUrl = "") => new()

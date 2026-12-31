@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '#lib/base.js';
 	import { copyText } from '#lib/clipboard.js';
 	import { untrack } from 'svelte';
 	import { useQueryClient } from '@tanstack/svelte-query';
@@ -70,7 +71,7 @@
 			if (error || !result) throw error ?? new Error('No link');
 			created = {
 				albumId: result.albumId,
-				url: absoluteShareUrl(result.link.shareUrl, location.origin)
+				url: absoluteShareUrl(result.link.shareUrl, location.origin + base)
 			};
 			invalidateAlbums(queryClient);
 			queryClient.invalidateQueries({ queryKey: getSentShareLinksQueryKey() });

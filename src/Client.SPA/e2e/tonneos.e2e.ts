@@ -27,7 +27,7 @@ async function inTonneos(page: Page, options: Parameters<typeof fakeApi>[1] & { 
 test('without a session, TonneOS lets in', async ({ page }) => {
 	await inTonneos(page, {});
 	await page.goto('/albums');
-	await expect(page).toHaveURL('http://localhost/fotos');
+	await expect(page).toHaveURL('http://localhost/fotos?entrar');
 });
 
 test('the ticket decides who enters, with the theme and language of TonneOS', async ({ page }) => {
@@ -55,7 +55,7 @@ test('a ticket that no longer works says so instead of going round', async ({ pa
 	await expect(page.getByRole('alert')).toHaveText('No se ha podido entrar en Fotos.');
 	await expect(page.getByRole('link', { name: 'Probar otra vez' })).toHaveAttribute(
 		'href',
-		'http://localhost/fotos'
+		'http://localhost/fotos?entrar'
 	);
 	await expect(page.getByLabel('Contraseña')).toHaveCount(0);
 });

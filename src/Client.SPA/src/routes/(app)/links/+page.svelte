@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '#lib/base.js';
 	import { copyText } from '#lib/clipboard.js';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { icons } from '#lib/actions/icons.js';
@@ -69,7 +70,7 @@
 	};
 
 	function urlOf(link: SentShareLinkDto) {
-		return absoluteShareUrl(link.shareUrl, location.origin);
+		return absoluteShareUrl(link.shareUrl, location.origin + base);
 	}
 
 	function titleOf(link: SentShareLinkDto) {

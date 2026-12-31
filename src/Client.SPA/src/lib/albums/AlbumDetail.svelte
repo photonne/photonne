@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromServer } from '#lib/base.js';
 	import { untrack } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { goto } from '$app/navigation';
@@ -290,7 +291,7 @@
 	<CollectionView
 		store={list.store}
 		title={album?.name ?? ''}
-		cover={album?.coverThumbnailUrl}
+		cover={fromServer(album?.coverThumbnailUrl)}
 		status={albumQuery.isPending ? 'pending' : list.status}
 		emptyText={smart ? m.albums_empty_smart() : m.albums_empty_album()}
 		emptyHint={smart ? m.albums_empty_smart_hint() : m.albums_empty_album_hint()}

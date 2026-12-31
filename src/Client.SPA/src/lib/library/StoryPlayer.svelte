@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiPath } from '#lib/base.js';
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Icon from '#lib/components/Icon.svelte';
@@ -207,7 +208,7 @@
 			{#key current.id}
 				{#if playsVideo}
 					<video
-						src="/api/assets/{current.id}/playback"
+						src={apiPath(`/api/assets/${current.id}/playback`)}
 						poster={imageUrl(current)}
 						muted
 						playsinline

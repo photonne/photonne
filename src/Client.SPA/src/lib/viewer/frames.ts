@@ -1,3 +1,5 @@
+import { apiPath } from '#lib/base.js';
+
 /** Thumbnails in the frame picker's strip, spread evenly over the clip. */
 export const STRIP_FRAMES = 10;
 
@@ -28,5 +30,5 @@ export function nearestStripFrame(strip: readonly number[], index: number) {
 }
 
 export function frameUrl(assetId: string, index: number) {
-	return `/api/assets/${assetId}/motion/frames/${index}`;
+	return apiPath(`/api/assets/${assetId}/motion/frames/${index}`);
 }

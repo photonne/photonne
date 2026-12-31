@@ -17,4 +17,11 @@ describe('safeReturnTo', () => {
 	])('falls back to the home page for %s', (value) => {
 		expect(safeReturnTo(value)).toBe('/');
 	});
+
+	it('stays inside the app when it hangs from a folder', () => {
+		expect(safeReturnTo('/fotos/albums?x=1', '/fotos')).toBe('/fotos/albums?x=1');
+		expect(safeReturnTo(null, '/fotos')).toBe('/fotos');
+		expect(safeReturnTo('/ajustes', '/fotos')).toBe('/fotos');
+		expect(safeReturnTo('/fotosdeotro', '/fotos')).toBe('/fotos');
+	});
 });

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { renderSVG } from 'uqr';
+	import { base } from '#lib/base.js';
 	import { connectLink } from '#lib/account/connect-link.js';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { toasts } from '#lib/components/toasts.svelte.js';
@@ -7,7 +8,7 @@
 
 	// The address this page was opened at: the one that reaches the server from
 	// here, and usually from the phone too. If not, it can be typed in the app.
-	const server = globalThis.location?.origin ?? '';
+	const server = (globalThis.location?.origin ?? '') + base;
 	const link = connectLink(server);
 	const qr = renderSVG(link, { ecc: 'M', border: 2 });
 

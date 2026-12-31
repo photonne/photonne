@@ -1,3 +1,4 @@
+import { apiPath } from '#lib/base.js';
 import {
 	apiErrorCode,
 	getShareLink,
@@ -90,7 +91,9 @@ export function shareMediaUrl(
 	}
 	if (password) params.set('pw', password);
 	const query = params.toString();
-	return `/api/share/${encodeURIComponent(token)}/asset/${encodeURIComponent(assetId)}/${kind}${query ? `?${query}` : ''}`;
+	return apiPath(
+		`/api/share/${encodeURIComponent(token)}/asset/${encodeURIComponent(assetId)}/${kind}${query ? `?${query}` : ''}`
+	);
 }
 
 export function isVideo(asset: SharedAssetDto) {
