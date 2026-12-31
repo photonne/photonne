@@ -9,6 +9,20 @@ import { isLocale, setLocale } from '#lib/paraglide/runtime.js';
  */
 
 const KEY = 'photonne.tonneos';
+const HOME_KEY = 'photonne.tonneos.home';
+
+function savedHome() {
+	try {
+		return webOrigin(localStorage.getItem(HOME_KEY));
+	} catch {
+		return null;
+	}
+}
+
+/** The address if it is an http(s) origin: nothing else is linked to. */
+export function webOrigin(address: string | null): string | null {
+	return address && /^https?:\/\/[\w.:[\]-]+$/.test(address) ? address : null;
+}
 
 function saved() {
 	try {
@@ -23,12 +37,26 @@ class Tonneos {
 	enabled = $state(saved());
 	/** The server has answered (or can't): only then is it known whether to offer a sign-in. */
 	known = $state(false);
+	/** Where the person came from: TonneOS may be on another port, or have a name of its own. */
+	home = $state(savedHome());
 
 	#loading: Promise<void> | null = null;
 
 	/** Asks the server, once per page. */
 	load() {
 		return (this.#loading ??= this.#ask());
+	}
+
+	/** Only after its ticket was good: anyone can write the address of a link. */
+	cameFrom(address: string | null) {
+		const home = webOrigin(address);
+		if (!home) return;
+		this.home = home;
+		try {
+			localStorage.setItem(HOME_KEY, home);
+		} catch {
+			// Known for this page only.
+		}
 	}
 
 	async #ask() {
@@ -54,11 +82,11 @@ class Tonneos {
 export const tonneos = new Tonneos();
 
 /**
- * A page of the TonneOS this Photonne lives in: the same machine by the same
- * name, on the usual port (TonneOS serves each app on a port of its own).
+ * A page of the TonneOS this Photonne lives in: where the person came from. One
+ * that doesn't say it is taken to be on the same name, on the usual port.
  */
 export function tonneosHref(path = '/', here: Location = location): string {
-	return `${here.protocol}//${here.hostname}${path}`;
+	return `${tonneos.home ?? `${here.protocol}//${here.hostname}`}${path}`;
 }
 
 /** The theme and the language TonneOS shows, which come with its ticket. */

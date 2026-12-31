@@ -60,6 +60,22 @@ test('a ticket that no longer works says so instead of going round', async ({ pa
 	await expect(page.getByLabel('Contraseña')).toHaveCount(0);
 });
 
+test('the menu goes back to the TonneOS the person came from', async ({ page }) => {
+	await inTonneos(page, { ticket: 'good' });
+	const files = page.getByRole('link', { name: 'Archivos' }).first();
+	await page.goto('/login?oidc_ticket=good&tonneos=' + encodeURIComponent('http://nas.test:8190'));
+	await expect(files).toHaveAttribute('href', 'http://nas.test:8190/archivos');
+
+	// Without a good ticket nobody changes it, and it is kept for the next time.
+	await page.goto('/login?oidc_ticket=bad&tonneos=' + encodeURIComponent('https://otra.test'));
+	await expect(page.getByRole('link', { name: 'Probar otra vez' })).toHaveAttribute(
+		'href',
+		'http://nas.test:8190/fotos'
+	);
+	await page.goto('/login?oidc_ticket=good&tonneos=' + encodeURIComponent('javascript:alert(1)'));
+	await expect(files).toHaveAttribute('href', 'http://nas.test:8190/archivos');
+});
+
 test('the account is not changed here', async ({ page }) => {
 	await inTonneos(page, { signedIn: true });
 	await page.goto('/settings');

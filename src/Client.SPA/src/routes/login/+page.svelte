@@ -25,6 +25,7 @@
 	// provider sends the browser back here with a one-use ticket, or an error.
 	const oidc = createQuery(() => getOidcConfigOptions());
 	const oidcTicket = page.url.searchParams.get('oidc_ticket');
+	const cameFrom = page.url.searchParams.get('tonneos');
 	let oidcFailed = $state(page.url.searchParams.get('oidc_error') !== null);
 	/** The ticket decides who signs in, not a session this browser already had. */
 	let exchanging = $state(oidcTicket !== null);
@@ -35,6 +36,7 @@
 			submitting = false;
 			exchanging = false;
 			if (result) oidcFailed = true;
+			else tonneos.cameFrom(cameFrom);
 		});
 	}
 
