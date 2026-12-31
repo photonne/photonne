@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.21.0](https://github.com/tonnelab/photonne/compare/server-v2.20.1...server-v2.21.0) (2026-12-31)
+
+
+### Novedades
+
+* **api:** Photonne como las Fotos de TonneOS, con sus cuentas y sin contraseña ([131413f](https://github.com/tonnelab/photonne/commit/131413fd32e1717e79b39a7fe02d26a0241680b8))
+* **spa:** Fotos se ve y se usa como una sección más de TonneOS ([d42150f](https://github.com/tonnelab/photonne/commit/d42150f3ca0d4ed1b1e7c70673a1ae1b2bf6a419))
+
+
+### Correcciones
+
+* **api:** la primera foto de una biblioteca nueva sale al momento ([8c17ea1](https://github.com/tonnelab/photonne/commit/8c17ea1ed9525c4d3c2e66cae49d2cecac36e316))
+
 ## [2.20.1](https://github.com/photonne/photonne/compare/server-v2.20.0...server-v2.20.1) (2026-12-03)
 
 
