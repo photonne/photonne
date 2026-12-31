@@ -152,11 +152,7 @@
 			}
 		}
 	],
-	"tonneos_home": "TonneOS, home",
-	"tonneos_nav_home": "Home",
-	"tonneos_nav_files": "Files",
-	"tonneos_nav_apps": "Apps",
-	"tonneos_photos": "Photos",
+	"tonneos_back": "Back to TonneOS",
 	"tonneos_appearance": "Appearance",
 	"tonneos_appearance_lead": "How the photos look. The theme and the language are TonneOS's.",
 	"tonneos_account": "My TonneOS account",
