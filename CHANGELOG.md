@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.22.1](https://github.com/tonnelab/photonne/compare/server-v2.22.0...server-v2.22.1) (2027-01-01)
+
+
+### Correcciones
+
+* **spa:** dejar en el menú de Fotos dentro de TonneOS solo lo suyo ([f5fe55f](https://github.com/tonnelab/photonne/commit/f5fe55f5a44a13570e0584b0f6f7296ae48a9249))
+
 ## [2.22.0](https://github.com/tonnelab/photonne/compare/server-v2.21.0...server-v2.22.0) (2026-12-31)
 
 
